@@ -11,7 +11,7 @@ import pymupdf
 
 from app.brain.decomposer import extract_anchors, extract_content_tokens
 from app.brain.question_intel import extract_subject_tokens
-from app.config import resolve_book_path
+from app.config import LOW_MEMORY_MODE, resolve_book_path
 from app.storage.cloud_backup import ensure_book_pdf_from_hf
 from app.storage.db import Database
 
@@ -180,7 +180,7 @@ def _extract_page_candidates(
     """Detects candidate diagrams, flowcharts, and tables on a single textbook page (cached in memory)."""
     book_id = int(book["id"])
     resolved = resolve_book_path(book)
-    if not resolved.exists():
+    if not resolved.exists() and not LOW_MEMORY_MODE:
         ensure_book_pdf_from_hf(book)
         resolved = resolve_book_path(book)
     file_path = str(resolved)
@@ -484,8 +484,10 @@ def extract_question_visuals(
         if int(pr_page) <= 0:
             pr_page = str(pdf_p)
 
-        chunks = db.get_chunks_in_page_range(bid, pdf_p, pdf_p)
-        cands = _extract_page_candidates(book, pdf_p, pr_page, chunks)
+        cands = db.get_precomputed_page_visuals(bid, pdf_p)
+        if cands is None:
+            chunks = db.get_chunks_in_page_range(bid, pdf_p, pdf_p)
+            cands = _extract_page_candidates(book, pdf_p, pr_page, chunks)
         is_exact_mapped_page = bool(map_ids_by_page.get((bid, pdf_p)))
 
         for c in cands:

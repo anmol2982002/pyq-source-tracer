@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import zlib
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -176,9 +177,86 @@ CREATE TABLE IF NOT EXISTS edit_events (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS page_visuals (
+    book_id INTEGER NOT NULL,
+    pdf_page INTEGER NOT NULL,
+    candidates_json TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY (book_id, pdf_page)
+);
+
+CREATE TABLE IF NOT EXISTS page_text_z (
+    page_id INTEGER PRIMARY KEY,
+    book_id INTEGER NOT NULL,
+    pdf_page INTEGER NOT NULL,
+    printed_page TEXT DEFAULT '',
+    ztext BLOB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS page_image_index (
+    book_id INTEGER NOT NULL,
+    pdf_page INTEGER NOT NULL,
+    pack_path TEXT NOT NULL,
+    offset INTEGER NOT NULL,
+    length INTEGER NOT NULL,
+    mime_type TEXT NOT NULL DEFAULT 'image/webp',
+    PRIMARY KEY (book_id, pdf_page)
+);
+
 CREATE INDEX IF NOT EXISTS idx_mappings_question ON question_mappings(question_id, rank);
 CREATE INDEX IF NOT EXISTS idx_mappings_book_page ON question_mappings(book_id, pdf_page);
 CREATE INDEX IF NOT EXISTS idx_edit_events_qid ON edit_events(question_id);
+
+-- Local-only SSC CGL Study Studio tables (never synced to public cloud snapshots)
+CREATE TABLE IF NOT EXISTS ssc_books (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT NOT NULL,
+    file_path TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    subject TEXT DEFAULT '',
+    total_pages INTEGER DEFAULT 0,
+    page_offset INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ssc_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ssc_book_id INTEGER NOT NULL REFERENCES ssc_books(id) ON DELETE CASCADE,
+    page_spec TEXT NOT NULL,
+    pdf_pages_json TEXT NOT NULL DEFAULT '[]',
+    printed_pages_label TEXT DEFAULT '',
+    title TEXT NOT NULL,
+    subject TEXT DEFAULT '',
+    exam_focus TEXT DEFAULT 'Tier 1 + Tier 2',
+    summary TEXT DEFAULT '',
+    source_excerpt TEXT DEFAULT '',
+    notes_sections_json TEXT NOT NULL DEFAULT '[]',
+    tables_json TEXT NOT NULL DEFAULT '[]',
+    memory_tricks_json TEXT NOT NULL DEFAULT '[]',
+    exam_traps_json TEXT NOT NULL DEFAULT '[]',
+    one_liners_json TEXT NOT NULL DEFAULT '[]',
+    practice_mcqs_json TEXT NOT NULL DEFAULT '[]',
+    custom_notes TEXT DEFAULT '',
+    mastery TEXT NOT NULL DEFAULT 'learning',
+    pinned INTEGER NOT NULL DEFAULT 0,
+    provider TEXT DEFAULT '',
+    model TEXT DEFAULT '',
+    updated_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ssc_flashcards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    note_id INTEGER NOT NULL REFERENCES ssc_notes(id) ON DELETE CASCADE,
+    front TEXT NOT NULL,
+    back TEXT NOT NULL,
+    hint TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'new',
+    reps INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ssc_notes_book ON ssc_notes(ssc_book_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ssc_cards_note ON ssc_flashcards(note_id);
 """
 
 
@@ -422,7 +500,61 @@ class Database:
                 return None
             d = dict(row)
             d["words"] = json.loads(d.pop("words_json") or "[]")
+            if not d.get("raw_text"):
+                zrow = conn.execute(
+                    "SELECT ztext FROM page_text_z WHERE book_id = ? AND pdf_page = ? LIMIT 1",
+                    (book_id, pdf_page),
+                ).fetchone()
+                if zrow and zrow["ztext"]:
+                    try:
+                        d["raw_text"] = zlib.decompress(zrow["ztext"]).decode("utf-8", errors="replace")
+                    except Exception:
+                        pass
             return d
+
+    def get_page_text_fallback(self, book_id: int, pdf_page: int) -> str:
+        """Returns page text from pages.raw_text or compressed page_text_z."""
+        with self.session() as conn:
+            row = conn.execute(
+                "SELECT raw_text FROM pages WHERE book_id = ? AND pdf_page = ? LIMIT 1",
+                (book_id, pdf_page),
+            ).fetchone()
+            if row and row["raw_text"]:
+                return str(row["raw_text"])
+            zrow = conn.execute(
+                "SELECT ztext FROM page_text_z WHERE book_id = ? AND pdf_page = ? LIMIT 1",
+                (book_id, pdf_page),
+            ).fetchone()
+            if zrow and zrow["ztext"]:
+                try:
+                    return zlib.decompress(zrow["ztext"]).decode("utf-8", errors="replace")
+                except Exception:
+                    return ""
+            return ""
+
+    def get_precomputed_page_visuals(self, book_id: int, pdf_page: int) -> Optional[list[dict[str, Any]]]:
+        """Returns precomputed visual candidates list if cached in page_visuals, else None."""
+        with self.session() as conn:
+            row = conn.execute(
+                "SELECT candidates_json FROM page_visuals WHERE book_id = ? AND pdf_page = ? LIMIT 1",
+                (book_id, pdf_page),
+            ).fetchone()
+            if not row:
+                return None
+            try:
+                data = json.loads(row["candidates_json"] or "[]")
+                return data if isinstance(data, list) else None
+            except Exception:
+                return None
+
+    def get_page_image_entry(self, book_id: int, pdf_page: int) -> Optional[dict[str, Any]]:
+        """Returns HF pack slice location for a pre-rendered page image if available."""
+        with self.session() as conn:
+            row = conn.execute(
+                "SELECT pack_path, offset, length, mime_type FROM page_image_index WHERE book_id = ? AND pdf_page = ? LIMIT 1",
+                (book_id, pdf_page),
+            ).fetchone()
+            return dict(row) if row else None
 
     def insert_parent_and_child_chunks(
         self,
@@ -502,30 +634,68 @@ class Database:
         if not fts_query.strip():
             return []
         with self.session() as conn:
-            try:
-                if book_ids:
-                    placeholders = ",".join("?" for _ in book_ids)
-                    sql = f"""
-                        SELECT chunk_id, bm25(chunks_fts, 1.5, 1.0) AS rank_score
-                        FROM chunks_fts
-                        WHERE chunks_fts MATCH ? AND book_id IN ({placeholders})
-                        ORDER BY rank_score ASC
-                        LIMIT ?
-                    """
-                    rows = conn.execute(sql, (fts_query, *book_ids, limit)).fetchall()
-                else:
-                    sql = """
-                        SELECT chunk_id, bm25(chunks_fts, 1.5, 1.0) AS rank_score
-                        FROM chunks_fts
-                        WHERE chunks_fts MATCH ?
-                        ORDER BY rank_score ASC
-                        LIMIT ?
-                    """
-                    rows = conn.execute(sql, (fts_query, limit)).fetchall()
-                # Note: SQLite bm25() returns negative scores where more negative is better
-                return [(int(r["chunk_id"]), float(-r["rank_score"])) for r in rows]
-            except sqlite3.OperationalError:
-                return []
+            has_chunks_fts = bool(
+                conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='chunks_fts'"
+                ).fetchone()
+            )
+            if has_chunks_fts:
+                try:
+                    if book_ids:
+                        placeholders = ",".join("?" for _ in book_ids)
+                        sql = f"""
+                            SELECT chunk_id, bm25(chunks_fts, 1.5, 1.0) AS rank_score
+                            FROM chunks_fts
+                            WHERE chunks_fts MATCH ? AND book_id IN ({placeholders})
+                            ORDER BY rank_score ASC
+                            LIMIT ?
+                        """
+                        rows = conn.execute(sql, (fts_query, *book_ids, limit)).fetchall()
+                    else:
+                        sql = """
+                            SELECT chunk_id, bm25(chunks_fts, 1.5, 1.0) AS rank_score
+                            FROM chunks_fts
+                            WHERE chunks_fts MATCH ?
+                            ORDER BY rank_score ASC
+                            LIMIT ?
+                        """
+                        rows = conn.execute(sql, (fts_query, limit)).fetchall()
+                    if rows:
+                        return [(int(r["chunk_id"]), float(-r["rank_score"])) for r in rows]
+                except sqlite3.OperationalError:
+                    pass
+
+            # Cloud-lite fallback: full-book contentless pages_fts (returns negative page_id)
+            has_pages_fts = bool(
+                conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pages_fts'"
+                ).fetchone()
+            )
+            if has_pages_fts:
+                try:
+                    if book_ids:
+                        placeholders = ",".join("?" for _ in book_ids)
+                        sql = f"""
+                            SELECT rowid AS pid, bm25(pages_fts) AS rank_score
+                            FROM pages_fts
+                            WHERE pages_fts MATCH ? AND book_id IN ({placeholders})
+                            ORDER BY rank_score ASC
+                            LIMIT ?
+                        """
+                        rows = conn.execute(sql, (fts_query, *book_ids, limit)).fetchall()
+                    else:
+                        sql = """
+                            SELECT rowid AS pid, bm25(pages_fts) AS rank_score
+                            FROM pages_fts
+                            WHERE pages_fts MATCH ?
+                            ORDER BY rank_score ASC
+                            LIMIT ?
+                        """
+                        rows = conn.execute(sql, (fts_query, limit)).fetchall()
+                    return [(-int(r["pid"]), float(-r["rank_score"])) for r in rows]
+                except sqlite3.OperationalError:
+                    return []
+            return []
 
     def load_retrieval_vectors(self, book_ids: Optional[list[int]] = None) -> tuple[list[int], Optional[np.ndarray]]:
         with self.session() as conn:
@@ -549,25 +719,81 @@ class Database:
     def get_chunks_by_ids(self, chunk_ids: list[int]) -> dict[int, dict[str, Any]]:
         if not chunk_ids:
             return {}
-        placeholders = ",".join("?" for _ in chunk_ids)
+        pos_ids = [int(cid) for cid in chunk_ids if int(cid) > 0]
+        neg_ids = [-int(cid) for cid in chunk_ids if int(cid) < 0]
+        out: dict[int, dict[str, Any]] = {}
         with self.session() as conn:
-            rows = conn.execute(
-                f"""
-                SELECT c.*, b.title AS book_title, b.subject AS book_subject, b.page_offset AS book_page_offset,
-                       s.title AS section_title
-                FROM chunks c
-                JOIN books b ON b.id = c.book_id
-                LEFT JOIN sections s ON s.id = c.section_id
-                WHERE c.id IN ({placeholders})
-                """,
-                (*chunk_ids,),
-            ).fetchall()
-            out: dict[int, dict[str, Any]] = {}
-            for r in rows:
-                d = dict(r)
-                d.pop("embedding", None)
-                d["bbox"] = json.loads(d.pop("bbox_json") or "[0,0,1,1]")
-                out[int(d["id"])] = d
+            if pos_ids:
+                placeholders = ",".join("?" for _ in pos_ids)
+                rows = conn.execute(
+                    f"""
+                    SELECT c.*, b.title AS book_title, b.subject AS book_subject, b.page_offset AS book_page_offset,
+                           s.title AS section_title
+                    FROM chunks c
+                    JOIN books b ON b.id = c.book_id
+                    LEFT JOIN sections s ON s.id = c.section_id
+                    WHERE c.id IN ({placeholders})
+                    """,
+                    (*pos_ids,),
+                ).fetchall()
+                for r in rows:
+                    d = dict(r)
+                    d.pop("embedding", None)
+                    d["bbox"] = json.loads(d.pop("bbox_json") or "[0,0,1,1]")
+                    out[int(d["id"])] = d
+
+            if neg_ids:
+                placeholders = ",".join("?" for _ in neg_ids)
+                zrows = conn.execute(
+                    f"""
+                    SELECT p.page_id, p.book_id, p.pdf_page, p.printed_page, p.ztext,
+                           b.title AS book_title, b.subject AS book_subject, b.page_offset AS book_page_offset
+                    FROM page_text_z p
+                    JOIN books b ON b.id = p.book_id
+                    WHERE p.page_id IN ({placeholders})
+                    """,
+                    (*neg_ids,),
+                ).fetchall()
+                for r in zrows:
+                    pid = int(r["page_id"])
+                    bid = int(r["book_id"])
+                    pdf_p = int(r["pdf_page"])
+                    sec = conn.execute(
+                        """
+                        SELECT id, title FROM sections
+                        WHERE book_id = ? AND ? BETWEEN start_pdf_page AND end_pdf_page
+                        ORDER BY (end_pdf_page - start_pdf_page) ASC
+                        LIMIT 1
+                        """,
+                        (bid, pdf_p),
+                    ).fetchone()
+                    sec_title = str(sec["title"]) if sec else ""
+                    sec_id = int(sec["id"]) if sec else None
+                    try:
+                        txt = zlib.decompress(r["ztext"]).decode("utf-8", errors="replace")
+                    except Exception:
+                        txt = ""
+                    bc = f"{r['book_title']} > {sec_title}" if sec_title else str(r["book_title"])
+                    cid = -pid
+                    out[cid] = {
+                        "id": cid,
+                        "book_id": bid,
+                        "section_id": sec_id,
+                        "parent_chunk_id": None,
+                        "is_parent": 0,
+                        "pdf_page": pdf_p,
+                        "end_pdf_page": pdf_p,
+                        "printed_page": r["printed_page"] or "",
+                        "chunk_type": "text",
+                        "breadcrumb": bc,
+                        "content": txt,
+                        "normalized_content": "",
+                        "bbox": [0.06, 0.08, 0.94, 0.88],
+                        "book_title": r["book_title"],
+                        "book_subject": r["book_subject"],
+                        "book_page_offset": r["book_page_offset"],
+                        "section_title": sec_title,
+                    }
             return out
 
     def get_book_sections(self, book_id: int) -> list[dict[str, Any]]:
@@ -982,7 +1208,11 @@ class Database:
                         m.get("target_part", "overall"),
                         m.get("book_id"),
                         m.get("section_id"),
-                        m.get("chunk_id"),
+                        (
+                            None
+                            if (m.get("chunk_id") is not None and int(m["chunk_id"]) <= 0)
+                            else m.get("chunk_id")
+                        ),
                         m.get("pdf_page", 1),
                         str(m.get("printed_page", "")),
                         m["match_type"],
@@ -1522,3 +1752,316 @@ class Database:
                 "unmatched": int(unmatched),
                 "untraced": max(0, int(questions) - int(matched) - int(unmatched)),
             }
+
+    # ---------------- Local-Only SSC CGL Study Studio ----------------
+
+    def upsert_ssc_book(
+        self,
+        filename: str,
+        file_path: str,
+        title: str,
+        subject: str = "",
+        total_pages: int = 0,
+        page_offset: int = 0,
+    ) -> dict[str, Any]:
+        now = utc_now()
+        with self.session() as conn:
+            existing = conn.execute(
+                "SELECT * FROM ssc_books WHERE file_path = ?", (file_path,)
+            ).fetchone()
+            if existing:
+                bid = int(existing["id"])
+                conn.execute(
+                    """
+                    UPDATE ssc_books
+                    SET filename = ?, title = COALESCE(NULLIF(?, ''), title),
+                        subject = COALESCE(NULLIF(?, ''), subject),
+                        total_pages = CASE WHEN ? > 0 THEN ? ELSE total_pages END
+                    WHERE id = ?
+                    """,
+                    (filename, title, subject, total_pages, total_pages, bid),
+                )
+            else:
+                cur = conn.execute(
+                    """
+                    INSERT INTO ssc_books (filename, file_path, title, subject, total_pages, page_offset, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (filename, file_path, title, subject, total_pages, page_offset, now),
+                )
+                bid = int(cur.lastrowid)
+        return self.get_ssc_book(bid)  # type: ignore[return-value]
+
+    def list_ssc_books(self) -> list[dict[str, Any]]:
+        with self.session() as conn:
+            rows = conn.execute(
+                """
+                SELECT b.*,
+                       (SELECT COUNT(*) FROM ssc_notes n WHERE n.ssc_book_id = b.id) AS notes_count
+                FROM ssc_books b
+                ORDER BY b.title COLLATE NOCASE ASC
+                """
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def get_ssc_book(self, book_id: int) -> Optional[dict[str, Any]]:
+        with self.session() as conn:
+            row = conn.execute(
+                """
+                SELECT b.*,
+                       (SELECT COUNT(*) FROM ssc_notes n WHERE n.ssc_book_id = b.id) AS notes_count
+                FROM ssc_books b WHERE b.id = ?
+                """,
+                (book_id,),
+            ).fetchone()
+            return dict(row) if row else None
+
+    def update_ssc_book(self, book_id: int, updates: dict[str, Any]) -> Optional[dict[str, Any]]:
+        allowed = {"title", "subject", "page_offset"}
+        clean = {k: v for k, v in updates.items() if k in allowed and v is not None}
+        if clean:
+            sets = ", ".join(f"{k} = ?" for k in clean)
+            with self.session() as conn:
+                conn.execute(f"UPDATE ssc_books SET {sets} WHERE id = ?", (*clean.values(), book_id))
+        return self.get_ssc_book(book_id)
+
+    def delete_ssc_book(self, book_id: int) -> None:
+        with self.session() as conn:
+            conn.execute("DELETE FROM ssc_books WHERE id = ?", (book_id,))
+
+    @staticmethod
+    def _hydrate_ssc_note(row: sqlite3.Row | dict[str, Any], include_flashcards: bool = False) -> dict[str, Any]:
+        d = dict(row)
+        d["pdf_pages"] = json.loads(d.pop("pdf_pages_json", "[]") or "[]")
+        d["notes_sections"] = json.loads(d.pop("notes_sections_json", "[]") or "[]")
+        d["tables"] = json.loads(d.pop("tables_json", "[]") or "[]")
+        d["memory_tricks"] = json.loads(d.pop("memory_tricks_json", "[]") or "[]")
+        d["exam_traps"] = json.loads(d.pop("exam_traps_json", "[]") or "[]")
+        d["one_liners"] = json.loads(d.pop("one_liners_json", "[]") or "[]")
+        d["practice_mcqs"] = json.loads(d.pop("practice_mcqs_json", "[]") or "[]")
+        d["pinned"] = bool(d.get("pinned", 0))
+        if not include_flashcards:
+            d.setdefault("flashcards", [])
+        return d
+
+    def create_ssc_note(self, data: dict[str, Any]) -> dict[str, Any]:
+        now = utc_now()
+        with self.session() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO ssc_notes (
+                    ssc_book_id, page_spec, pdf_pages_json, printed_pages_label, title, subject,
+                    exam_focus, summary, source_excerpt, notes_sections_json, tables_json,
+                    memory_tricks_json, exam_traps_json, one_liners_json, practice_mcqs_json,
+                    custom_notes, mastery, pinned, provider, model, updated_at, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    int(data["ssc_book_id"]),
+                    str(data.get("page_spec") or ""),
+                    json.dumps(data.get("pdf_pages") or []),
+                    str(data.get("printed_pages_label") or ""),
+                    str(data.get("title") or "Untitled Study Note"),
+                    str(data.get("subject") or ""),
+                    str(data.get("exam_focus") or "Tier 1 + Tier 2"),
+                    str(data.get("summary") or ""),
+                    str(data.get("source_excerpt") or ""),
+                    json.dumps(data.get("notes_sections") or []),
+                    json.dumps(data.get("tables") or []),
+                    json.dumps(data.get("memory_tricks") or []),
+                    json.dumps(data.get("exam_traps") or []),
+                    json.dumps(data.get("one_liners") or []),
+                    json.dumps(data.get("practice_mcqs") or []),
+                    str(data.get("custom_notes") or ""),
+                    str(data.get("mastery") or "learning"),
+                    1 if data.get("pinned") else 0,
+                    str(data.get("provider") or ""),
+                    str(data.get("model") or ""),
+                    now,
+                    now,
+                ),
+            )
+            nid = int(cur.lastrowid)
+        cards = data.get("flashcards") or []
+        if cards:
+            self.replace_ssc_flashcards(nid, cards)
+        return self.get_ssc_note(nid)  # type: ignore[return-value]
+
+    def list_ssc_notes(
+        self,
+        book_id: Optional[int] = None,
+        subject: Optional[str] = None,
+        mastery: Optional[str] = None,
+        search: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        clauses = ["1=1"]
+        params: list[Any] = []
+        if book_id is not None:
+            clauses.append("n.ssc_book_id = ?")
+            params.append(book_id)
+        if subject:
+            clauses.append("LOWER(n.subject) = LOWER(?)")
+            params.append(subject)
+        if mastery:
+            clauses.append("n.mastery = ?")
+            params.append(mastery)
+        if search:
+            like = f"%{search.strip()}%"
+            clauses.append(
+                "(n.title LIKE ? OR n.summary LIKE ? OR n.page_spec LIKE ? OR n.notes_sections_json LIKE ? OR n.memory_tricks_json LIKE ? OR n.custom_notes LIKE ?)"
+            )
+            params.extend([like] * 6)
+
+        with self.session() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT n.id, n.ssc_book_id, n.page_spec, n.pdf_pages_json, n.printed_pages_label,
+                       n.title, n.subject, n.exam_focus, n.summary, n.mastery, n.pinned,
+                       n.provider, n.model, n.updated_at, n.created_at,
+                       b.title AS book_title, b.page_offset AS book_page_offset,
+                       (SELECT COUNT(*) FROM ssc_flashcards c WHERE c.note_id = n.id) AS card_count,
+                       (SELECT COUNT(*) FROM ssc_flashcards c WHERE c.note_id = n.id AND c.status = 'mastered') AS mastered_cards
+                FROM ssc_notes n
+                JOIN ssc_books b ON b.id = n.ssc_book_id
+                WHERE {' AND '.join(clauses)}
+                ORDER BY n.pinned DESC, n.updated_at DESC, n.id DESC
+                """,
+                tuple(params),
+            ).fetchall()
+            out: list[dict[str, Any]] = []
+            for r in rows:
+                d = dict(r)
+                d["pdf_pages"] = json.loads(d.pop("pdf_pages_json", "[]") or "[]")
+                d["pinned"] = bool(d.get("pinned", 0))
+                out.append(d)
+            return out
+
+    def get_ssc_note(self, note_id: int) -> Optional[dict[str, Any]]:
+        with self.session() as conn:
+            row = conn.execute(
+                """
+                SELECT n.*, b.title AS book_title, b.filename AS book_filename,
+                       b.total_pages AS book_total_pages, b.page_offset AS book_page_offset
+                FROM ssc_notes n
+                JOIN ssc_books b ON b.id = n.ssc_book_id
+                WHERE n.id = ?
+                """,
+                (note_id,),
+            ).fetchone()
+            if not row:
+                return None
+            note = self._hydrate_ssc_note(row)
+            crows = conn.execute(
+                "SELECT * FROM ssc_flashcards WHERE note_id = ? ORDER BY id ASC",
+                (note_id,),
+            ).fetchall()
+            note["flashcards"] = [dict(cr) for cr in crows]
+            return note
+
+    def update_ssc_note(self, note_id: int, updates: dict[str, Any]) -> Optional[dict[str, Any]]:
+        now = utc_now()
+        col_map = {
+            "title": ("title", lambda v: str(v)),
+            "subject": ("subject", lambda v: str(v)),
+            "exam_focus": ("exam_focus", lambda v: str(v)),
+            "summary": ("summary", lambda v: str(v)),
+            "notes_sections": ("notes_sections_json", lambda v: json.dumps(v or [])),
+            "tables": ("tables_json", lambda v: json.dumps(v or [])),
+            "memory_tricks": ("memory_tricks_json", lambda v: json.dumps(v or [])),
+            "exam_traps": ("exam_traps_json", lambda v: json.dumps(v or [])),
+            "one_liners": ("one_liners_json", lambda v: json.dumps(v or [])),
+            "practice_mcqs": ("practice_mcqs_json", lambda v: json.dumps(v or [])),
+            "custom_notes": ("custom_notes", lambda v: str(v)),
+            "mastery": ("mastery", lambda v: str(v)),
+            "pinned": ("pinned", lambda v: 1 if v else 0),
+        }
+        sql_parts = ["updated_at = ?"]
+        params: list[Any] = [now]
+        for key, (col, conv) in col_map.items():
+            if key in updates and updates[key] is not None:
+                sql_parts.append(f"{col} = ?")
+                params.append(conv(updates[key]))
+        params.append(note_id)
+        with self.session() as conn:
+            conn.execute(f"UPDATE ssc_notes SET {', '.join(sql_parts)} WHERE id = ?", tuple(params))
+        return self.get_ssc_note(note_id)
+
+    def delete_ssc_note(self, note_id: int) -> None:
+        with self.session() as conn:
+            conn.execute("DELETE FROM ssc_notes WHERE id = ?", (note_id,))
+
+    def replace_ssc_flashcards(self, note_id: int, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        now = utc_now()
+        with self.session() as conn:
+            conn.execute("DELETE FROM ssc_flashcards WHERE note_id = ?", (note_id,))
+            for c in cards:
+                front = str(c.get("front") or "").strip()
+                back = str(c.get("back") or "").strip()
+                if not front or not back:
+                    continue
+                conn.execute(
+                    """
+                    INSERT INTO ssc_flashcards (note_id, front, back, hint, status, reps, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        note_id,
+                        front,
+                        back,
+                        str(c.get("hint") or "").strip(),
+                        str(c.get("status") or "new"),
+                        int(c.get("reps") or 0),
+                        now,
+                    ),
+                )
+            rows = conn.execute(
+                "SELECT * FROM ssc_flashcards WHERE note_id = ? ORDER BY id ASC", (note_id,)
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def add_ssc_flashcard(self, note_id: int, front: str, back: str, hint: str = "") -> dict[str, Any]:
+        now = utc_now()
+        with self.session() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO ssc_flashcards (note_id, front, back, hint, status, reps, updated_at)
+                VALUES (?, ?, ?, ?, 'new', 0, ?)
+                """,
+                (note_id, front.strip(), back.strip(), hint.strip(), now),
+            )
+            row = conn.execute("SELECT * FROM ssc_flashcards WHERE id = ?", (int(cur.lastrowid),)).fetchone()
+            return dict(row)
+
+    def update_ssc_flashcard(
+        self,
+        card_id: int,
+        status: Optional[str] = None,
+        front: Optional[str] = None,
+        back: Optional[str] = None,
+        hint: Optional[str] = None,
+    ) -> Optional[dict[str, Any]]:
+        now = utc_now()
+        parts = ["updated_at = ?"]
+        params: list[Any] = [now]
+        if status is not None and status in {"new", "hard", "mastered"}:
+            parts.append("status = ?")
+            params.append(status)
+            parts.append("reps = reps + 1")
+        if front is not None:
+            parts.append("front = ?")
+            params.append(front.strip())
+        if back is not None:
+            parts.append("back = ?")
+            params.append(back.strip())
+        if hint is not None:
+            parts.append("hint = ?")
+            params.append(hint.strip())
+        params.append(card_id)
+        with self.session() as conn:
+            conn.execute(f"UPDATE ssc_flashcards SET {', '.join(parts)} WHERE id = ?", tuple(params))
+            row = conn.execute("SELECT * FROM ssc_flashcards WHERE id = ?", (card_id,)).fetchone()
+            return dict(row) if row else None
+
+    def delete_ssc_flashcard(self, card_id: int) -> None:
+        with self.session() as conn:
+            conn.execute("DELETE FROM ssc_flashcards WHERE id = ?", (card_id,))

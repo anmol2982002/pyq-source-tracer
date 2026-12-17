@@ -114,6 +114,7 @@ const state = {
     imgError: false,
     pagePyqs: null,
     shouldScrollHl: false,
+    isSsc: false,
   },
   lookup: {
     tab: 'paste',
@@ -125,8 +126,29 @@ const state = {
     ocrName: '',
     saved: false,
   },
+  ssc: {
+    loaded: false,
+    loading: false,
+    books: [],
+    booksDir: '',
+    notes: [],
+    selectedNoteId: null,
+    detailCache: {},
+    subtab: 'notes',
+    filters: { search: '', bookId: 'all', mastery: 'all' },
+    gen: { bookId: '', pageSpec: '', usePrinted: false, extraFocus: '', generating: false },
+    uploading: false,
+    editing: null,
+    mcqAnswers: {},
+    cardIdx: 0,
+    cardFlipped: false,
+    cardHint: false,
+    customSaving: false,
+    customCardOpen: false,
+    newCard: { front: '', back: '', hint: '' },
+  },
   libraryOpen: false,
-  auth: { checked: false, required: false, unlocked: true, role: 'admin', has_admin_login: false, error: '', busy: false },
+  auth: { checked: false, required: false, unlocked: true, role: 'admin', has_admin_login: false, sscEnabled: false, error: '', busy: false },
   lastRevision: 0,
   revTimer: null,
   lastWriteAt: 0,
@@ -165,6 +187,9 @@ function bookColor(bookId) {
 }
 function bookById(id) {
   return state.books.find((b) => Number(b.id) === Number(id)) || null;
+}
+function sscBookById(id) {
+  return (state.ssc.books || []).find((b) => Number(b.id) === Number(id)) || null;
 }
 function bookShortTitle(title) {
   if (!title) return 'Textbook';
@@ -287,15 +312,21 @@ const NAV = [
   { id: 'bank', label: 'Question Bank', icon: 'grid', title: 'Question Bank', sub: 'Every exam question traced cleanly to its textbook passage' },
   { id: 'lookup', label: 'Quick Lookup', icon: 'search', title: 'Quick Lookup', sub: 'Put your question or screenshot — find its book source and add to PYQs' },
   { id: 'analytics', label: 'Exam Insights', icon: 'chart', title: 'Exam Insights', sub: 'Papers, domains, repeated concepts and library coverage' },
+  { id: 'ssc', label: 'SSC Studio', icon: 'bookOpen', title: 'SSC CGL Study Studio', sub: 'Local-only exhaustive notes, memory tricks, Tier 2 traps, quiz & flashcards', localOnly: true },
 ];
+
+function activeNavItems() {
+  return NAV.filter((n) => !n.localOnly || state.auth.sscEnabled);
+}
 
 function renderNav() {
   const counts = {
     bank: state.questions.length,
     lookup: '',
     analytics: '',
+    ssc: state.ssc.notes.length ? state.ssc.notes.length : '',
   };
-  $('#mainNav').innerHTML = NAV.map(
+  $('#mainNav').innerHTML = activeNavItems().map(
     (n) => `
     <button class="nav-item ${state.view === n.id ? 'active' : ''}" data-action="nav" data-nav="${n.id}" title="${n.label}">
       ${icon(n.icon)}<span class="nav-label-text">${n.label}</span>
@@ -305,7 +336,8 @@ function renderNav() {
 }
 
 function renderTopbar() {
-  const n = NAV.find((x) => x.id === state.view) || NAV[0];
+  const items = activeNavItems();
+  const n = items.find((x) => x.id === state.view) || items[0];
   $('#topTitle').textContent = n.title;
   $('#topSub').textContent = n.sub;
   const admin = isAdmin();
@@ -407,12 +439,14 @@ function stopJobPolling() {
 }
 
 function setView(v) {
+  if (v === 'ssc' && !state.auth.sscEnabled) v = 'bank';
   state.view = v;
   renderNav();
   renderTopbar();
   renderView();
   $('#viewRoot').scrollTop = 0;
   if (v === 'analytics') ensureAnalyticsLoaded();
+  if (v === 'ssc') ensureSscStudioLoaded();
   if (v === 'lookup') {
     setTimeout(() => {
       const t = $('#lookupText');
@@ -440,6 +474,7 @@ function renderView() {
     wireBankListScroll();
   }
   else if (state.view === 'lookup') root.innerHTML = quickLookupView();
+  else if (state.view === 'ssc' && state.auth.sscEnabled) root.innerHTML = sscStudioView();
   else root.innerHTML = analyticsView();
 }
 
@@ -1155,7 +1190,7 @@ function syncLayoutClasses() {
 function renderDock() {
   const d = state.dock;
   const dock = $('#dock');
-  const book = bookById(d.bookId);
+  const book = d.isSsc ? sscBookById(d.bookId) : bookById(d.bookId);
   if (!d.open || !book) {
     dock.classList.remove('open');
     dock.setAttribute('aria-hidden', 'true');
@@ -1225,7 +1260,7 @@ function renderDock() {
       </div>` : ''}
     <div class="viewer-canvas" id="viewerCanvas">
       <div class="pdf-stage loading" id="pdfStage" style="width:${stageWidth}px">
-        <img class="pdf-img" id="dockPdfImg" src="/api/books/${book.id}/page/${d.page}/render?dpi=165" alt="Page ${d.page} of ${esc(book.title)}">
+        <img class="pdf-img" id="dockPdfImg" src="${d.isSsc ? `/api/ssc/books/${book.id}/page/${d.page}/render?dpi=155` : `/api/books/${book.id}/page/${d.page}/render?dpi=165`}" alt="Page ${d.page} of ${esc(book.title)}">
         <div class="pdf-hl-layer">
           ${activeBoxes.map((b, bi) => {
             const focused = isFocusedBox(b) || (!d.focusedAspect && bi === 0);
@@ -1235,6 +1270,7 @@ function renderDock() {
         </div>
       </div>
     </div>
+    ${d.isSsc ? '' : `
     <div class="dock-foot">
       <div class="foot-title">${icon('grid')}Also asked from PDF p. ${d.page} (Book p. ${esc(prPage)})</div>
       <div class="page-pyqs" id="dockPagePyqs">
@@ -1243,7 +1279,7 @@ function renderDock() {
             <i></i>${pq.year ? esc(pq.year) + ' · ' : ''}Q${esc(pq.question_num || pq.question_id)} · ${Math.round((pq.confidence || 0) * 100)}%
           </button>`).join('') : `<span class="page-pyq-empty">No other traced PYQ maps to this page.</span>`}
       </div>
-    </div>
+    </div>`}
   `;
 
   dock.classList.add('open');
@@ -1337,8 +1373,9 @@ function boxesForPageFromDetail(detail, bookId, pdfPage) {
 
 function openDock(opts) {
   const d = state.dock;
+  d.isSsc = Boolean(opts.isSsc);
   if (opts.bookId !== undefined) d.bookId = Number(opts.bookId);
-  const book = bookById(d.bookId);
+  const book = d.isSsc ? sscBookById(d.bookId) : bookById(d.bookId);
   const maxP = book ? Number(book.total_pages || 1) : 9999;
   if (opts.page !== undefined) d.page = clamp(Number(opts.page) || 1, 1, maxP);
   d.sourceQ = opts.sourceQ !== undefined ? opts.sourceQ : d.sourceQ;
@@ -1350,7 +1387,7 @@ function openDock(opts) {
   d.shouldScrollHl = Boolean((d.boxes && d.boxes.length) || (d.focusedBoxes && d.focusedBoxes.length));
   d.open = true;
   renderDock();
-  if (book) loadDockPagePyqs(book.id, d.page);
+  if (book && !d.isSsc) loadDockPagePyqs(book.id, d.page);
 }
 
 function closeDock() {
@@ -1405,6 +1442,7 @@ function openBookPage(bookId, pdfPage, opts = {}) {
     focusedAspect: null,
     focusedBoxes: [],
     aspectHits: opts.aspectHits || [],
+    isSsc: Boolean(opts.isSsc),
   });
 }
 
@@ -1632,6 +1670,680 @@ function analyticsView() {
       </div>
     </div>
   </section>`;
+}
+
+/* ------------------------------------------------------------------
+   Local-Only SSC CGL Study Studio (Complete Notes, Tricks, Quiz & Cards)
+   ------------------------------------------------------------------ */
+function formatSscRich(text) {
+  return esc(String(text || '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
+function getFilteredSscNotes() {
+  const f = state.ssc.filters;
+  const q = (f.search || '').trim().toLowerCase();
+  return (state.ssc.notes || []).filter((n) => {
+    if (f.bookId !== 'all' && Number(n.ssc_book_id) !== Number(f.bookId)) return false;
+    if (f.mastery !== 'all' && n.mastery !== f.mastery) return false;
+    if (q) {
+      const hay = `${n.title} ${n.subject} ${n.page_spec} ${n.summary} ${n.book_title}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+async function ensureSscStudioLoaded(force = false) {
+  if (!state.auth.sscEnabled) return;
+  if (state.ssc.loaded && !force) return;
+  state.ssc.loading = true;
+  if (state.view === 'ssc') renderView();
+  try {
+    const [booksRes, notesRes] = await Promise.all([
+      api('/api/ssc/books'),
+      api('/api/ssc/notes'),
+    ]);
+    state.ssc.books = (booksRes && booksRes.books) || [];
+    state.ssc.booksDir = (booksRes && booksRes.ssc_books_dir) || '';
+    state.ssc.notes = notesRes || [];
+    if (!state.ssc.gen.bookId && state.ssc.books.length) {
+      state.ssc.gen.bookId = String(state.ssc.books[0].id);
+    }
+    if (!state.ssc.selectedNoteId || !state.ssc.notes.some((x) => Number(x.id) === Number(state.ssc.selectedNoteId))) {
+      state.ssc.selectedNoteId = state.ssc.notes[0] ? state.ssc.notes[0].id : null;
+    }
+    state.ssc.loaded = true;
+    renderNav();
+    if (state.ssc.selectedNoteId) {
+      await loadSscNoteDetail(state.ssc.selectedNoteId);
+    }
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  } finally {
+    state.ssc.loading = false;
+    if (state.view === 'ssc') renderView();
+  }
+}
+
+async function loadSscNoteDetail(noteId, force = false) {
+  noteId = Number(noteId);
+  if (!noteId) return;
+  if (!force && state.ssc.detailCache[noteId]) {
+    if (state.view === 'ssc') renderView();
+    return;
+  }
+  try {
+    const detail = await api(`/api/ssc/notes/${noteId}`);
+    state.ssc.detailCache[noteId] = detail;
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+  if (state.view === 'ssc') renderView();
+}
+
+async function uploadSscBookFile(file) {
+  if (!file) return;
+  state.ssc.uploading = true;
+  if (state.view === 'ssc') renderView();
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const created = await api('/api/ssc/books/upload', { method: 'POST', body: fd });
+    const booksRes = await api('/api/ssc/books');
+    state.ssc.books = (booksRes && booksRes.books) || [];
+    if (created && created.id) {
+      state.ssc.gen.bookId = String(created.id);
+    }
+    toast(`Added SSC book: ${esc(created.title || file.name)} (${created.total_pages || '?'} pages).`, { icon: 'book' });
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  } finally {
+    state.ssc.uploading = false;
+    if (state.view === 'ssc') renderView();
+  }
+}
+
+async function adjustSscBookOffset(bookId, nextOffset) {
+  try {
+    const updated = await api(`/api/ssc/books/${bookId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page_offset: Number(nextOffset) || 0 }),
+    });
+    const idx = state.ssc.books.findIndex((b) => Number(b.id) === Number(bookId));
+    if (idx !== -1) state.ssc.books[idx] = updated;
+    if (state.view === 'ssc') renderView();
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+}
+
+async function deleteSelectedSscBook(bookId) {
+  const b = sscBookById(bookId);
+  if (!b) return;
+  if (!confirm(`Remove "${b.title}" and its generated SSC notes from your local workspace?`)) return;
+  try {
+    await api(`/api/ssc/books/${bookId}`, { method: 'DELETE' });
+    state.ssc.books = state.ssc.books.filter((x) => Number(x.id) !== Number(bookId));
+    state.ssc.notes = state.ssc.notes.filter((n) => Number(n.ssc_book_id) !== Number(bookId));
+    state.ssc.gen.bookId = state.ssc.books[0] ? String(state.ssc.books[0].id) : '';
+    state.ssc.selectedNoteId = state.ssc.notes[0] ? state.ssc.notes[0].id : null;
+    toast('Removed SSC book.', { icon: 'trash' });
+    if (state.view === 'ssc') renderView();
+    renderNav();
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+}
+
+async function generateSscNotesNow() {
+  const g = state.ssc.gen;
+  const bid = Number(g.bookId);
+  if (!bid) {
+    toast('Upload or select an SSC textbook PDF first.', { kind: 'warn', icon: 'alert' });
+    return;
+  }
+  if (!g.pageSpec.trim()) {
+    toast('Enter page numbers (for example: 42-45 or 12, 14).', { kind: 'warn', icon: 'alert' });
+    return;
+  }
+  g.generating = true;
+  renderView();
+  try {
+    const created = await api('/api/ssc/notes/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ssc_book_id: bid,
+        page_spec: g.pageSpec.trim(),
+        use_printed_pages: Boolean(g.usePrinted),
+        extra_focus: g.extraFocus.trim(),
+      }),
+    });
+    state.ssc.detailCache[created.id] = created;
+    const notesList = await api('/api/ssc/notes');
+    state.ssc.notes = notesList || [];
+    state.ssc.selectedNoteId = created.id;
+    state.ssc.subtab = 'notes';
+    state.ssc.cardIdx = 0;
+    state.ssc.cardFlipped = false;
+    state.ssc.cardHint = false;
+    g.pageSpec = '';
+    g.extraFocus = '';
+    toast('Complete SSC CGL notes & memory tricks saved!', { icon: 'sparkles' });
+    renderNav();
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert', duration: 5200 });
+  } finally {
+    g.generating = false;
+    if (state.view === 'ssc') renderView();
+  }
+}
+
+async function patchSscNoteField(noteId, body, quiet = false) {
+  const updated = await api(`/api/ssc/notes/${noteId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  state.ssc.detailCache[noteId] = updated;
+  const idx = state.ssc.notes.findIndex((n) => Number(n.id) === Number(noteId));
+  if (idx !== -1) {
+    state.ssc.notes[idx] = {
+      ...state.ssc.notes[idx],
+      title: updated.title,
+      subject: updated.subject,
+      summary: updated.summary,
+      mastery: updated.mastery,
+      pinned: updated.pinned,
+      updated_at: updated.updated_at,
+    };
+  }
+  if (!quiet) toast('Saved permanently to local database.', { icon: 'checkCircle' });
+  if (state.view === 'ssc') renderView();
+}
+
+function startEditSscNote(note) {
+  state.ssc.editing = {
+    noteId: note.id,
+    title: String(note.title || ''),
+    subject: String(note.subject || ''),
+    summary: String(note.summary || ''),
+    sections: (note.notes_sections || []).map((s) => ({
+      heading: String(s.heading || ''),
+      pointsText: (s.key_points || []).join('\n'),
+      highlighted_terms: s.highlighted_terms || [],
+    })),
+    oneLinersText: (note.one_liners || []).join('\n'),
+    tricksText: (note.memory_tricks || [])
+      .map((t) => `${t.target || 'Trick'} | ${t.trick_type || 'Mnemonic'} | ${t.mnemonic || ''} | ${t.explanation || ''}`)
+      .join('\n'),
+    saving: false,
+  };
+  renderView();
+}
+
+async function saveSscNoteEdits() {
+  const ed = state.ssc.editing;
+  if (!ed || ed.saving) return;
+  ed.saving = true;
+  renderView();
+  try {
+    const cleanSections = ed.sections
+      .map((s) => ({
+        heading: s.heading.trim() || 'Key Points',
+        key_points: s.pointsText.split('\n').map((x) => x.trim()).filter(Boolean),
+        highlighted_terms: s.highlighted_terms || [],
+      }))
+      .filter((s) => s.key_points.length > 0);
+    const cleanLiners = ed.oneLinersText.split('\n').map((x) => x.trim()).filter(Boolean);
+    const cleanTricks = ed.tricksText
+      .split('\n')
+      .map((ln) => ln.trim())
+      .filter(Boolean)
+      .map((ln) => {
+        const parts = ln.split('|').map((p) => p.trim());
+        if (parts.length >= 3) {
+          return { target: parts[0], trick_type: parts[1] || 'Trick', mnemonic: parts[2], explanation: parts.slice(3).join(' · ') };
+        }
+        return { target: 'Memory Hook', trick_type: 'Trick', mnemonic: ln, explanation: '' };
+      });
+    await patchSscNoteField(ed.noteId, {
+      title: ed.title.trim() || 'Study Note',
+      subject: ed.subject.trim(),
+      summary: ed.summary.trim(),
+      notes_sections: cleanSections,
+      one_liners: cleanLiners,
+      memory_tricks: cleanTricks,
+    });
+    state.ssc.editing = null;
+  } catch (err) {
+    ed.saving = false;
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+  renderView();
+}
+
+async function deleteCurrentSscNote(noteId) {
+  if (!confirm('Delete this saved SSC study note permanently?')) return;
+  try {
+    await api(`/api/ssc/notes/${noteId}`, { method: 'DELETE' });
+    delete state.ssc.detailCache[noteId];
+    state.ssc.notes = state.ssc.notes.filter((n) => Number(n.id) !== Number(noteId));
+    state.ssc.selectedNoteId = state.ssc.notes[0] ? state.ssc.notes[0].id : null;
+    if (state.ssc.selectedNoteId) await loadSscNoteDetail(state.ssc.selectedNoteId);
+    renderNav();
+    renderView();
+    toast('Study note deleted.', { icon: 'trash' });
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+}
+
+async function rateSscFlashcard(noteId, cardId, status) {
+  try {
+    const updated = await api(`/api/ssc/flashcards/${cardId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    const note = state.ssc.detailCache[noteId];
+    if (note && Array.isArray(note.flashcards)) {
+      const ci = note.flashcards.findIndex((c) => Number(c.id) === Number(cardId));
+      if (ci !== -1) note.flashcards[ci] = updated;
+      if (note.flashcards.length > 1) {
+        state.ssc.cardIdx = (state.ssc.cardIdx + 1) % note.flashcards.length;
+        state.ssc.cardFlipped = false;
+        state.ssc.cardHint = false;
+      }
+      const listRow = state.ssc.notes.find((n) => Number(n.id) === Number(noteId));
+      if (listRow) {
+        listRow.mastered_cards = note.flashcards.filter((c) => c.status === 'mastered').length;
+      }
+    }
+    renderView();
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+}
+
+async function addCustomSscFlashcard(noteId) {
+  const nc = state.ssc.newCard;
+  if (!nc.front.trim() || !nc.back.trim()) {
+    toast('Enter both Question/Front and Answer/Back.', { kind: 'warn', icon: 'alert' });
+    return;
+  }
+  try {
+    const created = await api(`/api/ssc/notes/${noteId}/flashcards`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nc),
+    });
+    const note = state.ssc.detailCache[noteId];
+    if (note) {
+      note.flashcards = [...(note.flashcards || []), created];
+      state.ssc.cardIdx = note.flashcards.length - 1;
+      state.ssc.cardFlipped = false;
+      state.ssc.cardHint = false;
+    }
+    const listRow = state.ssc.notes.find((n) => Number(n.id) === Number(noteId));
+    if (listRow) listRow.card_count = (listRow.card_count || 0) + 1;
+    state.ssc.newCard = { front: '', back: '', hint: '' };
+    state.ssc.customCardOpen = false;
+    toast('Added flashcard!', { icon: 'plus' });
+    renderView();
+  } catch (err) {
+    toast(esc(err.message), { kind: 'bad', icon: 'alert' });
+  }
+}
+
+function sscNotesListItemsHTML(filteredNotes) {
+  const s = state.ssc;
+  if (s.loading && !s.notes.length) return `<div class="empty">Loading saved SSC notes…</div>`;
+  if (!filteredNotes.length) return `<div class="empty" style="padding:18px 8px">No matching saved notes.<br>Upload a book and enter page numbers above!</div>`;
+  return filteredNotes.map((n) => `
+    <button class="ssc-note-item ${Number(n.id) === Number(s.selectedNoteId) ? 'active' : ''}" data-action="ssc-select-note" data-id="${n.id}">
+      <div class="ssc-note-item-top">
+        <span class="chip accent" style="font-size:10px">${esc(n.subject || 'GS')}</span>
+        <span style="display:flex;align-items:center;gap:5px">
+          ${n.pinned ? `<span title="Pinned">★</span>` : ''}
+          <span class="ssc-mastery-dot ${esc(n.mastery)}" title="${esc(n.mastery)}"></span>
+        </span>
+      </div>
+      <div class="ssc-note-item-title">${esc(n.title)}</div>
+      <div class="ssc-note-item-meta">
+        <span>${esc(n.printed_pages_label || n.page_spec)}</span>
+        <span>·</span>
+        <span>${esc(bookShortTitle(n.book_title))}</span>
+        ${n.card_count ? `<span>· ${n.mastered_cards || 0}/${n.card_count} cards</span>` : ''}
+      </div>
+    </button>`).join('');
+}
+
+function refreshSscListOnly() {
+  const filteredNotes = getFilteredSscNotes();
+  const listEl = $('.ssc-notes-list');
+  if (listEl) listEl.innerHTML = sscNotesListItemsHTML(filteredNotes);
+  const headEl = $('#sscSavedCountTitle');
+  if (headEl) headEl.innerHTML = `${icon('grid')}Saved Notes (${filteredNotes.length})`;
+}
+
+function sscStudioView() {
+  const s = state.ssc;
+  const selBook = sscBookById(s.gen.bookId);
+  const filteredNotes = getFilteredSscNotes();
+  const note = s.selectedNoteId ? s.detailCache[s.selectedNoteId] : null;
+  const editing = s.editing && Number(s.editing.noteId) === Number(s.selectedNoteId) ? s.editing : null;
+
+  return `
+  <section class="view">
+    <div class="ssc-shell">
+      <aside class="ssc-left">
+        <div class="ssc-card">
+          <div class="ssc-card-head">
+            <h3>${icon('book')}SSC Textbook &amp; Page Range</h3>
+            <button class="btn btn-sm btn-soft" data-action="ssc-pick-book" ${s.uploading ? 'disabled' : ''}>
+              ${icon('upload')}${s.uploading ? 'Uploading…' : '+ PDF'}
+            </button>
+            <input type="file" id="sscBookFile" accept="application/pdf" style="display:none">
+          </div>
+
+          <div class="ssc-book-row">
+            <select id="sscGenBookSelect" aria-label="Select SSC Book">
+              ${s.books.length ? s.books.map((b) => `<option value="${b.id}" ${Number(b.id) === Number(s.gen.bookId) ? 'selected' : ''}>${esc(b.title)} (${b.total_pages}p)</option>`).join('') : `<option value="">Upload a book PDF first…</option>`}
+            </select>
+            ${selBook ? `<button class="icon-btn" data-action="ssc-delete-book" data-book="${selBook.id}" title="Remove selected book">${icon('trash')}</button>` : ''}
+          </div>
+
+          ${selBook ? `
+            <div class="ssc-meta-row">
+              <span>${selBook.total_pages} PDF pages · offset ${selBook.page_offset >= 0 ? '+' + selBook.page_offset : selBook.page_offset}</span>
+              <span class="offset-ctrl" style="margin-left:auto">
+                <button class="vbtn" data-action="ssc-offset" data-book="${selBook.id}" data-dir="-1" title="Decrease book page offset">${icon('minus')}</button>
+                <button class="vbtn" data-action="ssc-offset" data-book="${selBook.id}" data-dir="1" title="Increase book page offset">${icon('plus')}</button>
+              </span>
+            </div>` : `
+            <div class="ssc-meta-row">Drop PDFs into <code>ssc_books/</code> or click <b>+ PDF</b> above.</div>`}
+
+          <div class="ssc-gen-grid">
+            <div class="ssc-page-row">
+              <input id="sscPageSpecInput" type="text" value="${esc(s.gen.pageSpec)}" placeholder="Pages: e.g. 42-46 or 12, 15" aria-label="Page numbers or range">
+              <div class="ssc-mode-seg" role="group" aria-label="Page numbering mode">
+                <button type="button" class="${!s.gen.usePrinted ? 'on' : ''}" data-action="ssc-page-mode" data-printed="0" title="Raw PDF page numbers">PDF p.</button>
+                <button type="button" class="${s.gen.usePrinted ? 'on' : ''}" data-action="ssc-page-mode" data-printed="1" title="Printed book page numbers (uses offset)">Book p.</button>
+              </div>
+            </div>
+            <input id="sscExtraFocusInput" class="edit-input" type="text" value="${esc(s.gen.extraFocus)}" placeholder="Optional focus (e.g. Chronology tricks, Tier 2 traps…)">
+            <button class="btn btn-primary" data-action="ssc-generate" ${s.gen.generating || !selBook ? 'disabled' : ''}>
+              ${icon('sparkles')}${s.gen.generating ? 'Reading pages & crafting notes + tricks…' : 'Generate Complete SSC Notes'}
+            </button>
+          </div>
+        </div>
+
+        <div class="ssc-card">
+          <div class="ssc-card-head">
+            <h3 id="sscSavedCountTitle">${icon('grid')}Saved Notes (${filteredNotes.length})</h3>
+          </div>
+          <div class="ssc-gen-grid" style="margin-bottom:9px">
+            <input id="sscSearchInput" class="edit-input" type="search" value="${esc(s.filters.search)}" placeholder="Search saved topics, tricks, pages…">
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              ${['all', 'learning', 'revising', 'mastered'].map((m) => `
+                <button class="va-pill ${s.filters.mastery === m ? 'on' : ''}" data-action="ssc-mastery-filter" data-val="${m}">
+                  ${m === 'all' ? 'All' : m[0].toUpperCase() + m.slice(1)}
+                </button>`).join('')}
+            </div>
+          </div>
+          <div class="ssc-notes-list">
+            ${sscNotesListItemsHTML(filteredNotes)}
+          </div>
+        </div>
+      </aside>
+
+      <div class="ssc-detail">
+        ${!s.selectedNoteId ? `
+          <div class="ssc-hero" style="text-align:center;padding:38px 24px">
+            <div style="color:var(--accent);margin-bottom:8px">${icon('bookOpen')}</div>
+            <h2 style="margin:0">Your Local SSC CGL Tier 1 &amp; Tier 2 Study Vault</h2>
+            <p class="ssc-hero-summary" style="max-width:560px;margin:10px auto 0">
+              Upload any textbook PDF (Lucent, NCERT, Parmar, Blackbook, Pinnacle), type exact page numbers like <b>42-46</b>, and get complete structured notes, Hinglish memory tricks, Tier-2 lookalike traps, Tier-1 one-liners, interactive practice MCQs, and active-recall flashcards—saved permanently on your Mac.
+            </p>
+          </div>` : !note ? `
+          <div class="ssc-hero"><div class="sk sk-line w60"></div><div class="sk sk-block" style="margin-top:12px"></div></div>` :
+          editing ? sscEditNoteView(editing) : sscNoteDetailView(note)}
+      </div>
+    </div>
+  </section>`;
+}
+
+function sscEditNoteView(ed) {
+  return `
+  <div class="ssc-hero">
+    <div class="ssc-hero-top">
+      <div><h2>Edit Saved SSC Note</h2></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-soft btn-sm" data-action="ssc-cancel-edit" ${ed.saving ? 'disabled' : ''}>Cancel</button>
+        <button class="btn btn-primary btn-sm" data-action="ssc-save-edit" ${ed.saving ? 'disabled' : ''}>${ed.saving ? 'Saving…' : 'Save Permanently'}</button>
+      </div>
+    </div>
+    <div class="ssc-gen-grid" style="margin-top:12px">
+      <label class="edit-label">Title<input class="edit-input" data-ssc-edit="title" value="${esc(ed.title)}"></label>
+      <label class="edit-label">Subject<input class="edit-input" data-ssc-edit="subject" value="${esc(ed.subject)}"></label>
+      <label class="edit-label">Executive Summary<textarea class="edit-textarea" rows="3" data-ssc-edit="summary">${esc(ed.summary)}</textarea></label>
+      ${ed.sections.map((sec, idx) => `
+        <div class="edit-sec-block">
+          <input class="edit-input" data-ssc-edit="sec-head" data-sec-idx="${idx}" value="${esc(sec.heading)}" placeholder="Section heading">
+          <textarea class="edit-textarea" rows="5" data-ssc-edit="sec-pts" data-sec-idx="${idx}" placeholder="One bullet point per line…">${esc(sec.pointsText)}</textarea>
+        </div>`).join('')}
+      <label class="edit-label">Memory Tricks (one per line: <code>Target | Type | Mnemonic | Explanation</code>)
+        <textarea class="edit-textarea" rows="4" data-ssc-edit="tricks">${esc(ed.tricksText)}</textarea>
+      </label>
+      <label class="edit-label">Rapid Tier-1 One-Liners (one per line)
+        <textarea class="edit-textarea" rows="5" data-ssc-edit="liners">${esc(ed.oneLinersText)}</textarea>
+      </label>
+    </div>
+  </div>`;
+}
+
+function sscNoteDetailView(note) {
+  const s = state.ssc;
+  const tab = s.subtab || 'notes';
+  const cards = note.flashcards || [];
+  const mcqs = note.practice_mcqs || [];
+  const mcAns = s.mcqAnswers[note.id] || {};
+  const mcqRight = Object.entries(mcAns).filter(([qi, oi]) => mcqs[qi] && Number(mcqs[qi].correct_index) === Number(oi)).length;
+
+  return `
+  <div class="ssc-hero">
+    <div class="ssc-hero-top">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="chip accent">${esc(note.subject || 'GS')}</span>
+          <span class="chip">${esc(note.exam_focus || 'Tier 1 + Tier 2')}</span>
+          <span class="chip">${esc(bookShortTitle(note.book_title))} · ${esc(note.printed_pages_label || note.page_spec)}</span>
+          ${note.model ? `<span class="chip">${esc(note.model)}</span>` : ''}
+        </div>
+        <h2>${esc(note.title)}</h2>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-sm ${note.pinned ? 'btn-primary' : 'btn-soft'}" data-action="ssc-toggle-pin" data-id="${note.id}" title="Pin note">${note.pinned ? '★ Pinned' : '☆ Pin'}</button>
+        <button class="btn btn-sm btn-soft" data-action="ssc-edit-note" data-id="${note.id}">${icon('edit')}Edit</button>
+        <button class="btn btn-sm btn-soft" data-action="ssc-print">${icon('file')}Print Sheet</button>
+        <button class="icon-btn" data-action="ssc-delete-note" data-id="${note.id}" title="Delete note">${icon('trash')}</button>
+      </div>
+    </div>
+
+    ${note.summary ? `<p class="ssc-hero-summary">${formatSscRich(note.summary)}</p>` : ''}
+
+    <div class="ssc-hero-pages">
+      <span style="font-size:11.5px;color:var(--ink-3);font-weight:600">Mastery:</span>
+      <div class="ssc-mode-seg">
+        ${['learning', 'revising', 'mastered'].map((m) => `
+          <button type="button" class="${note.mastery === m ? 'on' : ''}" data-action="ssc-set-mastery" data-id="${note.id}" data-val="${m}">
+            ${m[0].toUpperCase() + m.slice(1)}
+          </button>`).join('')}
+      </div>
+      <span style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:11px;color:var(--ink-3)">Open PDF Page:</span>
+        ${(note.pdf_pages || []).map((p) => {
+          const pr = Number(p) + Number(note.book_page_offset || 0);
+          const lbl = pr > 0 ? pr : p;
+          return `<button class="va-pill" data-action="ssc-view-page" data-book="${note.ssc_book_id}" data-page="${p}" title="View PDF page ${p}">p. ${lbl}</button>`;
+        }).join('')}
+      </span>
+    </div>
+  </div>
+
+  <div class="ssc-subtabs">
+    <button class="ssc-subtab ${tab === 'notes' ? 'on' : ''}" data-action="ssc-subtab" data-tab="notes">${icon('file')}Complete Notes (${(note.notes_sections || []).length})</button>
+    <button class="ssc-subtab ${tab === 'tricks' ? 'on' : ''}" data-action="ssc-subtab" data-tab="tricks">${icon('zap')}Memory Tricks &amp; Traps (${(note.memory_tricks || []).length})</button>
+    <button class="ssc-subtab ${tab === 'quiz' ? 'on' : ''}" data-action="ssc-subtab" data-tab="quiz">${icon('target')}Tier 1 &amp; 2 Quiz (${mcqs.length})</button>
+    <button class="ssc-subtab ${tab === 'cards' ? 'on' : ''}" data-action="ssc-subtab" data-tab="cards">${icon('repeat')}Flashcards (${cards.length})</button>
+  </div>
+
+  ${tab === 'notes' ? `
+    ${(note.notes_sections || []).map((sec) => `
+      <div class="ssc-sec-card">
+        <h4>${icon('checkCircle')}${esc(sec.heading)}</h4>
+        <ul class="ssc-points">
+          ${(sec.key_points || []).map((pt) => `<li>${formatSscRich(pt)}</li>`).join('')}
+        </ul>
+      </div>`).join('')}
+
+    ${(note.tables || []).map((tb) => `
+      <div class="ssc-sec-card">
+        <h4>${icon('grid')}${esc(tb.title || 'Comparison Table')}</h4>
+        <div class="ai-table-wrap">${aiTableHTML(tb)}</div>
+      </div>`).join('')}
+
+    ${(note.one_liners || []).length ? `
+      <div class="ssc-sec-card">
+        <h4>${icon('zap')}Rapid Tier-1 10-Second One-Liners</h4>
+        <div class="ssc-oneliners">
+          ${note.one_liners.map((ln, i) => `<div class="ssc-oneliner"><b>${i + 1}.</b> ${formatSscRich(ln)}</div>`).join('')}
+        </div>
+      </div>` : ''}
+  ` : ''}
+
+  ${tab === 'tricks' ? `
+    ${(note.memory_tricks || []).length ? `
+      <div class="ssc-trick-grid">
+        ${note.memory_tricks.map((tr) => `
+          <div class="ssc-trick-card">
+            <span class="ssc-trick-type">${esc(tr.trick_type || 'Memory Trick')}</span>
+            <h4 style="font-size:14px;font-weight:670">${esc(tr.target)}</h4>
+            <div class="ssc-trick-mnemonic">${formatSscRich(tr.mnemonic)}</div>
+            ${tr.explanation ? `<p style="font-size:12.5px;color:var(--ink-2);line-height:1.5">${formatSscRich(tr.explanation)}</p>` : ''}
+          </div>`).join('')}
+      </div>` : `<div class="ssc-sec-card"><p class="empty">No AI memory tricks saved for this batch—add your own below or edit this note.</p></div>`}
+
+    ${(note.exam_traps || []).length ? `
+      <div class="ssc-sec-card">
+        <h4>${icon('alert')}SSC Tier-1 &amp; Tier-2 Examiner Confusion Traps</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${note.exam_traps.map((tp) => `
+            <div class="ssc-trap-card">
+              <div style="font-weight:670;font-size:13.5px">${esc(tp.trap_title)}</div>
+              <div class="ssc-trap-vs">
+                <div class="ssc-trap-box">${formatSscRich(tp.lookalike_a)}</div>
+                <div class="ssc-trap-box">${formatSscRich(tp.lookalike_b)}</div>
+              </div>
+              <div style="font-size:12.5px;color:var(--accent);font-weight:600">Rule: ${formatSscRich(tp.clarity_rule)}</div>
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+
+    <div class="ssc-sec-card">
+      <h4>${icon('highlight')}My Personal Trick &amp; Extra Shortcut Box</h4>
+      <textarea id="sscCustomNoteBox" class="edit-textarea" rows="4" placeholder="Write your own Hinglish trick, extra book line, or weak point to remember…">${esc(note.custom_notes || '')}</textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-primary btn-sm" data-action="ssc-save-custom" data-id="${note.id}" ${s.customSaving ? 'disabled' : ''}>
+          ${icon('check')}${s.customSaving ? 'Saving…' : 'Save Personal Trick'}
+        </button>
+      </div>
+    </div>
+  ` : ''}
+
+  ${tab === 'quiz' ? `
+    <div class="ssc-sec-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div><b>Practice Quiz (Tier 1 &amp; Tier 2 Statement Patterns)</b> · Scored <b>${mcqRight} / ${mcqs.length}</b></div>
+      <button class="btn btn-sm btn-soft" data-action="ssc-mcq-reset" data-id="${note.id}">${icon('refresh')}Reset Quiz</button>
+    </div>
+    ${mcqs.length ? mcqs.map((q, qi) => {
+      const picked = mcAns[qi];
+      const answered = picked !== undefined;
+      return `
+      <div class="ssc-mcq">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+          <span class="chip ${q.tier && q.tier.includes('2') ? 'accent' : ''}">${esc(q.tier || 'Tier 1')}</span>
+          <span style="font-size:11.5px;color:var(--ink-3)">Question ${qi + 1}</span>
+        </div>
+        <div style="font-size:14px;font-weight:620;line-height:1.5;white-space:pre-line">${formatSscRich(q.question)}</div>
+        <div class="ssc-mcq-opts">
+          ${(q.options || []).map((opt, oi) => {
+            let cls = 'ssc-opt';
+            if (answered) {
+              if (Number(oi) === Number(q.correct_index)) cls += ' correct';
+              else if (Number(oi) === Number(picked)) cls += ' wrong';
+            }
+            return `<button class="${cls}" data-action="ssc-mcq-pick" data-id="${note.id}" data-qidx="${qi}" data-opt="${oi}">${String.fromCharCode(65 + oi)}. ${formatSscRich(opt)}</button>`;
+          }).join('')}
+        </div>
+        ${answered && q.explanation ? `<div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:var(--bg-2);font-size:12.5px;color:var(--ink-2)"><b>Explanation:</b> ${formatSscRich(q.explanation)}</div>` : ''}
+      </div>`;
+    }).join('') : `<div class="ssc-sec-card"><p class="empty">No practice questions generated for this batch.</p></div>`}
+  ` : ''}
+
+  ${tab === 'cards' ? sscFlashcardsTabHTML(note, cards) : ''}
+  `;
+}
+
+function sscFlashcardsTabHTML(note, cards) {
+  const s = state.ssc;
+  const idx = cards.length ? clamp(s.cardIdx, 0, cards.length - 1) : 0;
+  const card = cards[idx] || null;
+  const masteredCnt = cards.filter((c) => c.status === 'mastered').length;
+
+  return `
+    <div class="ssc-sec-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div><b>Active Recall Deck</b> · ${masteredCnt}/${cards.length} mastered</div>
+      <button class="btn btn-sm btn-soft" data-action="ssc-card-add-toggle">${icon('plus')}Add Custom Flashcard</button>
+    </div>
+
+    ${s.customCardOpen ? `
+      <div class="ssc-sec-card ssc-gen-grid">
+        <input id="sscNewCardFront" class="edit-input" value="${esc(s.newCard.front)}" placeholder="Question / Front…">
+        <input id="sscNewCardBack" class="edit-input" value="${esc(s.newCard.back)}" placeholder="Answer / Trick…">
+        <input id="sscNewCardHint" class="edit-input" value="${esc(s.newCard.hint)}" placeholder="Optional short hint…">
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn btn-sm btn-soft" data-action="ssc-card-add-toggle">Cancel</button>
+          <button class="btn btn-sm btn-primary" data-action="ssc-card-add-save" data-id="${note.id}">Save Card</button>
+        </div>
+      </div>` : ''}
+
+    ${card ? `
+      <div class="ssc-flash-stage" data-action="ssc-card-flip" title="Click to flip card">
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="chip">${idx + 1} / ${cards.length}</span>
+          <span class="chip ${card.status === 'mastered' ? 'accent' : ''}">${esc(card.status)}</span>
+        </div>
+        <div class="fc-q">${formatSscRich(card.front)}</div>
+        ${s.cardHint && card.hint && !s.cardFlipped ? `<div style="font-size:12px;color:var(--warn)">Hint: ${esc(card.hint)}</div>` : ''}
+        ${s.cardFlipped ? `<div class="fc-a">${formatSscRich(card.back)}</div>` : `<div style="font-size:11.5px;color:var(--ink-3)">Click anywhere on card to reveal answer</div>`}
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-sm btn-soft" data-action="ssc-card-nav" data-dir="-1" ${cards.length <= 1 ? 'disabled' : ''}>${icon('left')}Prev</button>
+        ${card.hint && !s.cardFlipped ? `<button class="btn btn-sm btn-soft" data-action="ssc-card-hint">Show Hint</button>` : ''}
+        <button class="btn btn-sm btn-soft" data-action="ssc-card-rate" data-id="${note.id}" data-cid="${card.id}" data-status="hard" style="color:var(--warn)">Need Revision</button>
+        <button class="btn btn-sm btn-primary" data-action="ssc-card-rate" data-id="${note.id}" data-cid="${card.id}" data-status="mastered">${icon('check')}Mastered</button>
+        <button class="btn btn-sm btn-soft" data-action="ssc-card-nav" data-dir="1" ${cards.length <= 1 ? 'disabled' : ''}>Next${icon('right')}</button>
+      </div>` : `<div class="ssc-sec-card"><p class="empty">No flashcards yet. Click <b>Add Custom Flashcard</b> above.</p></div>`}
+
+    ${note.source_excerpt ? `
+      <details class="ssc-sec-card">
+        <summary style="cursor:pointer;font-weight:650;font-size:13px">View Saved Textbook Extracted Text (${esc(note.printed_pages_label || note.page_spec)})</summary>
+        <pre style="white-space:pre-wrap;font-family:var(--font-ui);font-size:12.5px;line-height:1.55;color:var(--ink-2);margin-top:10px;max-height:360px;overflow:auto">${esc(note.source_excerpt)}</pre>
+      </details>` : ''}
+  `;
 }
 
 /* ------------------------------------------------------------------
@@ -2536,11 +3248,12 @@ document.addEventListener('click', (e) => {
     if (a === 'page-prev' || a === 'page-next') {
       const dir = a === 'page-next' ? 1 : -1;
       const newP = state.dock.page + dir;
-      const detail = state.dock.sourceQ ? state.detailCache[state.dock.sourceQ] : null;
+      const detail = !state.dock.isSsc && state.dock.sourceQ ? state.detailCache[state.dock.sourceQ] : null;
       openBookPage(state.dock.bookId, newP, {
         sourceQ: state.dock.sourceQ,
-        boxes: boxesForPageFromDetail(detail, state.dock.bookId, newP),
+        boxes: detail ? boxesForPageFromDetail(detail, state.dock.bookId, newP) : [],
         aspectHits: state.dock.aspectHits,
+        isSsc: state.dock.isSsc,
       });
       return;
     }
@@ -2612,6 +3325,94 @@ document.addEventListener('click', (e) => {
     if (a === 'pick-paper') { const el = $('#paperFile'); if (el) el.click(); return; }
     if (a === 'remove-book') { removeBook(Number(actionEl.dataset.book)); return; }
     if (a === 'remove-paper') { removePaper(Number(actionEl.dataset.paper)); return; }
+
+    /* Local-only SSC CGL Study Studio Actions */
+    if (a === 'ssc-pick-book') { const el = $('#sscBookFile'); if (el) el.click(); return; }
+    if (a === 'ssc-offset') {
+      const bid = Number(actionEl.dataset.book);
+      const b = sscBookById(bid);
+      if (b) adjustSscBookOffset(bid, Number(b.page_offset || 0) + Number(actionEl.dataset.dir));
+      return;
+    }
+    if (a === 'ssc-delete-book') { deleteSelectedSscBook(Number(actionEl.dataset.book)); return; }
+    if (a === 'ssc-page-mode') { state.ssc.gen.usePrinted = actionEl.dataset.printed === '1'; renderView(); return; }
+    if (a === 'ssc-generate') { generateSscNotesNow(); return; }
+    if (a === 'ssc-mastery-filter') { state.ssc.filters.mastery = actionEl.dataset.val || 'all'; renderView(); return; }
+    if (a === 'ssc-select-note') {
+      const nid = Number(actionEl.dataset.id);
+      state.ssc.selectedNoteId = nid;
+      state.ssc.editing = null;
+      state.ssc.cardIdx = 0;
+      state.ssc.cardFlipped = false;
+      state.ssc.cardHint = false;
+      loadSscNoteDetail(nid);
+      return;
+    }
+    if (a === 'ssc-subtab') { state.ssc.subtab = actionEl.dataset.tab || 'notes'; renderView(); return; }
+    if (a === 'ssc-view-page') {
+      openBookPage(Number(actionEl.dataset.book), Number(actionEl.dataset.page), { isSsc: true });
+      return;
+    }
+    if (a === 'ssc-toggle-pin') {
+      const nid = Number(actionEl.dataset.id);
+      const n = state.ssc.detailCache[nid];
+      if (n) patchSscNoteField(nid, { pinned: !n.pinned }, true);
+      return;
+    }
+    if (a === 'ssc-set-mastery') {
+      patchSscNoteField(Number(actionEl.dataset.id), { mastery: actionEl.dataset.val });
+      return;
+    }
+    if (a === 'ssc-edit-note') {
+      const n = state.ssc.detailCache[Number(actionEl.dataset.id)];
+      if (n) startEditSscNote(n);
+      return;
+    }
+    if (a === 'ssc-cancel-edit') { state.ssc.editing = null; renderView(); return; }
+    if (a === 'ssc-save-edit') { saveSscNoteEdits(); return; }
+    if (a === 'ssc-delete-note') { deleteCurrentSscNote(Number(actionEl.dataset.id)); return; }
+    if (a === 'ssc-print') { window.print(); return; }
+    if (a === 'ssc-save-custom') {
+      const nid = Number(actionEl.dataset.id);
+      const box = $('#sscCustomNoteBox');
+      if (box) {
+        state.ssc.customSaving = true;
+        renderView();
+        patchSscNoteField(nid, { custom_notes: box.value })
+          .catch((err) => toast(esc(err.message), { kind: 'bad', icon: 'alert' }))
+          .finally(() => { state.ssc.customSaving = false; renderView(); });
+      }
+      return;
+    }
+    if (a === 'ssc-mcq-pick') {
+      const nid = Number(actionEl.dataset.id);
+      const qi = Number(actionEl.dataset.qidx);
+      const oi = Number(actionEl.dataset.opt);
+      if (!state.ssc.mcqAnswers[nid]) state.ssc.mcqAnswers[nid] = {};
+      state.ssc.mcqAnswers[nid][qi] = oi;
+      renderView();
+      return;
+    }
+    if (a === 'ssc-mcq-reset') { delete state.ssc.mcqAnswers[Number(actionEl.dataset.id)]; renderView(); return; }
+    if (a === 'ssc-card-flip') { state.ssc.cardFlipped = !state.ssc.cardFlipped; renderView(); return; }
+    if (a === 'ssc-card-hint') { state.ssc.cardHint = true; renderView(); return; }
+    if (a === 'ssc-card-nav') {
+      const note = state.ssc.detailCache[state.ssc.selectedNoteId];
+      const len = (note && note.flashcards && note.flashcards.length) || 0;
+      if (len > 1) {
+        state.ssc.cardIdx = (state.ssc.cardIdx + Number(actionEl.dataset.dir) + len) % len;
+        state.ssc.cardFlipped = false;
+        state.ssc.cardHint = false;
+        renderView();
+      }
+      return;
+    }
+    if (a === 'ssc-card-rate') {
+      rateSscFlashcard(Number(actionEl.dataset.id), Number(actionEl.dataset.cid), actionEl.dataset.status);
+      return;
+    }
+    if (a === 'ssc-card-add-toggle') { state.ssc.customCardOpen = !state.ssc.customCardOpen; renderView(); return; }
+    if (a === 'ssc-card-add-save') { addCustomSscFlashcard(Number(actionEl.dataset.id)); return; }
   }
 
   const qItemEl = e.target.closest('.qitem');
@@ -2656,6 +3457,28 @@ document.addEventListener('input', (e) => {
     const sf = e.target.dataset.srcField;
     if (sf && sf !== 'book_id') state.editingSource[srcMid][sf] = e.target.value;
   }
+  if (e.target.id === 'sscPageSpecInput') { state.ssc.gen.pageSpec = e.target.value; }
+  if (e.target.id === 'sscExtraFocusInput') { state.ssc.gen.extraFocus = e.target.value; }
+  if (e.target.id === 'sscSearchInput') { state.ssc.filters.search = e.target.value; refreshSscListOnly(); }
+  if (e.target.id === 'sscNewCardFront') { state.ssc.newCard.front = e.target.value; }
+  if (e.target.id === 'sscNewCardBack') { state.ssc.newCard.back = e.target.value; }
+  if (e.target.id === 'sscNewCardHint') { state.ssc.newCard.hint = e.target.value; }
+  const sscField = e.target.dataset && e.target.dataset.sscEdit;
+  if (sscField && state.ssc.editing) {
+    const ed = state.ssc.editing;
+    if (sscField === 'title') ed.title = e.target.value;
+    else if (sscField === 'subject') ed.subject = e.target.value;
+    else if (sscField === 'summary') ed.summary = e.target.value;
+    else if (sscField === 'tricks') ed.tricksText = e.target.value;
+    else if (sscField === 'liners') ed.oneLinersText = e.target.value;
+    else if (sscField === 'sec-head' || sscField === 'sec-pts') {
+      const si = Number(e.target.dataset.secIdx);
+      if (ed.sections[si]) {
+        if (sscField === 'sec-head') ed.sections[si].heading = e.target.value;
+        else ed.sections[si].pointsText = e.target.value;
+      }
+    }
+  }
 });
 
 document.addEventListener('change', (e) => {
@@ -2674,12 +3497,18 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.id === 'pageInput') {
     const newP = parseInt(e.target.value, 10) || 1;
-    const detail = state.dock.sourceQ ? state.detailCache[state.dock.sourceQ] : null;
+    const detail = !state.dock.isSsc && state.dock.sourceQ ? state.detailCache[state.dock.sourceQ] : null;
     openBookPage(state.dock.bookId, newP, {
       sourceQ: state.dock.sourceQ,
-      boxes: boxesForPageFromDetail(detail, state.dock.bookId, newP),
+      boxes: detail ? boxesForPageFromDetail(detail, state.dock.bookId, newP) : [],
       aspectHits: state.dock.aspectHits,
+      isSsc: state.dock.isSsc,
     });
+  }
+  if (e.target.id === 'sscGenBookSelect') { state.ssc.gen.bookId = e.target.value; renderView(); }
+  if (e.target.id === 'sscBookFile' && e.target.files[0]) {
+    uploadSscBookFile(e.target.files[0]);
+    e.target.value = '';
   }
   if (e.target.id === 'bookFile' && e.target.files[0]) {
     uploadPdfFile('book', e.target.files[0]);
@@ -2808,6 +3637,10 @@ async function submitUnlock(passcode) {
     });
     state.auth.unlocked = true;
     state.auth.role = res.role || 'editor';
+    try {
+      const st = await api('/api/auth/status');
+      state.auth.sscEnabled = Boolean(st.ssc_studio_enabled);
+    } catch (_) {}
     state.auth.busy = false;
     renderAuthGate();
     await bootstrapAuthorizedApp();
@@ -2902,6 +3735,7 @@ async function initApp() {
       unlocked: Boolean(auth.unlocked),
       role: auth.role || 'admin',
       has_admin_login: Boolean(auth.has_admin_login),
+      sscEnabled: Boolean(auth.ssc_studio_enabled),
       error: '',
     };
   } catch (_) {

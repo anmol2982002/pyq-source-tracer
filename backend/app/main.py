@@ -3,8 +3,10 @@ from __future__ import annotations
 from collections import OrderedDict
 import hashlib
 import hmac
+import io
 import json
 import shutil
+import textwrap
 import threading
 import time
 from pathlib import Path
@@ -22,12 +24,18 @@ from app.brain.bbox_aligner import align_quote_to_page_words
 from app.brain.frequency import compute_repeat_clusters, ensure_question_embeddings, find_similar_pyqs
 from app.brain.llm_verifier import get_active_ai_summary, is_llm_configured
 from app.brain.question_intel import classify_domains, enrich_question_intel
+from app.brain.ssc_studio import (
+    ensure_ssc_directory,
+    generate_ssc_cgl_notes,
+    resolve_ssc_book_path,
+)
 from app.brain.tracer import SourceTracer
 from app.brain.visuals import extract_question_visuals
 from app.config import (
     BOOKS_DIR,
     CROPS_DIR,
     FRONTEND_DIR,
+    LOW_MEMORY_MODE,
     PYQS_DIR,
     UserSettings,
     ensure_directories,
@@ -43,6 +51,7 @@ from app.ingestion.pyq_scanner import (
 from app.storage.cloud_backup import (
     bootstrap_from_hf_dataset,
     ensure_book_pdf_from_hf,
+    fetch_hf_byte_range,
     restore_hf_edits_snapshot,
     schedule_hf_edit_backup,
 )
@@ -190,6 +199,19 @@ def _is_admin_only_route(method: str, path: str) -> bool:
     return False
 
 
+def _is_ssc_studio_allowed(request: Request) -> bool:
+    """True strictly for direct local owner sessions (disabled in cloud LOW_MEMORY_MODE & shared links)."""
+    if LOW_MEMORY_MODE:
+        return False
+    if getattr(request.state, "role", "admin") != "admin":
+        return False
+    for hdr in ("x-forwarded-for", "cf-connecting-ip", "x-real-ip", "forwarded"):
+        if request.headers.get(hdr):
+            return False
+    host = (request.client.host if request.client else "") or ""
+    return host in {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
 @app.middleware("http")
 async def access_control_middleware(request: Request, call_next):
     settings = UserSettings.load()
@@ -203,6 +225,8 @@ async def access_control_middleware(request: Request, call_next):
             return JSONResponse({"detail": "Passcode required to access this workspace."}, status_code=401)
         if _is_admin_only_route(request.method, path) and role != "admin":
             return JSONResponse({"detail": "Admin permission required for library/sync operations."}, status_code=403)
+        if path.startswith("/api/ssc") and not _is_ssc_studio_allowed(request):
+            return JSONResponse({"detail": "SSC CGL Studio is available in local host mode only."}, status_code=403)
 
     return await call_next(request)
 
@@ -264,6 +288,48 @@ class EditAiAnswerRequest(BaseModel):
     pearls: list[str] = []
     tables: Optional[list[dict[str, Any]]] = None
     flowchart_steps: Optional[list[dict[str, Any]]] = None
+
+
+class SscBookPatchRequest(BaseModel):
+    title: Optional[str] = None
+    subject: Optional[str] = None
+    page_offset: Optional[int] = None
+
+
+class SscGenerateNotesRequest(BaseModel):
+    ssc_book_id: int
+    page_spec: str
+    use_printed_pages: bool = False
+    extra_focus: str = ""
+
+
+class SscNotePatchRequest(BaseModel):
+    title: Optional[str] = None
+    subject: Optional[str] = None
+    exam_focus: Optional[str] = None
+    summary: Optional[str] = None
+    notes_sections: Optional[list[dict[str, Any]]] = None
+    tables: Optional[list[dict[str, Any]]] = None
+    memory_tricks: Optional[list[dict[str, Any]]] = None
+    exam_traps: Optional[list[dict[str, Any]]] = None
+    one_liners: Optional[list[str]] = None
+    practice_mcqs: Optional[list[dict[str, Any]]] = None
+    custom_notes: Optional[str] = None
+    mastery: Optional[str] = None
+    pinned: Optional[bool] = None
+
+
+class SscFlashcardCreateRequest(BaseModel):
+    front: str
+    back: str
+    hint: str = ""
+
+
+class SscFlashcardPatchRequest(BaseModel):
+    status: Optional[str] = None
+    front: Optional[str] = None
+    back: Optional[str] = None
+    hint: Optional[str] = None
 
 
 class EditMappingRequest(BaseModel):
@@ -404,6 +470,7 @@ def auth_status(request: Request) -> dict[str, Any]:
         "unlocked": role != "visitor",
         "role": role,
         "has_admin_login": bool(settings.admin_secret),
+        "ssc_studio_enabled": _is_ssc_studio_allowed(request),
     }
 
 
@@ -555,17 +622,19 @@ def delete_book(book_id: int, delete_file: bool = False) -> dict[str, Any]:
 
 _DOC_LOCK = threading.Lock()
 _OPEN_DOCS: dict[int, tuple[str, pymupdf.Document]] = {}
-_PAGE_IMG_CACHE: OrderedDict[tuple[int, int, int], bytes] = OrderedDict()
+_PAGE_IMG_CACHE: OrderedDict[tuple[int, int, int], tuple[str, bytes]] = OrderedDict()
+_REMOTE_PACK_CACHE: OrderedDict[tuple[int, int], tuple[str, bytes]] = OrderedDict()
 _PAGE_CROP_CACHE: OrderedDict[tuple[int, int, int, int, int, int, int], bytes] = OrderedDict()
-_MAX_CACHED_PAGE_IMAGES = 64
-_MAX_CACHED_CROP_IMAGES = 128
+_MAX_CACHED_PAGE_IMAGES = 32 if LOW_MEMORY_MODE else 64
+_MAX_CACHED_REMOTE_PACKS = 28 if LOW_MEMORY_MODE else 48
+_MAX_CACHED_CROP_IMAGES = 48 if LOW_MEMORY_MODE else 128
 
 
 def _get_open_doc_locked(book: dict[str, Any]) -> pymupdf.Document:
     """Returns a cached PyMuPDF Document handle; caller must hold `_DOC_LOCK`."""
     book_id = int(book["id"])
     resolved_p = resolve_book_path(book)
-    if not resolved_p.exists():
+    if not resolved_p.exists() and not LOW_MEMORY_MODE:
         ensure_book_pdf_from_hf(book)
         resolved_p = resolve_book_path(book)
     file_path = str(resolved_p)
@@ -582,7 +651,100 @@ def _get_open_doc_locked(book: dict[str, Any]) -> pymupdf.Document:
     return _OPEN_DOCS[book_id][1]
 
 
-def _render_book_page_jpeg(book: dict[str, Any], pdf_page: int, dpi: int = 165) -> bytes:
+def _get_remote_page_image(book_id: int, pdf_page: int) -> Optional[tuple[str, bytes]]:
+    """Loads a pre-rendered page slice from HF Dataset via HTTP Range (bounded in RAM)."""
+    key = (book_id, pdf_page)
+    with _DOC_LOCK:
+        cached = _REMOTE_PACK_CACHE.get(key)
+        if cached is not None:
+            _REMOTE_PACK_CACHE.move_to_end(key)
+            return cached
+
+    entry = db.get_page_image_entry(book_id, pdf_page)
+    if not entry:
+        return None
+    raw = fetch_hf_byte_range(
+        str(entry["pack_path"]),
+        int(entry["offset"]),
+        int(entry["length"]),
+    )
+    if not raw:
+        return None
+
+    mime_type = str(entry.get("mime_type") or "image/webp")
+    pair = (mime_type, raw)
+    with _DOC_LOCK:
+        _REMOTE_PACK_CACHE[key] = pair
+        while len(_REMOTE_PACK_CACHE) > _MAX_CACHED_REMOTE_PACKS:
+            _REMOTE_PACK_CACHE.popitem(last=False)
+    return pair
+
+
+def _load_pil_font(size: int = 15):
+    from PIL import ImageFont
+
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _render_text_preview_jpeg(book: dict[str, Any], pdf_page: int) -> bytes:
+    """Synthesizes a crisp lightweight textbook reader JPEG when full PDF/page pack is unavailable."""
+    from PIL import Image, ImageDraw
+
+    book_id = int(book["id"])
+    total_pages = int(book.get("total_pages") or 0)
+    if pdf_page < 1 or (total_pages > 0 and pdf_page > total_pages):
+        raise HTTPException(status_code=404, detail="Page out of range")
+
+    title = str(book.get("title") or "Textbook")
+    offset = int(book.get("page_offset") or 0)
+    pr_page = pdf_page + offset if pdf_page + offset > 0 else pdf_page
+    raw_txt = db.get_page_text_fallback(book_id, pdf_page).strip()
+
+    img = Image.new("RGB", (820, 1080), (252, 250, 245))
+    draw = ImageDraw.Draw(img)
+    f_head = _load_pil_font(17)
+    f_sub = _load_pil_font(13)
+    f_body = _load_pil_font(14)
+
+    draw.rectangle([0, 0, 820, 74], fill=(241, 238, 230))
+    draw.line([(0, 74), (820, 74)], fill=(214, 210, 200), width=1)
+    draw.text((28, 16), f"{title[:68]}", fill=(24, 34, 48), font=f_head)
+    draw.text(
+        (28, 44),
+        f"Book p. {pr_page} (PDF p. {pdf_page})  •  Cloud Indexed Text View",
+        fill=(92, 104, 118),
+        font=f_sub,
+    )
+
+    y = 96
+    if not raw_txt:
+        raw_txt = (
+            "Full textbook page image pack is not uploaded yet for this page.\n\n"
+            "All matched quotes, explanations, tables, and AI Exam Tutor answers remain fully available on the left."
+        )
+    for para in raw_txt.splitlines():
+        para_clean = " ".join(para.split())
+        if not para_clean:
+            y += 10
+            continue
+        for line in textwrap.wrap(para_clean, width=82):
+            if y > 1030:
+                draw.text((28, 1040), "… (continued on next page)", fill=(120, 128, 138), font=f_sub)
+                break
+            draw.text((28, y), line, fill=(32, 40, 50), font=f_body)
+            y += 20
+        if y > 1030:
+            break
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=84)
+    return buf.getvalue()
+
+
+def _render_book_page_media(book: dict[str, Any], pdf_page: int, dpi: int = 165) -> tuple[str, bytes]:
     book_id = int(book["id"])
     dpi = max(96, min(260, dpi))
     cache_key = (book_id, pdf_page, dpi)
@@ -592,16 +754,36 @@ def _render_book_page_jpeg(book: dict[str, Any], pdf_page: int, dpi: int = 165) 
             _PAGE_IMG_CACHE.move_to_end(cache_key)
             return _PAGE_IMG_CACHE[cache_key]
 
-        doc = _get_open_doc_locked(book)
-        if pdf_page < 1 or pdf_page > len(doc):
-            raise HTTPException(status_code=404, detail="Page out of range")
-        pix = doc[pdf_page - 1].get_pixmap(dpi=dpi, alpha=False)
-        img_bytes = pix.tobytes("jpeg", jpg_quality=88)
+    resolved_p = resolve_book_path(book)
+    if resolved_p.exists():
+        with _DOC_LOCK:
+            doc = _get_open_doc_locked(book)
+            if pdf_page < 1 or pdf_page > len(doc):
+                raise HTTPException(status_code=404, detail="Page out of range")
+            pix = doc[pdf_page - 1].get_pixmap(dpi=dpi, alpha=False)
+            media = ("image/jpeg", pix.tobytes("jpeg", jpg_quality=88))
+            _PAGE_IMG_CACHE[cache_key] = media
+            if len(_PAGE_IMG_CACHE) > _MAX_CACHED_PAGE_IMAGES:
+                _PAGE_IMG_CACHE.popitem(last=False)
+            return media
 
-        _PAGE_IMG_CACHE[cache_key] = img_bytes
-        if len(_PAGE_IMG_CACHE) > _MAX_CACHED_PAGE_IMAGES:
-            _PAGE_IMG_CACHE.popitem(last=False)
-        return img_bytes
+    remote = _get_remote_page_image(book_id, pdf_page)
+    if remote is not None:
+        return remote
+
+    if not LOW_MEMORY_MODE and ensure_book_pdf_from_hf(book):
+        with _DOC_LOCK:
+            doc = _get_open_doc_locked(book)
+            if pdf_page < 1 or pdf_page > len(doc):
+                raise HTTPException(status_code=404, detail="Page out of range")
+            pix = doc[pdf_page - 1].get_pixmap(dpi=dpi, alpha=False)
+            media = ("image/jpeg", pix.tobytes("jpeg", jpg_quality=88))
+            _PAGE_IMG_CACHE[cache_key] = media
+            if len(_PAGE_IMG_CACHE) > _MAX_CACHED_PAGE_IMAGES:
+                _PAGE_IMG_CACHE.popitem(last=False)
+            return media
+
+    return ("image/jpeg", _render_text_preview_jpeg(book, pdf_page))
 
 
 def _render_book_page_crop_jpeg(
@@ -626,24 +808,60 @@ def _render_book_page_crop_jpeg(
             _PAGE_CROP_CACHE.move_to_end(cache_key)
             return _PAGE_CROP_CACHE[cache_key]
 
-        doc = _get_open_doc_locked(book)
-        if pdf_page < 1 or pdf_page > len(doc):
-            raise HTTPException(status_code=404, detail="Page out of range")
-        page = doc[pdf_page - 1]
-        rect = page.rect
-        clip = pymupdf.Rect(
-            cx0 * rect.width,
-            cy0 * rect.height,
-            cx1 * rect.width,
-            cy1 * rect.height,
-        )
-        pix = page.get_pixmap(dpi=dpi, clip=clip, alpha=False)
-        img_bytes = pix.tobytes("jpeg", jpg_quality=90)
+    resolved_p = resolve_book_path(book)
+    if resolved_p.exists() or (not LOW_MEMORY_MODE and ensure_book_pdf_from_hf(book)):
+        with _DOC_LOCK:
+            doc = _get_open_doc_locked(book)
+            if pdf_page < 1 or pdf_page > len(doc):
+                raise HTTPException(status_code=404, detail="Page out of range")
+            page = doc[pdf_page - 1]
+            rect = page.rect
+            clip = pymupdf.Rect(
+                cx0 * rect.width,
+                cy0 * rect.height,
+                cx1 * rect.width,
+                cy1 * rect.height,
+            )
+            pix = page.get_pixmap(dpi=dpi, clip=clip, alpha=False)
+            img_bytes = pix.tobytes("jpeg", jpg_quality=90)
+            _PAGE_CROP_CACHE[cache_key] = img_bytes
+            if len(_PAGE_CROP_CACHE) > _MAX_CACHED_CROP_IMAGES:
+                _PAGE_CROP_CACHE.popitem(last=False)
+            return img_bytes
 
-        _PAGE_CROP_CACHE[cache_key] = img_bytes
-        if len(_PAGE_CROP_CACHE) > _MAX_CACHED_CROP_IMAGES:
-            _PAGE_CROP_CACHE.popitem(last=False)
+    remote = _get_remote_page_image(book_id, pdf_page)
+    if remote is not None:
+        from PIL import Image
+
+        _, raw_bytes = remote
+        with Image.open(io.BytesIO(raw_bytes)) as im:
+            rgb = im.convert("RGB")
+            w, h = rgb.size
+            left = max(0, int(cx0 * w))
+            top = max(0, int(cy0 * h))
+            right = min(w, max(left + 4, int(cx1 * w)))
+            bottom = min(h, max(top + 4, int(cy1 * h)))
+            cropped = rgb.crop((left, top, right, bottom))
+            buf = io.BytesIO()
+            cropped.save(buf, format="JPEG", quality=88)
+            img_bytes = buf.getvalue()
+        with _DOC_LOCK:
+            _PAGE_CROP_CACHE[cache_key] = img_bytes
+            if len(_PAGE_CROP_CACHE) > _MAX_CACHED_CROP_IMAGES:
+                _PAGE_CROP_CACHE.popitem(last=False)
         return img_bytes
+
+    # Fallback placeholder if visual crop pack isn't uploaded yet
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (520, 140), (244, 241, 234))
+    dr = ImageDraw.Draw(im)
+    f = _load_pil_font(14)
+    dr.text((22, 44), f"Visual crop (Book p. {pdf_page}) awaits page-pack upload.", fill=(68, 78, 90), font=f)
+    dr.text((22, 72), "Structured table data & citations remain accessible.", fill=(110, 120, 130), font=f)
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=82)
+    return buf.getvalue()
 
 
 @app.get("/api/books/{book_id}/pdf")
@@ -652,11 +870,11 @@ def serve_book_pdf(book_id: int) -> FileResponse:
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
     p = resolve_book_path(book)
-    if not p.exists():
+    if not p.exists() and not LOW_MEMORY_MODE:
         ensure_book_pdf_from_hf(book)
         p = resolve_book_path(book)
     if not p.exists():
-        raise HTTPException(status_code=404, detail="PDF file missing on disk")
+        raise HTTPException(status_code=404, detail="Raw PDF file unavailable in low-memory cloud mode")
     return FileResponse(path=str(p), media_type="application/pdf", filename=book["filename"])
 
 
@@ -665,10 +883,10 @@ def render_book_page(book_id: int, pdf_page: int, dpi: int = Query(165, ge=96, l
     book = db.get_book(book_id)
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
-    img_bytes = _render_book_page_jpeg(book, pdf_page, dpi=dpi)
+    media_type, img_bytes = _render_book_page_media(book, pdf_page, dpi=dpi)
     return Response(
         content=img_bytes,
-        media_type="image/jpeg",
+        media_type=media_type,
         headers={"Cache-Control": "private, max-age=86400"},
     )
 
@@ -1153,3 +1371,207 @@ def get_analytics() -> dict[str, Any]:
 @app.get("/api/ai/status")
 def ai_status() -> dict[str, Any]:
     return get_active_ai_summary(UserSettings.load())
+
+
+# ---------------- Local-Only SSC CGL Study Studio Routes ----------------
+
+
+def _sync_ssc_folder_books() -> None:
+    ssc_dir = ensure_ssc_directory()
+    existing_paths = {str(Path(b["file_path"]).resolve()): b for b in db.list_ssc_books() if b.get("file_path")}
+    for pdf in sorted(ssc_dir.glob("*.pdf")):
+        if pdf.name.startswith("."):
+            continue
+        res_p = str(pdf.resolve())
+        if res_p in existing_paths:
+            continue
+        try:
+            doc = pymupdf.open(res_p)
+            total = len(doc)
+            doc.close()
+        except Exception:
+            total = 0
+        title = pdf.stem.replace("_", " ").replace("-", " ").strip()
+        db.upsert_ssc_book(
+            filename=pdf.name,
+            file_path=res_p,
+            title=title or pdf.stem,
+            subject="General Studies",
+            total_pages=total,
+            page_offset=0,
+        )
+
+
+@app.get("/api/ssc/books")
+def list_ssc_books() -> dict[str, Any]:
+    _sync_ssc_folder_books()
+    return {
+        "books": db.list_ssc_books(),
+        "ssc_books_dir": str(ensure_ssc_directory()),
+    }
+
+
+@app.post("/api/ssc/books/upload")
+async def upload_ssc_book(
+    file: UploadFile = File(...),
+    title: str = Form(""),
+    subject: str = Form("General Studies"),
+    page_offset: int = Form(0),
+) -> dict[str, Any]:
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    ssc_dir = ensure_ssc_directory()
+    safe_name = Path(file.filename).name
+    dest = ssc_dir / safe_name
+    with open(dest, "wb") as out_f:
+        shutil.copyfileobj(file.file, out_f)
+    try:
+        doc = pymupdf.open(str(dest))
+        total_pages = len(doc)
+        doc.close()
+    except Exception as exc:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail=f"Could not read PDF: {exc}")
+
+    clean_title = (title or "").strip() or dest.stem.replace("_", " ").replace("-", " ").strip()
+    book = db.upsert_ssc_book(
+        filename=safe_name,
+        file_path=str(dest.resolve()),
+        title=clean_title or dest.stem,
+        subject=(subject or "General Studies").strip(),
+        total_pages=total_pages,
+        page_offset=int(page_offset),
+    )
+    return book
+
+
+@app.patch("/api/ssc/books/{book_id}")
+def patch_ssc_book(book_id: int, req: SscBookPatchRequest) -> dict[str, Any]:
+    updated = db.update_ssc_book(book_id, req.model_dump())
+    if not updated:
+        raise HTTPException(status_code=404, detail="SSC book not found")
+    return updated
+
+
+@app.delete("/api/ssc/books/{book_id}")
+def delete_ssc_book(book_id: int, delete_file: bool = False) -> dict[str, Any]:
+    b = db.get_ssc_book(book_id)
+    if not b:
+        raise HTTPException(status_code=404, detail="SSC book not found")
+    db.delete_ssc_book(book_id)
+    if delete_file:
+        p = resolve_ssc_book_path(b)
+        if p.exists():
+            p.unlink(missing_ok=True)
+    return {"deleted": True}
+
+
+@app.get("/api/ssc/books/{book_id}/page/{pdf_page}/render")
+def render_ssc_book_page(book_id: int, pdf_page: int, dpi: int = Query(155, ge=96, le=240)) -> Response:
+    b = db.get_ssc_book(book_id)
+    if not b:
+        raise HTTPException(status_code=404, detail="SSC book not found")
+    pdf_path = resolve_ssc_book_path(b)
+    if not pdf_path.exists():
+        raise HTTPException(status_code=404, detail="SSC book PDF missing on disk")
+    doc = pymupdf.open(str(pdf_path))
+    try:
+        if pdf_page < 1 or pdf_page > len(doc):
+            raise HTTPException(status_code=404, detail="Page out of range")
+        pix = doc[pdf_page - 1].get_pixmap(dpi=dpi, alpha=False)
+        img_bytes = pix.tobytes("jpeg", jpg_quality=88)
+    finally:
+        doc.close()
+    return Response(content=img_bytes, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.get("/api/ssc/notes")
+def list_ssc_notes(
+    book_id: Optional[int] = None,
+    subject: Optional[str] = None,
+    mastery: Optional[str] = None,
+    search: Optional[str] = None,
+) -> list[dict[str, Any]]:
+    return db.list_ssc_notes(book_id=book_id, subject=subject, mastery=mastery, search=search)
+
+
+@app.get("/api/ssc/notes/{note_id}")
+def get_ssc_note_detail(note_id: int) -> dict[str, Any]:
+    note = db.get_ssc_note(note_id)
+    if not note:
+        raise HTTPException(status_code=404, detail="SSC study note not found")
+    return note
+
+
+@app.post("/api/ssc/notes/generate")
+def generate_ssc_note(req: SscGenerateNotesRequest) -> dict[str, Any]:
+    book = db.get_ssc_book(req.ssc_book_id)
+    if not book:
+        raise HTTPException(status_code=404, detail="SSC book not found")
+    settings = UserSettings.load()
+    try:
+        payload = generate_ssc_cgl_notes(
+            book=book,
+            page_spec=req.page_spec,
+            use_printed_pages=req.use_printed_pages,
+            extra_focus=req.extra_focus,
+            settings=settings,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Note generation failed: {exc}")
+
+    return db.create_ssc_note(payload)
+
+
+@app.patch("/api/ssc/notes/{note_id}")
+def patch_ssc_note(note_id: int, req: SscNotePatchRequest) -> dict[str, Any]:
+    existing = db.get_ssc_note(note_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="SSC study note not found")
+    if req.mastery is not None and req.mastery not in {"learning", "revising", "mastered"}:
+        raise HTTPException(status_code=400, detail="Invalid mastery status")
+    updated = db.update_ssc_note(note_id, req.model_dump(exclude_none=True))
+    assert updated is not None
+    return updated
+
+
+@app.delete("/api/ssc/notes/{note_id}")
+def delete_ssc_note(note_id: int) -> dict[str, Any]:
+    existing = db.get_ssc_note(note_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="SSC study note not found")
+    db.delete_ssc_note(note_id)
+    return {"deleted": True}
+
+
+@app.post("/api/ssc/notes/{note_id}/flashcards")
+def add_ssc_flashcard(note_id: int, req: SscFlashcardCreateRequest) -> dict[str, Any]:
+    if not db.get_ssc_note(note_id):
+        raise HTTPException(status_code=404, detail="SSC study note not found")
+    if not req.front.strip() or not req.back.strip():
+        raise HTTPException(status_code=400, detail="Both front and back are required.")
+    return db.add_ssc_flashcard(note_id, req.front, req.back, req.hint)
+
+
+@app.patch("/api/ssc/flashcards/{card_id}")
+def patch_ssc_flashcard(card_id: int, req: SscFlashcardPatchRequest) -> dict[str, Any]:
+    updated = db.update_ssc_flashcard(
+        card_id,
+        status=req.status,
+        front=req.front,
+        back=req.back,
+        hint=req.hint,
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="Flashcard not found")
+    return updated
+
+
+@app.delete("/api/ssc/flashcards/{card_id}")
+def delete_ssc_flashcard(card_id: int) -> dict[str, Any]:
+    db.delete_ssc_flashcard(card_id)
+    return {"deleted": True}

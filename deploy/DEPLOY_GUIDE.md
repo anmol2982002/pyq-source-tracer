@@ -6,6 +6,17 @@ Because Hugging Face now requires a PRO subscription (`$9/mo`) to run Docker Spa
 
 ---
 
+## Step 0 — Build & Upload Ultra-Light Cloud Package (< 512 MB Render Safe)
+Never upload the 667 MB local DB or 500+ MB raw PDFs directly onto Render Free's 512 MB container.
+Run once whenever your textbooks/PYQs change:
+```bash
+cd /Users/anmol/Desktop/tempppp
+.venv/bin/python scripts/build_cloud_snapshot.py --upload
+```
+This builds `data/index/cloud_tracer.db.gz` (~38 MB) plus compact WebP page packs (`packs/pages_*.pack`, ~28 MB each) in `Anmolgggggg/pyq-source-tracer-store`, so Render starts cleanly under ~180 MB total memory.
+
+---
+
 ## Step 1 — Push Code Only (~300 KB) to GitHub
 *(All `data/`, `books_pdfs/`, `pyq_pdfs/`, and `.env` are excluded via `.gitignore` so nothing private or large goes to GitHub.)*
 

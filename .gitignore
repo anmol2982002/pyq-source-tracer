@@ -6,6 +6,8 @@ __pycache__/
 .DS_Store
 data/
 books_pdfs/*.pdf
+ssc_books/
+ssc_books/*.pdf
 pyq_pdfs/**/*.pdf
 pyq_pdfs/*.pdf
 pyq_pdfs/**/*.html
