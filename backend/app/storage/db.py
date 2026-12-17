@@ -1326,15 +1326,26 @@ class Database:
         with self.session() as conn:
             rows = conn.execute(
                 """
-                SELECT p.pdf_page, p.printed_page, p.raw_text, b.title AS book_title
+                SELECT p.pdf_page, p.printed_page, p.raw_text, z.ztext, b.title AS book_title
                 FROM pages p
                 JOIN books b ON b.id = p.book_id
+                LEFT JOIN page_text_z z ON z.page_id = p.id
                 WHERE p.book_id = ? AND p.pdf_page BETWEEN ? AND ?
                 ORDER BY p.pdf_page ASC
                 """,
                 (book_id, max(1, pdf_page - radius), pdf_page + radius),
             ).fetchall()
-            return [dict(r) for r in rows]
+            out: list[dict[str, Any]] = []
+            for r in rows:
+                d = dict(r)
+                zblob = d.pop("ztext", None)
+                if not d.get("raw_text") and zblob:
+                    try:
+                        d["raw_text"] = zlib.decompress(zblob).decode("utf-8", errors="replace")
+                    except Exception:
+                        d["raw_text"] = ""
+                out.append(d)
+            return out
 
     def get_chunks_in_page_range(
         self,

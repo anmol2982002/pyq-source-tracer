@@ -302,3 +302,49 @@ def test_pack_slice_fetch_crop_and_question_detail_low_mem(tmp_path: Path, monke
     assert r_crop.status_code == 200
     assert r_crop.headers["content-type"].startswith("image/jpeg")
     assert r_crop.content.startswith(b"\xff\xd8")
+
+    # Verify get_adjacent_pages_context decompresses compressed page_text_z for AI answer generation
+    adj = cloud_db.get_adjacent_pages_context(1, 15, radius=0)
+    assert len(adj) == 1
+    assert "hydroxocobalamin" in adj[0]["raw_text"].lower()
+
+
+def test_llm_rest_gemini_and_groq_without_sdks(monkeypatch) -> None:
+    from app.brain import llm_verifier
+    from app.config import UserSettings
+
+    calls: list[str] = []
+
+    class FakeResp:
+        def __init__(self, status_code: int, body: dict):
+            self.status_code = status_code
+            self._body = body
+            self.text = str(body)
+
+        def json(self):
+            return self._body
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def post(self, url, params=None, headers=None, json=None):
+            calls.append(url)
+            if "generativelanguage.googleapis.com" in url:
+                return FakeResp(503, {"error": "busy"})
+            return FakeResp(200, {"choices": [{"message": {"content": "{\"summary\": \"ok\"}"}}]})
+
+    monkeypatch.setattr(llm_verifier.httpx, "Client", FakeClient)
+    settings = UserSettings(gemini_api_key="g_key", groq_api_key="groq_key")
+    txt, provider, model = llm_verifier.call_llm_with_meta("Explain MTP", settings)
+    assert provider == "groq"
+    assert model == "qwen/qwen3.8-27b"
+    assert "summary" in (txt or "")
+    assert any("generativelanguage.googleapis.com" in c for c in calls)
+    assert any("api.groq.com" in c for c in calls)

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import base64
 import json
 import re
 from pathlib import Path
 from typing import Any, Optional
 
+import httpx
 import pymupdf
 
 from app.brain.llm_verifier import call_llm_with_meta, extract_json_block, is_llm_configured
@@ -96,22 +98,31 @@ def _vision_ocr_page_gemini(jpeg_bytes: bytes, settings: UserSettings) -> str:
     if not settings.gemini_api_key:
         return ""
     try:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(api_key=settings.gemini_api_key)
-        part = types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg")
-        resp = client.models.generate_content(
-            model=settings.primary_model or "gemini-2.5-flash",
-            contents=[
-                (
-                    "Transcribe ALL text, headings, boxes, lists, dates, numbers, and tables visible on this textbook page cleanly in reading order. "
-                    "Format tables using markdown pipes (|). Do not skip any bullet or footnote."
-                ),
-                part,
-            ],
-        )
-        return (getattr(resp, "text", None) or "").strip()
+        model = settings.primary_model or "gemini-2.5-flash"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        b64 = base64.b64encode(jpeg_bytes).decode("ascii")
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {
+                            "text": (
+                                "Transcribe ALL text, headings, boxes, lists, dates, numbers, and tables visible on this textbook page cleanly in reading order. "
+                                "Format tables using markdown pipes (|). Do not skip any bullet or footnote."
+                            )
+                        },
+                        {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                    ]
+                }
+            ]
+        }
+        with httpx.Client(timeout=45.0) as client:
+            resp = client.post(url, params={"key": settings.gemini_api_key}, json=payload)
+        if resp.status_code >= 400:
+            return ""
+        candidates = resp.json().get("candidates") or []
+        parts = ((candidates[0].get("content") or {}).get("parts")) or [] if candidates else []
+        return "".join(str(p.get("text") or "") for p in parts).strip()
     except Exception:
         return ""
 

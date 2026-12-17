@@ -4,6 +4,8 @@ import json
 import re
 from typing import Any, Optional
 
+import httpx
+
 from app.config import UserSettings
 
 
@@ -32,6 +34,7 @@ def _build_model_chain(settings: UserSettings) -> list[tuple[str, str]]:
     if settings.groq_api_key:
         chain.append(("groq", "qwen/qwen3.8-27b"))
         chain.append(("groq", "openai/gpt-oss-120b"))
+        chain.append(("groq", "llama-3.3-70b-versatile"))
     # Deduplicate preserving order
     seen: set[tuple[str, str]] = set()
     out: list[tuple[str, str]] = []
@@ -58,27 +61,44 @@ def get_active_ai_summary(settings: UserSettings) -> dict[str, Any]:
 
 def _invoke_single(provider: str, model: str, prompt: str, settings: UserSettings, max_tokens: int) -> Optional[str]:
     if provider == "gemini" and settings.gemini_api_key:
-        from google import genai
-
-        client = genai.Client(api_key=settings.gemini_api_key)
-        resp = client.models.generate_content(model=model, contents=prompt)
-        return getattr(resp, "text", None)
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.15, "maxOutputTokens": max_tokens},
+        }
+        with httpx.Client(timeout=45.0) as client:
+            resp = client.post(url, params={"key": settings.gemini_api_key}, json=payload)
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Gemini {model} HTTP {resp.status_code}: {resp.text[:220]}")
+        data = resp.json()
+        candidates = data.get("candidates") or []
+        if not candidates:
+            return None
+        parts = ((candidates[0].get("content") or {}).get("parts")) or []
+        return "".join(str(p.get("text") or "") for p in parts).strip() or None
 
     if provider == "groq" and settings.groq_api_key:
-        from openai import OpenAI
-
-        client = OpenAI(
-            api_key=settings.groq_api_key,
-            base_url="https://api.groq.com/openai/v1",
-            timeout=35.0,
-        )
-        resp = client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.15,
-            max_tokens=max_tokens,
-        )
-        return resp.choices[0].message.content
+        with httpx.Client(timeout=45.0) as client:
+            resp = client.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {settings.groq_api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.15,
+                    "max_tokens": max_tokens,
+                },
+            )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Groq {model} HTTP {resp.status_code}: {resp.text[:220]}")
+        data = resp.json()
+        choices = data.get("choices") or []
+        if not choices:
+            return None
+        return str((choices[0].get("message") or {}).get("content") or "").strip() or None
 
     return None
 
