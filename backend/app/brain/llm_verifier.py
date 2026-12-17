@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Optional
+
+from app.config import UserSettings
+
+
+def extract_json_block(text: str) -> Optional[dict[str, Any]]:
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+    m = re.search(r"\{[\s\S]*\}", text)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except Exception:
+        return None
+
+
+def _build_model_chain(settings: UserSettings) -> list[tuple[str, str]]:
+    """
+    Ordered backend model fallback chain prioritizing accuracy, context window, and reliability
+    across the server-configured free-tier keys.
+    """
+    chain: list[tuple[str, str]] = []
+    if settings.gemini_api_key:
+        chain.append(("gemini", settings.primary_model or "gemini-2.5-flash"))
+        chain.append(("gemini", "gemma-4-31b-it"))
+    if settings.groq_api_key:
+        chain.append(("groq", "qwen/qwen3.8-27b"))
+        chain.append(("groq", "openai/gpt-oss-120b"))
+    # Deduplicate preserving order
+    seen: set[tuple[str, str]] = set()
+    out: list[tuple[str, str]] = []
+    for pair in chain:
+        if pair not in seen:
+            seen.add(pair)
+            out.append(pair)
+    return out
+
+
+def is_llm_configured(settings: UserSettings) -> bool:
+    return bool(settings.gemini_api_key or settings.groq_api_key)
+
+
+def get_active_ai_summary(settings: UserSettings) -> dict[str, Any]:
+    chain = _build_model_chain(settings)
+    return {
+        "enabled": bool(chain),
+        "primary_provider": chain[0][0] if chain else "none",
+        "primary_model": chain[0][1] if chain else "",
+        "fallback_models": [f"{p}:{m}" for p, m in chain[1:]],
+    }
+
+
+def _invoke_single(provider: str, model: str, prompt: str, settings: UserSettings, max_tokens: int) -> Optional[str]:
+    if provider == "gemini" and settings.gemini_api_key:
+        from google import genai
+
+        client = genai.Client(api_key=settings.gemini_api_key)
+        resp = client.models.generate_content(model=model, contents=prompt)
+        return getattr(resp, "text", None)
+
+    if provider == "groq" and settings.groq_api_key:
+        from openai import OpenAI
+
+        client = OpenAI(
+            api_key=settings.groq_api_key,
+            base_url="https://api.groq.com/openai/v1",
+            timeout=35.0,
+        )
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.15,
+            max_tokens=max_tokens,
+        )
+        return resp.choices[0].message.content
+
+    return None
+
+
+def call_llm_with_meta(
+    prompt: str,
+    settings: UserSettings,
+    max_tokens: int = 1800,
+) -> tuple[Optional[str], str, str]:
+    """Calls configured backend AI chain with automatic fallback on 503/429/errors."""
+    last_err: Optional[Exception] = None
+    for provider, model in _build_model_chain(settings):
+        try:
+            text = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens)
+            if text and text.strip():
+                return text.strip(), provider, model
+        except Exception as exc:
+            last_err = exc
+            continue
+    if last_err is not None:
+        raise RuntimeError(f"All configured backend AI models failed: {last_err}")
+    return None, "none", ""
+
+
+def call_llm(prompt: str, settings: UserSettings, max_tokens: int = 1800) -> Optional[str]:
+    text, _p, _m = call_llm_with_meta(prompt, settings, max_tokens=max_tokens)
+    return text
+
+
+def generate_hyde_textbook_query(question_text: str, settings: UserSettings, force: bool = False) -> Optional[str]:
+    if not is_llm_configured(settings):
+        return None
+    if not force and not settings.enable_llm_verifier:
+        return None
+    prompt = (
+        "You are a medical/academic textbook search assistant. Rewrite the core concept tested by this exam question "
+        "into 2 concise textbook sentences AND list 5 alternative textbook terms/chapter synonyms (e.g. if question says "
+        "'kerosene poisoning', include 'hydrocarbons petroleum distillates chemical pneumonitis'; if 'rapid tranquilization', "
+        "include 'acute agitation chemical restraint haloperidol lorazepam').\n"
+        "Return plain text only (no markdown, no question marks).\n\n"
+        f"Question:\n{question_text}"
+    )
+    try:
+        out = call_llm(prompt, settings, max_tokens=260)
+        return out.strip() if out and len(out.strip()) > 15 else None
+    except Exception:
+        return None
+
+
+def verify_and_explain_candidates(
+    question: dict[str, Any],
+    candidates: list[dict[str, Any]],
+    settings: UserSettings,
+    force: bool = False,
+) -> Optional[dict[str, Any]]:
+    """
+    Grounded LLM verifier: inspects top candidate parent passages and produces
+    verified match ranking, exact verbatim quotes, match_type, and plain-English explanation.
+    """
+    if not is_llm_configured(settings) or not candidates:
+        return None
+    if not force and not settings.enable_llm_verifier:
+        return None
+
+    cand_blocks = []
+    for c in candidates[:8]:
+        ctx = c.get("parent_content") or c.get("content") or ""
+        cand_blocks.append(
+            f"[CANDIDATE id={c['id']} book=\"{c['book_title']}\" book_page={c.get('printed_page') or c['pdf_page']} "
+            f"pdf_page={c['pdf_page']} breadcrumb=\"{c['breadcrumb']}\"]\n{ctx[:1600]}"
+        )
+
+    prompt = (
+        "You are a strict academic source attribution verifier. Given an exam question (which may be paraphrased or use "
+        "clinical synonyms) and candidate passages extracted from reference books, determine WHICH candidate passage actually "
+        "contains the source material for the question. ONLY cite provided candidates.\n"
+        "If NONE of the candidates genuinely cover the question's facts/concepts, set found=false.\n\n"
+        f"QUESTION:\n{question.get('raw_text') or question.get('stem')}\n\n"
+        "CANDIDATES:\n" + "\n\n---\n\n".join(cand_blocks) + "\n\n"
+        "Respond strictly with valid JSON matching:\n"
+        "{\n"
+        '  "found": true,\n'
+        '  "primary_chunk_id": 123,\n'
+        '  "match_type": "direct_verbatim | paraphrased | conceptual | multi_part | visual_table",\n'
+        '  "confidence": 0.90,\n'
+        '  "verbatim_quote": "exact contiguous quote copied verbatim from the chosen candidate",\n'
+        '  "explanation": "Clear 1-2 sentence explanation for the student explaining where and how the book covers this."\n'
+        "}"
+    )
+    try:
+        raw = call_llm(prompt, settings, max_tokens=700)
+        if not raw:
+            return None
+        return extract_json_block(raw)
+    except Exception:
+        return None

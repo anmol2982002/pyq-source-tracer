@@ -1,0 +1,7 @@
+{$SITE_DOMAIN} {
+	encode gzip zstd
+	reverse_proxy tracer:8000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-For {remote_host}
+	}
+}

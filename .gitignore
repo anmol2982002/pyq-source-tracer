@@ -1,0 +1,15 @@
+.env
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store
+data/
+books_pdfs/*.pdf
+pyq_pdfs/**/*.pdf
+pyq_pdfs/*.pdf
+pyq_pdfs/**/*.html
+pyq_pdfs/*.html
+*.db
+*.db-wal
+*.db-shm

@@ -1,0 +1,37 @@
+services:
+  tracer:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: pyq-source-tracer
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      - PORT=8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../data:/app/data
+      - ../books_pdfs:/app/books_pdfs
+      - ../pyq_pdfs:/app/pyq_pdfs
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: pyq-caddy-https
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SITE_DOMAIN=${SITE_DOMAIN:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - tracer
+
+volumes:
+  caddy_data:
+  caddy_config:

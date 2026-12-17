@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PYQ Source Tracer — Exam provenance studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7C6B'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <aside class="rail" id="appRail">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 4h14v16H5z"/>
+            <path d="M9 8h6M9 12h6M9 16h4"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-name">PYQ Source Tracer</div>
+          <div class="brand-sub">Exam provenance studio</div>
+        </div>
+        <button class="icon-btn rail-collapse-btn" id="railToggleBtn" data-action="toggle-rail" title="Collapse sidebar" aria-label="Toggle sidebar">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" id="mainNav" aria-label="Main navigation"></nav>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-card" id="railCard">
+        <div class="rail-card-row"><span>Library coverage</span><b id="railCov">—</b></div>
+        <div class="minibar"><i id="railCovBar" style="width:0%"></i></div>
+        <div class="rail-card-sub" id="railCovSub">Loading library…</div>
+      </div>
+      <div class="rail-foot" id="railFoot">Local study workspace</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="top-title">
+          <h1 id="topTitle">Question Bank</h1>
+          <p id="topSub">Every question traced to its textbook page</p>
+        </div>
+        <div class="top-spacer"></div>
+        <div class="top-actions">
+          <button class="quickfind" data-action="go-lookup" title="Quick question lookup (press /)">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>
+            </svg>
+            <span>Quick lookup</span>
+            <kbd>/</kbd>
+          </button>
+          <button class="btn btn-sm btn-soft sync-btn" id="syncTopBtn" data-action="sync-folders" title="Check folders for new PDFs &amp; trace untracked questions">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>
+            </svg>
+            <span id="syncTopLabel">Sync</span>
+          </button>
+          <div class="top-divider"></div>
+          <button class="icon-btn" id="libraryBtn" data-action="open-library" title="Upload PDFs &amp; folder settings" aria-label="Library files">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="taskBtn" data-action="toggle-tasks" title="Background activity" aria-label="Background activity">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>
+            </svg>
+            <span class="dot" id="taskDot" style="display:none"></span>
+          </button>
+          <button class="icon-btn theme-btn" id="themeBtn" data-action="toggle-theme" title="Switch study appearance" aria-label="Switch theme">
+            <span id="themeIcon"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="view-root" id="viewRoot"></main>
+    </div>
+  </div>
+
+  <!-- Slide-over textbook viewer dock -->
+  <aside class="dock" id="dock" aria-label="Textbook page viewer" aria-hidden="true"></aside>
+
+  <!-- Lightweight Library & PDF Upload modal -->
+  <div class="overlay" id="libraryOverlay" role="dialog" aria-modal="true" aria-label="Library and PDF files">
+    <div class="modal" id="libraryModal"></div>
+  </div>
+
+  <!-- Lightbox Modal for Textbook Figures, Flowcharts & Tables -->
+  <div class="overlay" id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Diagram and table viewer">
+    <div class="modal lightbox-modal" id="lightboxModal"></div>
+  </div>
+
+  <!-- Passcode Unlock Modal for Shared Links -->
+  <div class="overlay auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-label="Workspace unlock">
+    <div class="modal auth-modal" id="authModal"></div>
+  </div>
+
+  <!-- Background activity popover -->
+  <div class="task-pop" id="taskPop" role="dialog" aria-label="Background tasks">
+    <div class="task-pop-head"><span class="live" id="taskPopLive"></span> Background activity</div>
+    <div class="task-pop-body" id="taskPopBody"></div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script src="/static/app.js?v=5" defer></script>
+</body>
+</html>
