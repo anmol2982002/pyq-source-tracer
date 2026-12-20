@@ -13,13 +13,21 @@ def extract_json_block(text: str) -> Optional[dict[str, Any]]:
     text = text.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
     text = re.sub(r"\s*```$", "", text)
+    # Strip optional thinking tags emitted by reasoning models
+    text = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
     m = re.search(r"\{[\s\S]*\}", text)
     if not m:
         return None
+    raw_obj = m.group(0)
     try:
-        return json.loads(m.group(0))
+        return json.loads(raw_obj)
     except Exception:
-        return None
+        # Recover cleanly from common trailing commas before } or ]
+        repaired = re.sub(r",\s*([}\]])", r"\1", raw_obj)
+        try:
+            return json.loads(repaired)
+        except Exception:
+            return None
 
 
 def _build_model_chain(settings: UserSettings) -> list[tuple[str, str]]:
@@ -59,15 +67,28 @@ def get_active_ai_summary(settings: UserSettings) -> dict[str, Any]:
     }
 
 
-def _invoke_single(provider: str, model: str, prompt: str, settings: UserSettings, max_tokens: int) -> Optional[str]:
+def _invoke_single(
+    provider: str,
+    model: str,
+    prompt: str,
+    settings: UserSettings,
+    max_tokens: int,
+    json_mode: bool = False,
+) -> Optional[str]:
     if provider == "gemini" and settings.gemini_api_key:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        gen_cfg: dict[str, Any] = {"temperature": 0.2, "maxOutputTokens": max_tokens}
+        if json_mode and "gemma" not in model.lower():
+            gen_cfg["responseMimeType"] = "application/json"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.15, "maxOutputTokens": max_tokens},
+            "generationConfig": gen_cfg,
         }
-        with httpx.Client(timeout=45.0) as client:
+        with httpx.Client(timeout=65.0) as client:
             resp = client.post(url, params={"key": settings.gemini_api_key}, json=payload)
+            if resp.status_code == 400 and json_mode and "responseMimeType" in gen_cfg:
+                gen_cfg.pop("responseMimeType", None)
+                resp = client.post(url, params={"key": settings.gemini_api_key}, json=payload)
         if resp.status_code >= 400:
             raise RuntimeError(f"Gemini {model} HTTP {resp.status_code}: {resp.text[:220]}")
         data = resp.json()
@@ -78,20 +99,33 @@ def _invoke_single(provider: str, model: str, prompt: str, settings: UserSetting
         return "".join(str(p.get("text") or "") for p in parts).strip() or None
 
     if provider == "groq" and settings.groq_api_key:
-        with httpx.Client(timeout=45.0) as client:
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.2,
+            "max_tokens": max_tokens,
+        }
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        with httpx.Client(timeout=65.0) as client:
             resp = client.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={
                     "Authorization": f"Bearer {settings.groq_api_key}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "model": model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.15,
-                    "max_tokens": max_tokens,
-                },
+                json=body,
             )
+            if resp.status_code == 400 and json_mode and "response_format" in body:
+                body.pop("response_format", None)
+                resp = client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {settings.groq_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=body,
+                )
         if resp.status_code >= 400:
             raise RuntimeError(f"Groq {model} HTTP {resp.status_code}: {resp.text[:220]}")
         data = resp.json()
@@ -107,12 +141,26 @@ def call_llm_with_meta(
     prompt: str,
     settings: UserSettings,
     max_tokens: int = 1800,
+    json_mode: bool = False,
 ) -> tuple[Optional[str], str, str]:
     """Calls configured backend AI chain with automatic fallback on 503/429/errors."""
     last_err: Optional[Exception] = None
     for provider, model in _build_model_chain(settings):
         try:
-            text = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens)
+            if json_mode:
+                try:
+                    text = _invoke_single(
+                        provider,
+                        model,
+                        prompt,
+                        settings,
+                        max_tokens=max_tokens,
+                        json_mode=True,
+                    )
+                except TypeError:
+                    text = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens)
+            else:
+                text = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens)
             if text and text.strip():
                 return text.strip(), provider, model
         except Exception as exc:

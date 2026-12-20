@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import threading
 import zlib
@@ -162,11 +163,23 @@ CREATE TABLE IF NOT EXISTS question_ai_notes (
     citations_json TEXT NOT NULL DEFAULT '[]',
     tables_json TEXT NOT NULL DEFAULT '[]',
     flowchart_json TEXT NOT NULL DEFAULT '[]',
+    extras_json TEXT NOT NULL DEFAULT '{}',
     provider TEXT NOT NULL DEFAULT '',
     model TEXT NOT NULL DEFAULT '',
     is_edited INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT DEFAULT '',
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS question_quizzes (
+    question_id INTEGER PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
+    topic TEXT NOT NULL DEFAULT '',
+    difficulty TEXT NOT NULL DEFAULT 'mixed',
+    questions_json TEXT NOT NULL DEFAULT '[]',
+    last_attempt_json TEXT NOT NULL DEFAULT '{}',
+    provider TEXT NOT NULL DEFAULT '',
+    model TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS edit_events (
@@ -312,6 +325,8 @@ class Database:
                 conn.execute("ALTER TABLE question_ai_notes ADD COLUMN tables_json TEXT NOT NULL DEFAULT '[]'")
             if "flowchart_json" not in ai_cols:
                 conn.execute("ALTER TABLE question_ai_notes ADD COLUMN flowchart_json TEXT NOT NULL DEFAULT '[]'")
+            if "extras_json" not in ai_cols:
+                conn.execute("ALTER TABLE question_ai_notes ADD COLUMN extras_json TEXT NOT NULL DEFAULT '{}'")
             if "is_edited" not in ai_cols:
                 conn.execute("ALTER TABLE question_ai_notes ADD COLUMN is_edited INTEGER NOT NULL DEFAULT 0")
             if "updated_at" not in ai_cols:
@@ -1013,6 +1028,7 @@ class Database:
             SELECT q.*, p.filename AS paper_filename, p.paper_name AS paper_name,
                    top_m.book_id AS top_book_id,
                    b.title AS top_book_title,
+                   top_m.section_id AS top_section_id,
                    top_m.pdf_page AS top_pdf_page,
                    top_m.printed_page AS top_printed_page,
                    top_m.match_type AS top_match_type,
@@ -1039,7 +1055,106 @@ class Database:
                 items = [x for x in items if not x.get("top_match_type") or x["top_match_type"] == "not_found"]
             elif status_filter == "untraced":
                 items = [x for x in items if not x.get("top_match_type")]
+            self._attach_chapter_metadata(conn, items)
             return items
+
+    def _attach_chapter_metadata(self, conn: sqlite3.Connection, items: list[dict[str, Any]]) -> None:
+        if not items:
+            return
+        needed_sids = {
+            int(x["top_section_id"])
+            for x in items
+            if x.get("top_section_id") and x.get("top_match_type") != "not_found"
+        }
+        if not needed_sids:
+            for x in items:
+                x["section_id"] = None
+                x["section_title"] = ""
+                x["chapter_id"] = None
+                x["chapter_title"] = ""
+                x["part_title"] = ""
+                x["chapter_ordinal"] = 999999
+            return
+
+        sec_rows = conn.execute(
+            "SELECT id, book_id, parent_id, level, title, ordinal FROM sections"
+        ).fetchall()
+        secs: dict[int, dict[str, Any]] = {int(r["id"]): dict(r) for r in sec_rows}
+        resolved_cache: dict[int, tuple[Optional[int], str, Optional[int], str, str, int]] = {}
+
+        def _resolve(sid: int) -> tuple[Optional[int], str, Optional[int], str, str, int]:
+            if sid in resolved_cache:
+                return resolved_cache[sid]
+            chain: list[dict[str, Any]] = []
+            cur_id: Optional[int] = sid
+            seen: set[int] = set()
+            while cur_id is not None and cur_id in secs and cur_id not in seen:
+                seen.add(cur_id)
+                node = secs[cur_id]
+                chain.append(node)
+                pid = node.get("parent_id")
+                cur_id = int(pid) if pid is not None else None
+            if not chain:
+                out = (None, "", None, "", "", 999999)
+                resolved_cache[sid] = out
+                return out
+            chain.reverse()
+            l1_title = str(chain[0].get("title") or "").strip()
+            # Books organized as Part -> Section -> Chapter (e.g., Rosen's)
+            if re.match(r"^part\b", l1_title, re.I) and len(chain) >= 2:
+                sec = chain[1]
+                chap = chain[2] if len(chain) >= 3 else sec
+                out = (
+                    int(sec["id"]),
+                    str(sec.get("title") or "").strip(),
+                    int(chap["id"]),
+                    str(chap.get("title") or "").strip(),
+                    l1_title,
+                    int(chap.get("ordinal") if chap.get("ordinal") is not None else 999999),
+                )
+            elif l1_title.lower().startswith("e section") and len(chain) >= 2:
+                sec = chain[0]
+                chap = chain[1]
+                out = (
+                    int(sec["id"]),
+                    "e-Chapters & Special Topics",
+                    int(chap["id"]),
+                    str(chap.get("title") or "").strip(),
+                    l1_title,
+                    int(chap.get("ordinal") if chap.get("ordinal") is not None else 999999),
+                )
+            else:
+                # Standard Section -> Chapter hierarchy (e.g., Tintinalli's)
+                sec = chain[0]
+                chap = chain[1] if len(chain) >= 2 else sec
+                out = (
+                    int(sec["id"]),
+                    str(sec.get("title") or "").strip(),
+                    int(chap["id"]),
+                    str(chap.get("title") or "").strip(),
+                    "",
+                    int(chap.get("ordinal") if chap.get("ordinal") is not None else 999999),
+                )
+            resolved_cache[sid] = out
+            return out
+
+        for x in items:
+            raw_sid = x.get("top_section_id")
+            if raw_sid and x.get("top_match_type") != "not_found":
+                sec_id, sec_title, chap_id, chap_title, part_title, chap_ord = _resolve(int(raw_sid))
+                x["section_id"] = sec_id
+                x["section_title"] = sec_title
+                x["chapter_id"] = chap_id
+                x["chapter_title"] = chap_title
+                x["part_title"] = part_title
+                x["chapter_ordinal"] = chap_ord
+            else:
+                x["section_id"] = None
+                x["section_title"] = ""
+                x["chapter_id"] = None
+                x["chapter_title"] = ""
+                x["part_title"] = ""
+                x["chapter_ordinal"] = 999999
 
     def _hydrate_question(self, d: dict[str, Any]) -> dict[str, Any]:
         d.pop("embedding", None)
@@ -1391,18 +1506,37 @@ class Database:
             d["citations"] = json.loads(d.pop("citations_json") or "[]")
             d["tables"] = json.loads(d.pop("tables_json", "[]") or "[]")
             d["flowchart_steps"] = json.loads(d.pop("flowchart_json", "[]") or "[]")
+            extras = json.loads(d.pop("extras_json", "{}") or "{}")
+            if isinstance(extras, dict):
+                d["extras"] = extras
+                for k, v in extras.items():
+                    if k not in d:
+                        d[k] = v
+            else:
+                d["extras"] = {}
             d["is_edited"] = bool(d.get("is_edited", 0))
             return d
 
     def upsert_question_ai_note(self, question_id: int, note: dict[str, Any]) -> dict[str, Any]:
         now = utc_now()
+        reserved = {
+            "question_id", "summary", "sections", "pearls", "citations",
+            "tables", "flowchart_steps", "provider", "model", "is_edited",
+            "updated_at", "created_at", "extras",
+        }
+        extras: dict[str, Any] = {}
+        if isinstance(note.get("extras"), dict):
+            extras.update(note["extras"])
+        for k, v in note.items():
+            if k not in reserved:
+                extras[k] = v
         with self.session() as conn:
             conn.execute(
                 """
                 INSERT INTO question_ai_notes (
                     question_id, summary, sections_json, pearls_json, citations_json,
-                    tables_json, flowchart_json, provider, model, is_edited, updated_at, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    tables_json, flowchart_json, extras_json, provider, model, is_edited, updated_at, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(question_id) DO UPDATE SET
                     summary = excluded.summary,
                     sections_json = excluded.sections_json,
@@ -1410,6 +1544,7 @@ class Database:
                     citations_json = excluded.citations_json,
                     tables_json = excluded.tables_json,
                     flowchart_json = excluded.flowchart_json,
+                    extras_json = excluded.extras_json,
                     provider = excluded.provider,
                     model = excluded.model,
                     is_edited = excluded.is_edited,
@@ -1424,6 +1559,7 @@ class Database:
                     json.dumps(note.get("citations", [])),
                     json.dumps(note.get("tables", [])),
                     json.dumps(note.get("flowchart_steps", [])),
+                    json.dumps(extras),
                     note.get("provider", ""),
                     note.get("model", ""),
                     1 if note.get("is_edited") else 0,
@@ -1433,6 +1569,60 @@ class Database:
             )
             self._record_edit_event(conn, "ai_note", question_id, question_id, now)
         return self.get_question_ai_note(question_id) or {}
+
+    # ---------------- Topic Quizzes ----------------
+
+    def get_question_quiz(self, question_id: int) -> Optional[dict[str, Any]]:
+        with self.session() as conn:
+            row = conn.execute("SELECT * FROM question_quizzes WHERE question_id = ?", (question_id,)).fetchone()
+            if not row:
+                return None
+            d = dict(row)
+            d["questions"] = json.loads(d.pop("questions_json") or "[]")
+            d["last_attempt"] = json.loads(d.pop("last_attempt_json") or "{}")
+            return d
+
+    def upsert_question_quiz(self, question_id: int, quiz: dict[str, Any]) -> dict[str, Any]:
+        now = utc_now()
+        with self.session() as conn:
+            conn.execute(
+                """
+                INSERT INTO question_quizzes (
+                    question_id, topic, difficulty, questions_json, last_attempt_json, provider, model, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(question_id) DO UPDATE SET
+                    topic = excluded.topic,
+                    difficulty = excluded.difficulty,
+                    questions_json = excluded.questions_json,
+                    last_attempt_json = excluded.last_attempt_json,
+                    provider = excluded.provider,
+                    model = excluded.model,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    question_id,
+                    str(quiz.get("topic") or ""),
+                    str(quiz.get("difficulty") or "mixed"),
+                    json.dumps(quiz.get("questions") or []),
+                    json.dumps(quiz.get("last_attempt") or {}),
+                    str(quiz.get("provider") or ""),
+                    str(quiz.get("model") or ""),
+                    now,
+                ),
+            )
+        return self.get_question_quiz(question_id) or {}
+
+    def save_quiz_attempt(self, question_id: int, attempt: dict[str, Any]) -> Optional[dict[str, Any]]:
+        now = utc_now()
+        attempt_payload = {**attempt, "completed_at": now}
+        with self.session() as conn:
+            cur = conn.execute(
+                "UPDATE question_quizzes SET last_attempt_json = ?, updated_at = ? WHERE question_id = ?",
+                (json.dumps(attempt_payload), now, question_id),
+            )
+            if cur.rowcount == 0:
+                return None
+        return self.get_question_quiz(question_id)
 
     @staticmethod
     def _record_edit_event(

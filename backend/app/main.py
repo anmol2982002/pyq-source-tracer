@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.brain.ai_tutor import generate_exam_answer
+from app.brain.ai_tutor import generate_exam_answer, generate_topic_quiz
 from app.brain.bbox_aligner import align_quote_to_page_words
 from app.brain.frequency import compute_repeat_clusters, ensure_question_embeddings, find_similar_pyqs
 from app.brain.llm_verifier import get_active_ai_summary, is_llm_configured
@@ -288,6 +288,21 @@ class EditAiAnswerRequest(BaseModel):
     pearls: list[str] = []
     tables: Optional[list[dict[str, Any]]] = None
     flowchart_steps: Optional[list[dict[str, Any]]] = None
+
+
+class TopicQuizGenerateRequest(BaseModel):
+    count: int = 5
+    difficulty: str = "mixed"
+    refresh: bool = False
+
+
+class TopicQuizAttemptRequest(BaseModel):
+    score: int
+    total: int
+    pct: int
+    answers: dict[str, int] = {}
+    weak_areas: list[str] = []
+    breakdown: dict[str, Any] = {}
 
 
 class SscBookPatchRequest(BaseModel):
@@ -1007,6 +1022,7 @@ def _hydrate_question_response(
     similar = find_similar_pyqs(q, db, exclude_question_id=exclude_qid)
     intel = enrich_question_intel(q, mappings)
     ai_note = db.get_question_ai_note(exclude_qid) if exclude_qid else None
+    quiz = db.get_question_quiz(exclude_qid) if exclude_qid else None
     return {
         "question": q,
         "mappings": mappings,
@@ -1014,6 +1030,7 @@ def _hydrate_question_response(
         "frequency": similar,
         "intel": intel,
         "ai_note": ai_note,
+        "quiz": quiz,
         "ai_configured": is_llm_configured(UserSettings.load()),
     }
 
@@ -1145,6 +1162,7 @@ def edit_question_ai_answer(question_id: int, req: EditAiAnswerRequest) -> dict[
             if req.flowchart_steps is not None
             else (existing.get("flowchart_steps") or [])
         ),
+        "extras": existing.get("extras") or {},
         "is_edited": True,
         "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "provider": existing.get("provider") or "Manual Edit",
@@ -1153,6 +1171,51 @@ def edit_question_ai_answer(question_id: int, req: EditAiAnswerRequest) -> dict[
     res = db.upsert_question_ai_note(question_id, payload)
     schedule_hf_edit_backup(db)
     return res
+
+
+@app.get("/api/questions/{question_id}/quiz")
+def get_question_quiz_endpoint(question_id: int) -> dict[str, Any]:
+    q = db.get_question(question_id)
+    if not q:
+        raise HTTPException(status_code=404, detail="Question not found")
+    quiz = db.get_question_quiz(question_id)
+    return quiz or {"question_id": question_id, "questions": [], "last_attempt": {}}
+
+
+@app.post("/api/questions/{question_id}/quiz")
+def generate_question_quiz_endpoint(question_id: int, req: TopicQuizGenerateRequest) -> dict[str, Any]:
+    q = db.get_question(question_id)
+    if not q:
+        raise HTTPException(status_code=404, detail="Question not found")
+    if not req.refresh:
+        existing = db.get_question_quiz(question_id)
+        if existing and existing.get("questions"):
+            return existing
+    settings = UserSettings.load()
+    mappings = db.get_question_mappings(question_id)
+    ai_note = db.get_question_ai_note(question_id)
+    try:
+        return generate_topic_quiz(
+            q,
+            mappings,
+            db,
+            settings,
+            ai_note=ai_note,
+            count=req.count,
+            difficulty=req.difficulty,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Quiz generation failed: {exc}")
+
+
+@app.post("/api/questions/{question_id}/quiz/attempt")
+def save_question_quiz_attempt(question_id: int, req: TopicQuizAttemptRequest) -> dict[str, Any]:
+    updated = db.save_quiz_attempt(question_id, req.model_dump())
+    if not updated:
+        raise HTTPException(status_code=404, detail="Quiz not found for this question")
+    return updated
 
 
 @app.post("/api/ai/batch-enhance")

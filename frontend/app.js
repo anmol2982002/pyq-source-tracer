@@ -56,6 +56,21 @@ const ICONS = {
   sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
   diagram: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9M12 13v2"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-3.2-2-5.4-3.3-7.2-.6-.8-1.4-2-1.7-3.3-.2-.8-1.2-1-1.7-.4-1.2 1.4-2.1 2.9-2.3 4.4-.5-.5-.9-1.1-1.1-1.7-.2-.7-1.1-.9-1.5-.3C6.1 8.5 5 11.4 5 15c0 4 3 7 7 7z"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
+  heart: '<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 0 1 12 5.9a5 5 0 0 1 7.5 6.7z"/>',
+  activity: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+  shield: '<path d="M12 3 5 6v6c0 4.5 3 8 7 9 4-1 7-4.5 7-9V6l-7-3z"/><path d="M12 8.5v7M8.5 12h7"/>',
+  bone: '<path d="M17 10c.7-.7 1.7-1 2.6-.7a2.5 2.5 0 1 1-1.9 4.6l-1.7-1.7-4 4 1.7 1.7a2.5 2.5 0 1 1-4.6 1.9c-.3-.9 0-1.9.7-2.6a2.5 2.5 0 1 1-3.5-3.5c.7-.7 1-1.7.7-2.6A2.5 2.5 0 1 1 8.9 7.1l1.7 1.7 4-4-1.7-1.7a2.5 2.5 0 1 1 4.6-1.9c.3.9 0 1.9-.7 2.6A2.5 2.5 0 1 1 17 10z"/>',
+  brain: '<path d="M9.5 4a3 3 0 0 0-3 3v.2A3 3 0 0 0 5 12.5 3 3 0 0 0 6.5 18a3 3 0 0 0 5.5 1.5V4.5A2.5 2.5 0 0 0 9.5 4z"/><path d="M14.5 4a3 3 0 0 1 3 3v.2a3 3 0 0 1 1.5 5.3 3 3 0 0 1-1.5 5.5 3 3 0 0 1-5.5 1.5V4.5A2.5 2.5 0 0 1 14.5 4z"/>',
+  wind: '<path d="M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>',
+  droplet: '<path d="M12 3s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11z"/>',
+  eye: '<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  bug: '<rect x="8" y="7" width="8" height="12" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1 2M14 4l-1 2"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>',
+  stethoscope: '<path d="M6 3v6a4 4 0 0 0 8 0V3M6 3H4M14 3h-2M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
+  baby: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0M12 3a2.5 2.5 0 0 0 0 4"/>',
 };
 function icon(name, cls = '') {
   const p = ICONS[name] || ICONS.info;
@@ -68,15 +83,39 @@ const state = {
   booting: true,
   railCollapsed: false,
   sourcesExpanded: {},
+  answerTab: {}, // qid -> 'answer' | 'visuals' | 'recall'
+  answerDepth: {}, // qid -> 'full' | 'quick'
   editingAnswer: {},
   editingSource: {},
   lightbox: null,
+  quizModal: {
+    open: false,
+    qid: null,
+    phase: 'setup', // 'setup' | 'loading' | 'playing' | 'results'
+    count: 5,
+    difficulty: 'mixed',
+    quiz: null,
+    activeQuestions: [],
+    idx: 0,
+    answers: {},
+    isRetryMissed: false,
+    error: '',
+    reviewOpen: false,
+  },
   mobileDetailOpen: false,
   mobileFiltersOpen: false,
+  bankMode: 'chapters', // 'chapters' | 'list'
+  selectedChapterKey: null,
+  selectedSubtopic: 'all',
+  chapterBook: 'all',
+  chapterSearch: '',
+  chapterSort: 'yield', // 'yield' | 'repeated' | 'alpha'
+  chapterFiltersOpen: false,
   bank: { search: '', paper: 'all', status: 'all', domain: 'all', repeated: false, sort: 'paper' },
   bankLimit: 80,
   qVersion: 0,
   _filteredCache: { key: '', items: [] },
+  _chaptersCache: { key: '', chapters: [] },
   selectedId: null,
   detailReqSeq: 0,
   detailLoading: false,
@@ -96,6 +135,7 @@ const state = {
   analytics: null,
   job: { running: false, phase: 'idle', message: '', progress: 0, total: 0, last_error: '' },
   taskPanelOpen: false,
+  filterPopOpen: false,
   pollTimer: null,
   dock: {
     open: false,
@@ -193,7 +233,27 @@ function sscBookById(id) {
 }
 function bookShortTitle(title) {
   if (!title) return 'Textbook';
-  return title.split(':')[0].split('(')[0].trim().slice(0, 32);
+  const cleaned = String(title)
+    .split(':')[0]
+    .split('(')[0]
+    .replace(/\bConcepts\s+and\s+Clinical\s+Practice\b.*/i, '')
+    .replace(/\bWith\s+Bookmarks\b.*/i, '')
+    .replace(/,\s*\d+(?:st|nd|rd|th)\s+edition\b.*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= 30) return cleaned || 'Textbook';
+  const cut = cleaned.slice(0, 30);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 10 ? cut.slice(0, lastSpace) : cut).trim() + '…';
+}
+function bookPillTitle(title) {
+  const s = bookShortTitle(title);
+  if (s.length <= 18) return s;
+  const firstWord = s.split(' ')[0];
+  if (firstWord && firstWord.length >= 4 && firstWord.includes("'")) {
+    return firstWord;
+  }
+  return s;
 }
 function printedPageFor(book, pdfPage) {
   if (!book) return String(pdfPage);
@@ -234,7 +294,11 @@ function qPaperKey(q) {
 }
 function qPaperLabel(q) {
   if (!q.paper_id) return 'Saved lookup';
-  if (q.paper_name) return q.paper_name;
+  if (q.paper_name) {
+    const yr = q.year ? String(q.year) : '';
+    if (yr && !String(q.paper_name).includes(yr)) return `${q.paper_name} · ${yr}`;
+    return q.paper_name;
+  }
   const parts = [];
   if (q.exam_name) parts.push(q.exam_name);
   if (q.year) parts.push(String(q.year));
@@ -254,15 +318,7 @@ function qPrimaryDomain(q) {
   return (q.domains && q.domains[0]) || 'General / Core';
 }
 function highlightTerms(text, terms) {
-  let out = esc(text || '');
-  const uniq = [...new Set((terms || []).filter((t) => t && t.length >= 3))].sort((a, b) => b.length - a.length);
-  uniq.slice(0, 14).forEach((term) => {
-    const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    try {
-      out = out.replace(new RegExp(`\\b(${safe})\\b`, 'gi'), '<mark>$1</mark>');
-    } catch (_) {}
-  });
-  return out;
+  return esc(text || '');
 }
 
 /* ------------------------------------------------------------------
@@ -312,11 +368,10 @@ const NAV = [
   { id: 'bank', label: 'Question Bank', icon: 'grid', title: 'Question Bank', sub: 'Every exam question traced cleanly to its textbook passage' },
   { id: 'lookup', label: 'Quick Lookup', icon: 'search', title: 'Quick Lookup', sub: 'Put your question or screenshot — find its book source and add to PYQs' },
   { id: 'analytics', label: 'Exam Insights', icon: 'chart', title: 'Exam Insights', sub: 'Papers, domains, repeated concepts and library coverage' },
-  { id: 'ssc', label: 'SSC Studio', icon: 'bookOpen', title: 'SSC CGL Study Studio', sub: 'Local-only exhaustive notes, memory tricks, Tier 2 traps, quiz & flashcards', localOnly: true },
 ];
 
 function activeNavItems() {
-  return NAV.filter((n) => !n.localOnly || state.auth.sscEnabled);
+  return NAV;
 }
 
 function renderNav() {
@@ -324,7 +379,6 @@ function renderNav() {
     bank: state.questions.length,
     lookup: '',
     analytics: '',
-    ssc: state.ssc.notes.length ? state.ssc.notes.length : '',
   };
   $('#mainNav').innerHTML = activeNavItems().map(
     (n) => `
@@ -335,11 +389,170 @@ function renderNav() {
   ).join('');
 }
 
+function bankTopbarCopy() {
+  if (state.booting || !state.questions.length) {
+    return { title: 'Question Bank', sub: 'Every exam question traced cleanly to its textbook passage' };
+  }
+  if (state.bankMode === 'chapters' && state.selectedChapterKey) {
+    const ch = buildChapterGroups().find((g) => g.key === state.selectedChapterKey);
+    if (ch) {
+      const parts = [`${ch.total} question${ch.total === 1 ? '' : 's'}`];
+      if (ch.repeatQuestions) parts.push(`${ch.repeatQuestions} repeated`);
+      if (ch.subtopicCount) parts.push(`${ch.subtopicCount} topics`);
+      return { title: ch.chapterName, sub: parts.join(' · ') };
+    }
+  }
+  if (state.bankMode === 'list') {
+    const filtered = getFilteredQuestions();
+    const repCnt = filtered.filter((q) => Number(q.repeat_count || 1) >= 2).length;
+    return {
+      title: 'All Questions',
+      sub: `${filtered.length} question${filtered.length === 1 ? '' : 's'}${repCnt ? ` · ${repCnt} repeated` : ''}`,
+    };
+  }
+  const chapters = getFilteredChapters();
+  const totalQs = chapters.reduce((acc, g) => acc + g.total, 0);
+  const totalRep = chapters.reduce((acc, g) => acc + g.repeatQuestions, 0);
+  const unitCnt = chapters.filter((g) => !g.isUnmapped).length;
+  return {
+    title: 'Study by Chapter',
+    sub: `${unitCnt} chapter${unitCnt === 1 ? '' : 's'} · ${totalQs} question${totalQs === 1 ? '' : 's'}${totalRep ? ` · ${totalRep} repeated` : ''}`,
+  };
+}
+
+function currentFilterCount() {
+  if (state.view !== 'bank') return 0;
+  if (state.bankMode === 'chapters' && !state.selectedChapterKey) {
+    return activeChapterFilterCount();
+  }
+  let c = activeBankFilterCount();
+  if (state.bank.sort !== 'paper') c += 1;
+  return c;
+}
+
+function renderFilterPopover() {
+  const pop = $('#filterPop');
+  const bd = $('#filterBackdrop');
+  const body = $('#filterPopBody');
+  const titleEl = $('#filterPopTitle');
+  const btn = $('#navFilterBtn');
+  if (!pop || !body) return;
+
+  const isBank = state.view === 'bank';
+  const show = Boolean(isBank && state.filterPopOpen);
+  pop.classList.toggle('open', show);
+  if (bd) bd.classList.toggle('open', show);
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(show));
+  }
+  if (!show) return;
+
+  const isChaptersHub = state.bankMode === 'chapters' && !state.selectedChapterKey;
+  const activeChapter = state.bankMode === 'chapters' && state.selectedChapterKey;
+
+  if (isChaptersHub) {
+    if (titleEl) titleEl.textContent = 'Filter & Sort Chapters';
+    const cnt = activeChapterFilterCount();
+    body.innerHTML = `
+      <div class="fp-group">
+        <div class="fp-label">Textbook</div>
+        <div class="book-seg fp-book-seg" role="tablist" aria-label="Filter by textbook">
+          <button class="book-seg-btn${state.chapterBook === 'all' ? ' on' : ''}" data-action="chapter-book" data-book="all">All books</button>
+          ${state.books.map((b) => `
+            <button class="book-seg-btn${String(state.chapterBook) === String(b.id) ? ' on' : ''}" data-action="chapter-book" data-book="${b.id}">
+              <i class="book-dot" style="background:${bookColor(b.id)}"></i>${esc(bookPillTitle(b.title))}
+            </button>`).join('')}
+        </div>
+      </div>
+      <div class="fp-group">
+        <label class="fp-label" for="chapterSortSelect">Sort by</label>
+        <div class="field fp-field"><select id="chapterSortSelect" aria-label="Sort chapters">
+          <option value="yield" ${state.chapterSort === 'yield' ? 'selected' : ''}>Most questions</option>
+          <option value="repeated" ${state.chapterSort === 'repeated' ? 'selected' : ''}>Most repeated</option>
+          <option value="alpha" ${state.chapterSort === 'alpha' ? 'selected' : ''}>A – Z</option>
+        </select><span class="chev">${icon('chevron')}</span></div>
+      </div>
+      <div class="fp-foot">
+        <button class="btn btn-sm btn-ghost" data-action="clear-chapter-filters" ${cnt === 0 ? 'disabled' : ''}>Reset</button>
+        <button class="btn btn-sm btn-primary" data-action="close-nav-filters">Done</button>
+      </div>`;
+    return;
+  }
+
+  if (titleEl) titleEl.textContent = activeChapter ? 'Filter Chapter Questions' : 'Filter & Sort Questions';
+  const cnt = activeBankFilterCount() + (state.bank.sort !== 'paper' ? 1 : 0);
+  body.innerHTML = `
+    <div class="fp-group">
+      <label class="fp-label" for="paperFilter">Exam paper</label>
+      <div class="field fp-field"><select id="paperFilter" aria-label="Filter by paper"><option value="all">All papers</option>${paperFilterOptions()}</select><span class="chev">${icon('chevron')}</span></div>
+    </div>
+    <div class="fp-grid-2">
+      <div class="fp-group">
+        <label class="fp-label" for="statusFilter">Match status</label>
+        <div class="field fp-field"><select id="statusFilter" aria-label="Filter by status">
+          <option value="all" ${state.bank.status === 'all' ? 'selected' : ''}>All statuses</option>
+          <option value="matched" ${state.bank.status === 'matched' ? 'selected' : ''}>Matched</option>
+          <option value="uncertain" ${state.bank.status === 'uncertain' ? 'selected' : ''}>Uncertain</option>
+          <option value="notinbooks" ${state.bank.status === 'notinbooks' ? 'selected' : ''}>Not in Books</option>
+          <option value="untraced" ${state.bank.status === 'untraced' ? 'selected' : ''}>Untraced</option>
+        </select><span class="chev">${icon('chevron')}</span></div>
+      </div>
+      <div class="fp-group">
+        <label class="fp-label" for="sortSelect">Sort by</label>
+        <div class="field fp-field"><select id="sortSelect" aria-label="Sort questions">
+          <option value="paper" ${state.bank.sort === 'paper' ? 'selected' : ''}>Paper order</option>
+          <option value="repeated" ${state.bank.sort === 'repeated' ? 'selected' : ''}>Most repeated</option>
+          <option value="marks" ${state.bank.sort === 'marks' ? 'selected' : ''}>Highest marks</option>
+          <option value="certainty" ${state.bank.sort === 'certainty' ? 'selected' : ''}>Certainty</option>
+        </select><span class="chev">${icon('chevron')}</span></div>
+      </div>
+    </div>
+    ${!activeChapter ? `
+    <div class="fp-group">
+      <label class="fp-label" for="domainFilter">Clinical domain</label>
+      <div class="field fp-field"><select id="domainFilter" aria-label="Filter by clinical domain"><option value="all">All domains</option>${domainOptions()}</select><span class="chev">${icon('chevron')}</span></div>
+    </div>` : ''}
+    <div class="fp-group fp-switch-row">
+      <label class="switch" title="Show only repeated exam concepts"><input type="checkbox" id="repeatedToggle" ${state.bank.repeated ? 'checked' : ''}><span class="track"></span><span>Repeated questions only</span></label>
+    </div>
+    <div class="fp-foot">
+      <button class="btn btn-sm btn-ghost" data-action="clear-filters" ${cnt === 0 ? 'disabled' : ''}>Reset</button>
+      <button class="btn btn-sm btn-primary" data-action="close-nav-filters">Done</button>
+    </div>`;
+}
+
+function closeFilterPopover() {
+  state.filterPopOpen = false;
+  renderFilterPopover();
+}
+
 function renderTopbar() {
   const items = activeNavItems();
   const n = items.find((x) => x.id === state.view) || items[0];
-  $('#topTitle').textContent = n.title;
-  $('#topSub').textContent = n.sub;
+  if (state.view === 'bank') {
+    const copy = bankTopbarCopy();
+    $('#topTitle').textContent = copy.title;
+    $('#topSub').textContent = copy.sub;
+  } else {
+    $('#topTitle').textContent = n.title;
+    $('#topSub').textContent = n.sub;
+  }
+  const fBtn = $('#navFilterBtn');
+  const fBadge = $('#navFilterBadge');
+  const isBank = state.view === 'bank';
+  if (fBtn) {
+    const cnt = currentFilterCount();
+    fBtn.style.display = isBank ? '' : 'none';
+    fBtn.classList.toggle('active', isBank && (cnt > 0 || state.filterPopOpen));
+    if (fBadge) {
+      fBadge.style.display = cnt > 0 ? '' : 'none';
+      fBadge.textContent = String(cnt);
+    }
+  }
+  if (!isBank && state.filterPopOpen) {
+    state.filterPopOpen = false;
+  }
+  renderFilterPopover();
   const admin = isAdmin();
   const syncBtn = $('#syncTopBtn');
   const libBtn = $('#libraryBtn');
@@ -439,14 +652,13 @@ function stopJobPolling() {
 }
 
 function setView(v) {
-  if (v === 'ssc' && !state.auth.sscEnabled) v = 'bank';
+  if (!NAV.some((n) => n.id === v)) v = 'bank';
   state.view = v;
   renderNav();
   renderTopbar();
   renderView();
   $('#viewRoot').scrollTop = 0;
   if (v === 'analytics') ensureAnalyticsLoaded();
-  if (v === 'ssc') ensureSscStudioLoaded();
   if (v === 'lookup') {
     setTimeout(() => {
       const t = $('#lookupText');
@@ -474,10 +686,161 @@ function renderView() {
     wireBankListScroll();
   }
   else if (state.view === 'lookup') root.innerHTML = quickLookupView();
-  else if (state.view === 'ssc' && state.auth.sscEnabled) root.innerHTML = sscStudioView();
   else root.innerHTML = analyticsView();
 }
 
+const CURRICULUM_UNITS = [
+  { key: 'resuscitation', name: 'Resuscitation & Airway', icon: 'activity', match: ['resuscitation', 'resuscitative procedures', 'analgesia, anesthesia'] },
+  { key: 'pediatrics', name: 'Pediatrics', icon: 'baby', match: ['pediatric'] },
+  { key: 'trauma', name: 'Trauma & Wound Care', icon: 'shield', match: ['wound management', 'general concepts and system injuries', 'soft tissue injuries', 'section 21 trauma'] },
+  { key: 'cardio', name: 'Cardiovascular & Vascular', icon: 'heart', match: ['cardiovascular', 'cardiac system', 'vascular system'] },
+  { key: 'ortho', name: 'Orthopedics & MSK', icon: 'bone', match: ['orthopedic', 'musculoskeletal'] },
+  { key: 'endocrine', name: 'Endocrine & Metabolism', icon: 'zap', match: ['endocrine', 'metabolism and endocrinology'] },
+  { key: 'neuro', name: 'Neurology', icon: 'brain', match: ['neurolog'] },
+  { key: 'behavioral', name: 'Behavioral & Special Care', icon: 'users', match: ['psychosocial', 'abuse and assault', 'behavioral', 'geriatric', 'special clinical', 'special situations', 'underserved'] },
+  { key: 'toxicology', name: 'Toxicology', icon: 'droplet', match: ['toxicology'] },
+  { key: 'eent', name: 'EENT & Head/Neck', icon: 'eye', match: ['eye, ear, nose', 'head and neck'] },
+  { key: 'infectious', name: 'Infectious Diseases', icon: 'bug', match: ['infectious disease'] },
+  { key: 'gi', name: 'Gastrointestinal', icon: 'layers', match: ['gastrointestinal'] },
+  { key: 'presentations', name: 'Signs & Presentations', icon: 'stethoscope', match: ['signs, symptoms'] },
+  { key: 'systems', name: 'EMS, Disaster & Systems', icon: 'compass', match: ['prehospital', 'disaster', 'e-chapters', 'e section'] },
+  { key: 'pulmonary', name: 'Pulmonary', icon: 'wind', match: ['pulmonary'] },
+  { key: 'heme', name: 'Hematology & Oncology', icon: 'target', match: ['hematolog', 'oncolog'] },
+  { key: 'derm', name: 'Dermatology & Immunology', icon: 'sparkles', match: ['dermatology', 'immunologic and inflammatory'] },
+  { key: 'env', name: 'Environmental Injuries', icon: 'sun', match: ['environment', 'enviroment'] },
+  { key: 'renal', name: 'Renal & Genitourinary', icon: 'droplet', match: ['renal and genitourinary', 'genitourinary and gynecologic'] },
+  { key: 'obgyn', name: 'Obstetrics & Gynecology', icon: 'heart', match: ['obstetrics', 'pregnant'] },
+];
+
+const _UNIT_BY_KEY = new Map(CURRICULUM_UNITS.map((u) => [u.key, u]));
+
+function resolveUnitForQuestion(q) {
+  if (!q || q.top_match_type === 'not_found' || !q.section_title) return 'unmapped';
+  const s = String(q.section_title).trim().toLowerCase();
+  if (!s || s === 'preface' || s === 'cover' || s === 'contents' || s === 'copyright' || s === 'index') {
+    return 'unmapped';
+  }
+  for (const u of CURRICULUM_UNITS) {
+    if (u.match.some((k) => s.includes(k))) return u.key;
+  }
+  return 'unmapped';
+}
+function qChapterKey(q) {
+  return resolveUnitForQuestion(q);
+}
+function qSubtopicKey(q) {
+  if (!q || !q.chapter_id || !q.top_book_id || q.top_match_type === 'not_found') return 'other';
+  return `s:${q.top_book_id}:${q.chapter_id}`;
+}
+function parseChapterDisplay(rawTitle) {
+  const clean = String(rawTitle || '').replace(/\*+$/, '').trim();
+  if (!clean) return { num: '', name: 'Other' };
+  const m = clean.match(/^(e?\d+[a-z]?)\s*(?:[-–—:]|\.)?\s+(.+)$/i);
+  if (m) {
+    const rawNum = m[1];
+    const badge = /^e/i.test(rawNum) ? rawNum : `Ch. ${rawNum}`;
+    return { num: badge, name: m[2].trim() };
+  }
+  return { num: '', name: clean };
+}
+function buildChapterGroups() {
+  const cacheKey = `${state.qVersion}|${state.chapterBook}|${state.bank.paper}|${state.bank.status}|${state.bank.domain}|${state.bank.repeated}`;
+  if (state._chaptersCache && state._chaptersCache.key === cacheKey) {
+    return state._chaptersCache.chapters;
+  }
+  const b = state.bank;
+  const map = new Map();
+  state.questions.forEach((q) => {
+    if (b.paper !== 'all' && qPaperKey(q) !== b.paper) return;
+    if (b.status !== 'all' && statusOf(q) !== b.status) return;
+    if (b.domain !== 'all' && !(q.domains || []).includes(b.domain)) return;
+    if (b.repeated && Number(q.repeat_count || 1) < 2) return;
+    if (state.chapterBook !== 'all') {
+      if (state.chapterBook === 'unmapped') {
+        if (resolveUnitForQuestion(q) !== 'unmapped') return;
+      } else if (String(q.top_book_id) !== String(state.chapterBook) || q.top_match_type === 'not_found') {
+        return;
+      }
+    }
+
+    const key = resolveUnitForQuestion(q);
+    let grp = map.get(key);
+    if (!grp) {
+      const isUnmapped = key === 'unmapped';
+      const meta = _UNIT_BY_KEY.get(key);
+      grp = {
+        key,
+        isUnmapped,
+        chapterName: isUnmapped ? 'Unmapped / Other' : meta.name,
+        icon: isUnmapped ? 'file' : meta.icon,
+        questions: [],
+        subtopics: new Map(),
+        repeatQuestions: 0,
+        maxRepeat: 1,
+        matchedCount: 0,
+        _hay: '',
+      };
+      map.set(key, grp);
+    }
+    grp.questions.push(q);
+    const rc = Number(q.repeat_count || 1);
+    if (rc >= 2) grp.repeatQuestions += 1;
+    if (rc > grp.maxRepeat) grp.maxRepeat = rc;
+    if (q.top_match_type && q.top_match_type !== 'not_found') grp.matchedCount += 1;
+
+    const skey = qSubtopicKey(q);
+    if (!grp.subtopics.has(skey)) {
+      const disp = q.chapter_title ? parseChapterDisplay(q.chapter_title) : { num: '', name: 'Other' };
+      grp.subtopics.set(skey, {
+        key: skey,
+        name: disp.name,
+        num: disp.num,
+        bookShort: q.top_book_title ? bookPillTitle(q.top_book_title) : '',
+        count: 0,
+      });
+    }
+    grp.subtopics.get(skey).count += 1;
+  });
+
+  const chapters = [...map.values()].map((g) => {
+    g.total = g.questions.length;
+    g.subtopicList = [...g.subtopics.values()].sort((a, z) => z.count - a.count || a.name.localeCompare(z.name));
+    g.subtopicCount = g.isUnmapped ? 0 : g.subtopicList.filter((s) => s.key !== 'other').length;
+    g._hay = [
+      g.chapterName,
+      ...g.subtopicList.map((s) => s.name),
+      ...g.questions.map((q) => q.stem),
+    ].join(' ').toLowerCase();
+    return g;
+  });
+  state._chaptersCache = { key: cacheKey, chapters };
+  return chapters;
+}
+function getFilteredChapters() {
+  let list = buildChapterGroups().slice();
+  if (state.chapterSearch.trim()) {
+    const s = state.chapterSearch.trim().toLowerCase();
+    list = list.filter((g) => g._hay.includes(s));
+  }
+  if (state.chapterSort === 'repeated') {
+    list.sort((a, z) => (a.isUnmapped - z.isUnmapped) || z.repeatQuestions - a.repeatQuestions || z.total - a.total);
+  } else if (state.chapterSort === 'alpha') {
+    list.sort((a, z) => (a.isUnmapped - z.isUnmapped) || a.chapterName.localeCompare(z.chapterName));
+  } else {
+    list.sort((a, z) => (a.isUnmapped - z.isUnmapped) || z.total - a.total || z.repeatQuestions - a.repeatQuestions);
+  }
+  return list;
+}
+function askedBadgeHTML(repeatCount) {
+  const rc = Math.max(1, Number(repeatCount || 1));
+  if (rc >= 5) {
+    return `<span class="asked-pill high" title="Asked ${rc} times across papers">${icon('flame')}Asked ${rc}×</span>`;
+  }
+  if (rc >= 2) {
+    return `<span class="asked-pill mid" title="Asked ${rc} times across papers">${icon('repeat')}Asked ${rc}×</span>`;
+  }
+  return `<span class="asked-pill once" title="Asked once in current bank">Asked 1×</span>`;
+}
 function buildQuestionSearchHay(q) {
   return [
     q.stem,
@@ -485,6 +848,8 @@ function buildQuestionSearchHay(q) {
     qPaperLabel(q),
     ...(q.domains || []),
     q.top_book_title || '',
+    q.chapter_title || '',
+    q.section_title || '',
     q.top_printed_page ? `p. ${q.top_printed_page} ${q.top_printed_page}` : '',
     q.top_pdf_page ? `pdf ${q.top_pdf_page}` : '',
   ].join(' ').toLowerCase();
@@ -495,12 +860,23 @@ function buildQuestionSearchHay(q) {
    ------------------------------------------------------------------ */
 function getFilteredQuestions() {
   const b = state.bank;
-  const cacheKey = `${state.qVersion}|${b.search}|${b.paper}|${b.status}|${b.domain}|${b.repeated}|${b.sort}`;
+  const chKey = state.bankMode === 'chapters' ? (state.selectedChapterKey || '') : '';
+  const subKey = state.bankMode === 'chapters' && state.selectedChapterKey ? (state.selectedSubtopic || 'all') : 'all';
+  const cacheKey = `${state.qVersion}|${state.bankMode}|${chKey}|${subKey}|${state.chapterBook}|${b.search}|${b.paper}|${b.status}|${b.domain}|${b.repeated}|${b.sort}`;
   if (state._filteredCache && state._filteredCache.key === cacheKey) {
     return state._filteredCache.items;
   }
 
   let list = state.questions.slice();
+  if (state.bankMode === 'chapters' && state.selectedChapterKey) {
+    list = list.filter((q) => resolveUnitForQuestion(q) === state.selectedChapterKey);
+    if (state.chapterBook !== 'all' && state.chapterBook !== 'unmapped') {
+      list = list.filter((q) => String(q.top_book_id) === String(state.chapterBook) && q.top_match_type !== 'not_found');
+    }
+    if (subKey !== 'all') {
+      list = list.filter((q) => qSubtopicKey(q) === subKey);
+    }
+  }
   if (b.search.trim()) {
     const s = b.search.trim().toLowerCase();
     list = list.filter((q) => (q._hay || buildQuestionSearchHay(q)).includes(s));
@@ -547,11 +923,13 @@ function domainOptions() {
 
 function qitemHTML(q) {
   const active = Number(q.id) === Number(state.selectedId) ? 'active' : '';
-  const pct = certaintyPct(q);
   const rc = Number(q.repeat_count || 1);
   const srcPage = q.top_printed_page || q.top_pdf_page;
-  const bookLine = q.top_book_title
-    ? `${bookShortTitle(q.top_book_title)}${srcPage ? ` · p. ${srcPage}` : ''}`
+  const inChapter = state.bankMode === 'chapters' && Boolean(state.selectedChapterKey);
+  const bookLine = inChapter
+    ? (q.top_book_title ? `${bookPillTitle(q.top_book_title)}${srcPage ? ` · p. ${srcPage}` : ''}` : (q.top_match_type === 'not_found' ? 'Not in books' : 'Untraced'))
+    : q.top_book_title
+    ? `${bookPillTitle(q.top_book_title)}${srcPage ? ` · p. ${srcPage}` : ''}`
     : q.top_match_type === 'not_found'
     ? 'Not found in current books'
     : 'Not traced yet';
@@ -562,12 +940,10 @@ function qitemHTML(q) {
       <span class="qmarks">${esc(qMarksDisplay(q))}</span>
     </div>
     <div class="qtitle-sm">${esc(q.stem)}</div>
-    <div class="qitem-meta">
-      <span class="dotchip ${statusClass(q)}"><i></i>${statusLabel(q)}${pct ? ` · ${pct}%` : ''}</span>
-      <span class="sep">·</span><span>${esc(qPrimaryDomain(q))}</span>
-      ${rc >= 2 ? `<span class="repchip">${icon('repeat')}${rc}×</span>` : ''}
+    <div class="qitem-foot">
+      ${askedBadgeHTML(rc)}
+      <span class="qbook">${icon('book')}${esc(bookLine)}</span>
     </div>
-    <div class="qbook">${icon('book')}${esc(bookLine)}</div>
   </button>`;
 }
 
@@ -635,46 +1011,143 @@ function wireBankListScroll() {
   };
 }
 
+function unitCardHTML(g, maxTotal) {
+  const pct = maxTotal > 0 ? Math.max(5, Math.round((g.total / maxTotal) * 100)) : 0;
+  const metaParts = [];
+  if (g.subtopicCount > 0) metaParts.push(`${g.subtopicCount} topics`);
+  if (g.repeatQuestions > 0) metaParts.push(`${g.repeatQuestions} repeated`);
+  const metaLine = metaParts.join(' · ') || (g.isUnmapped ? 'Awaiting textbook match' : 'Single topic');
+
+  return `<button class="unit-card${g.isUnmapped ? ' unmapped' : ''}" data-action="open-chapter" data-chkey="${esc(g.key)}">
+    <div class="unit-ic" aria-hidden="true">${icon(g.icon || 'layers')}</div>
+    <div class="unit-copy">
+      <div class="unit-name">${esc(g.chapterName)}</div>
+      <div class="unit-meta">${esc(metaLine)}</div>
+    </div>
+    <div class="unit-right">
+      <div class="unit-num"><b>${g.total}</b><span>Q${g.total === 1 ? '' : 's'}</span></div>
+      <span class="unit-chev" aria-hidden="true">${icon('right')}</span>
+    </div>
+    <div class="unit-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+  </button>`;
+}
+
+function chaptersGridHTML(chapters) {
+  if (!chapters.length) {
+    return `<div class="empty-list chap-empty">${icon('search')}<div>No chapters match your current search or filter.</div><button class="btn btn-sm" data-action="clear-chapter-filters">Clear filters</button></div>`;
+  }
+  const maxTotal = Math.max(1, ...chapters.filter((g) => !g.isUnmapped).map((g) => g.total));
+  return `<div class="unit-grid">${chapters.map((g) => unitCardHTML(g, maxTotal)).join('')}</div>`;
+}
+
+function bankModeSwitchHTML(compact = false) {
+  return `<div class="mode-seg${compact ? ' compact' : ''}" role="tablist" aria-label="Question bank view mode">
+    <button class="mode-seg-btn${state.bankMode === 'chapters' ? ' on' : ''}" data-action="bank-mode" data-mode="chapters" role="tab" aria-selected="${state.bankMode === 'chapters'}">${icon('layers')}<span>Chapters</span></button>
+    <button class="mode-seg-btn${state.bankMode === 'list' ? ' on' : ''}" data-action="bank-mode" data-mode="list" role="tab" aria-selected="${state.bankMode === 'list'}">${icon('grid')}<span class="lbl-full">All Questions</span><span class="lbl-short">All</span></button>
+  </div>`;
+}
+
+function activeChapterFilterCount() {
+  let c = 0;
+  if (state.chapterBook !== 'all') c += 1;
+  if (state.chapterSort !== 'yield') c += 1;
+  return c;
+}
+
+function activeFilterChipsHTML(mode) {
+  const chips = [];
+  if (mode === 'chapters') {
+    if (state.chapterBook !== 'all') {
+      const b = bookById(state.chapterBook);
+      chips.push({ key: 'ch-book', label: b ? bookPillTitle(b.title) : 'Book' });
+    }
+    if (state.chapterSort === 'repeated') chips.push({ key: 'ch-sort', label: 'Most repeated' });
+    else if (state.chapterSort === 'alpha') chips.push({ key: 'ch-sort', label: 'A – Z' });
+  } else {
+    if (state.bank.paper !== 'all') {
+      const sample = state.questions.find((q) => qPaperKey(q) === state.bank.paper);
+      chips.push({ key: 'paper', label: sample ? qPaperLabel(sample) : 'Paper' });
+    }
+    if (state.bank.status !== 'all') {
+      const names = { matched: 'Matched', uncertain: 'Uncertain', notinbooks: 'Not in Books', untraced: 'Untraced' };
+      chips.push({ key: 'status', label: names[state.bank.status] || state.bank.status });
+    }
+    if (state.bank.domain !== 'all' && !(state.bankMode === 'chapters' && state.selectedChapterKey)) {
+      chips.push({ key: 'domain', label: state.bank.domain });
+    }
+    if (state.bank.repeated) chips.push({ key: 'repeated', label: 'Repeated only' });
+    if (state.bank.sort !== 'paper') {
+      const sn = { repeated: 'Most repeated', marks: 'Highest marks', certainty: 'Certainty' };
+      chips.push({ key: 'sort', label: sn[state.bank.sort] || state.bank.sort });
+    }
+  }
+  if (!chips.length) return '';
+  return `<div class="active-chips" aria-label="Active filters">
+    ${chips.map((c) => `<button class="af-chip" data-action="remove-filter-chip" data-fkey="${esc(c.key)}" title="Remove filter">${esc(c.label)}${icon('x')}</button>`).join('')}
+  </div>`;
+}
+
+function chaptersHubHTML() {
+  const chapters = getFilteredChapters();
+  return `<section class="view view-chapters">
+    <div class="clean-bar">
+      ${bankModeSwitchHTML(true)}
+      <label class="search clean-search">${icon('search')}<input id="chapterSearch" type="search" placeholder="Search chapters or topics…" value="${esc(state.chapterSearch)}" aria-label="Search chapters"></label>
+    </div>
+    ${activeFilterChipsHTML('chapters')}
+    <div id="chapGridWrap" class="chap-grid-wrap">
+      ${chaptersGridHTML(chapters)}
+    </div>
+  </section>`;
+}
+
+function refreshChaptersOnly() {
+  const chapters = getFilteredChapters();
+  const wrap = $('#chapGridWrap');
+  if (wrap) wrap.innerHTML = chaptersGridHTML(chapters);
+  renderTopbar();
+}
+
 function bankView() {
+  if (state.bankMode === 'chapters' && !state.selectedChapterKey) {
+    return chaptersHubHTML();
+  }
   const filtered = getFilteredQuestions();
-  const selectedSummary =
-    state.questions.find((q) => Number(q.id) === Number(state.selectedId)) || filtered[0] || null;
-  if (selectedSummary && !state.selectedId) {
+  const activeChapter = state.bankMode === 'chapters' && state.selectedChapterKey
+    ? buildChapterGroups().find((g) => g.key === state.selectedChapterKey) || null
+    : null;
+  const orderedChaps = activeChapter ? getFilteredChapters() : [];
+  const chPos = activeChapter ? orderedChaps.findIndex((g) => g.key === activeChapter.key) : -1;
+  const prevChap = chPos > 0 ? orderedChaps[chPos - 1] : null;
+  const nextChap = chPos >= 0 && chPos < orderedChaps.length - 1 ? orderedChaps[chPos + 1] : null;
+
+  let selectedSummary = filtered.find((q) => Number(q.id) === Number(state.selectedId)) || filtered[0] || null;
+  if (selectedSummary && Number(state.selectedId) !== Number(selectedSummary.id)) {
     state.selectedId = selectedSummary.id;
+    loadQuestionDetail(selectedSummary.id);
+  } else if (selectedSummary && !state.detailCache[selectedSummary.id] && !state.detailLoading) {
     loadQuestionDetail(selectedSummary.id);
   }
   const detail = selectedSummary ? state.detailCache[selectedSummary.id] : null;
   const fCnt = activeBankFilterCount();
 
   return `<section class="view view-bank${state.mobileDetailOpen ? ' mobile-detail-mode' : ''}">
-    <div class="toolbar${state.mobileFiltersOpen ? ' filters-open' : ''}" role="search">
-      <div class="mobile-search-row">
-        <label class="search">${icon('search')}<input id="bankSearch" type="search" placeholder="Search questions, concepts, books, pages…" value="${esc(state.bank.search)}" aria-label="Search questions"></label>
-        <button class="btn btn-sm mobile-filter-btn${fCnt || state.mobileFiltersOpen ? ' active' : ''}" data-action="toggle-mobile-filters" aria-expanded="${state.mobileFiltersOpen}">
-          ${icon('sliders')}<span>Filters${fCnt ? ` (${fCnt})` : ''}</span>
-        </button>
-      </div>
-      <div class="toolbar-filters">
-        <label class="field"><select id="paperFilter" aria-label="Filter by paper"><option value="all">All papers</option>${paperFilterOptions()}</select><span class="chev">${icon('chevron')}</span></label>
-        <label class="field"><select id="statusFilter" aria-label="Filter by status">
-          <option value="all" ${state.bank.status === 'all' ? 'selected' : ''}>All statuses</option>
-          <option value="matched" ${state.bank.status === 'matched' ? 'selected' : ''}>Matched</option>
-          <option value="uncertain" ${state.bank.status === 'uncertain' ? 'selected' : ''}>Uncertain</option>
-          <option value="notinbooks" ${state.bank.status === 'notinbooks' ? 'selected' : ''}>Not in Books</option>
-          <option value="untraced" ${state.bank.status === 'untraced' ? 'selected' : ''}>Untraced</option>
-        </select><span class="chev">${icon('chevron')}</span></label>
-        <label class="field"><select id="domainFilter" aria-label="Filter by clinical domain"><option value="all">All domains</option>${domainOptions()}</select><span class="chev">${icon('chevron')}</span></label>
-        <label class="switch" title="Show only repeated exam concepts"><input type="checkbox" id="repeatedToggle" ${state.bank.repeated ? 'checked' : ''}><span class="track"></span>Repeated only</label>
-        <div class="spacer"></div>
-        <label class="field"><select id="sortSelect" aria-label="Sort questions">
-          <option value="paper" ${state.bank.sort === 'paper' ? 'selected' : ''}>Paper order</option>
-          <option value="repeated" ${state.bank.sort === 'repeated' ? 'selected' : ''}>Most repeated</option>
-          <option value="marks" ${state.bank.sort === 'marks' ? 'selected' : ''}>Highest marks</option>
-          <option value="certainty" ${state.bank.sort === 'certainty' ? 'selected' : ''}>Certainty</option>
-        </select><span class="chev">${icon('chevron')}</span></label>
-        <span class="toolbar-count" id="bankCount"><b>${filtered.length}</b> of ${state.questions.length} questions</span>
-      </div>
-    </div>
+    ${activeChapter ? `
+      <div class="clean-bar chap-merged-bar" role="search">
+        <button class="btn btn-sm btn-ghost chap-back-btn" data-action="back-to-chapters">${icon('left')}<span class="cb-lbl">Chapters</span></button>
+        <label class="search clean-search">${icon('search')}<input id="bankSearch" type="search" placeholder="Search in chapter…" value="${esc(state.bank.search)}" aria-label="Search questions in this chapter"></label>
+        <span class="clean-count" id="bankCount"><b>${filtered.length}</b> shown</span>
+        <div class="chap-step-btns">
+          <button class="icon-btn chap-step" data-action="step-chapter" data-chkey="${prevChap ? esc(prevChap.key) : ''}" ${!prevChap ? 'disabled' : ''} title="${prevChap ? `Previous: ${esc(prevChap.chapterName)}` : 'First chapter'}" aria-label="Previous chapter">${icon('left')}</button>
+          <button class="icon-btn chap-step" data-action="step-chapter" data-chkey="${nextChap ? esc(nextChap.key) : ''}" ${!nextChap ? 'disabled' : ''} title="${nextChap ? `Next: ${esc(nextChap.chapterName)}` : 'Last chapter'}" aria-label="Next chapter">${icon('right')}</button>
+        </div>
+      </div>` : `
+      <div class="clean-bar bank-clean-bar" role="search">
+        ${bankModeSwitchHTML(true)}
+        <label class="search clean-search">${icon('search')}<input id="bankSearch" type="search" placeholder="Search questions, concepts, pages…" value="${esc(state.bank.search)}" aria-label="Search questions"></label>
+        <span class="clean-count" id="bankCount"><b>${filtered.length}</b> of ${state.questions.length}</span>
+      </div>`}
+    ${activeFilterChipsHTML('questions')}
     <div class="bank-body${state.mobileDetailOpen ? ' mobile-detail-active' : ''}">
       <div class="qlist" id="qlist" aria-label="Question list">
         ${qlistWindowHTML(filtered)}
@@ -690,12 +1163,14 @@ function refreshBankListOnly() {
   const filtered = getFilteredQuestions();
   const listEl = $('#qlist');
   const cntEl = $('#bankCount');
-  if (cntEl) cntEl.innerHTML = `<b>${filtered.length}</b> of ${state.questions.length} questions`;
+  const inChap = state.bankMode === 'chapters' && Boolean(state.selectedChapterKey);
+  if (cntEl) cntEl.innerHTML = inChap ? `<b>${filtered.length}</b> shown` : `<b>${filtered.length}</b> of ${state.questions.length}`;
   if (listEl) {
     listEl.innerHTML = qlistWindowHTML(filtered);
     listEl.scrollTop = 0;
     wireBankListScroll();
   }
+  renderTopbar();
 }
 
 function detailHTML(summary, detail) {
@@ -737,7 +1212,7 @@ function detailHTML(summary, detail) {
 
   return `<div class="detail-grid">
     <div class="mobile-detail-bar">
-      <button class="btn btn-sm btn-ghost" data-action="mobile-back">${icon('left')}Questions</button>
+      <button class="btn btn-sm btn-ghost" data-action="mobile-back">${icon('left')}${state.bankMode === 'chapters' && state.selectedChapterKey ? 'Chapter' : 'Questions'}</button>
       <span class="mdb-pos">${listPos >= 0 ? `${listPos + 1} of ${filteredList.length}` : 'Question'}</span>
       <div class="mdb-nav">
         <button class="icon-btn" data-action="mobile-step" data-dir="-1" ${!hasPrev ? 'disabled' : ''} aria-label="Previous question">${icon('left')}</button>
@@ -749,9 +1224,12 @@ function detailHTML(summary, detail) {
         <span class="chip solid">${esc(qPaperLabel(summary))}</span>
         ${q.question_num ? `<span class="chip solid">Q${esc(q.question_num)}</span>` : ''}
         <span class="chip solid">${esc(qMarksDisplay(q))}</span>
-        ${(intel.domains || []).map((d) => `<span class="chip accent">${esc(d)}</span>`).join('')}
-        ${rc >= 2 ? `<span class="chip accent">${icon('repeat')}Appeared ${rc}×</span>` : `<span class="chip">1st appearance</span>`}
-        ${primary && primary.ai_enhanced ? `<span class="chip accent">${icon('sparkles')}AI Verified</span>` : ''}
+        ${askedBadgeHTML(rc)}
+        ${(() => {
+          const uk = resolveUnitForQuestion(summary);
+          const uMeta = _UNIT_BY_KEY.get(uk);
+          return uMeta ? `<button class="chip ch-link" data-action="open-chapter" data-chkey="${esc(uk)}" title="View all questions in ${esc(uMeta.name)}">${icon('layers')}${esc(uMeta.name)}</button>` : '';
+        })()}
       </div>
       ${intel.vignette ? `<div class="vignette"><div class="lab">${icon('file')}Clinical vignette</div><p>${esc(intel.vignette)}</p></div>` : ''}
       <h1 class="qtitle">${esc(intel.prompt || q.stem)}</h1>
@@ -766,72 +1244,193 @@ function detailHTML(summary, detail) {
             }).join('')}
           </div>`
         : ''}
-      <div class="qsub">
-        <span>${q.question_type === 'mcq' ? 'Single best answer' : 'Subjective question'}</span>
-        ${q.external_id ? `<span class="sep">·</span><span>ID: ${esc(q.external_id)}</span>` : ''}
-        ${rc >= 2 ? `<span class="sep">·</span><span class="ok">High-yield repeat topic</span>` : ''}
-      </div>
-
-      ${subtasks.length ? `
-        <div class="rubric">
-          <span class="rubric-label">Question aspects &amp; highlights (click to jump to exact textbook lines)</span>
-          ${subtasks.map((stItem, idx) => {
-            const hits = stItem.hits || [];
-            if (hits.length) {
-              const pagesTxt = [...new Set(hits.map((h) => `p. ${h.printed_page || h.pdf_page}`))].join(', ');
-              return `<button class="aspect-pill ok" data-action="open-aspect" data-qid="${q.id}" data-subtask-idx="${idx}" title="Jump to highlighted ${esc(stItem.label)} lines in textbook">
-                ${icon('check')}<span>${esc(stItem.label)}</span><span class="ap-page">· ${esc(pagesTxt)}</span>
-              </button>`;
-            }
-            if (stItem.covered === true) {
-              return `<span class="aspect-pill ok">${icon('check')}<span>${esc(stItem.label)}</span></span>`;
-            }
-            if (stItem.covered === false) {
-              return `<span class="aspect-pill miss">${icon('alert')}<span>${esc(stItem.label)}</span></span>`;
-            }
-            return `<span class="aspect-pill">${esc(stItem.label)}</span>`;
-          }).join('')}
-        </div>` : ''}
-
-      ${concepts.length ? `
-        <div class="concepts">
-          <span class="rubric-label" style="width:auto;margin:0 4px 0 0">Topics</span>
-          ${concepts.slice(0, 7).map((c) => `<button class="concept-tag" data-action="concept" data-concept="${esc(c)}">${icon('target')}${esc(c)}</button>`).join('')}
-        </div>` : ''}
     </header>
 
-    <section class="card cert-card">
-      <div class="ring ${ringCls}" aria-hidden="true">
-        <svg viewBox="0 0 58 58">
-          <circle class="ring-track" cx="29" cy="29" r="24"/>
-          <circle class="ring-val" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="${150.8 * (1 - pct / 100)}"/>
-        </svg>
-        <span class="ring-num">${!mType ? '—' : `${pct}%`}</span>
-      </div>
-      <div class="cert-main">
-        <div class="cert-label">${esc(label)}
-          ${verified === 'confirmed' ? `<span class="verify-badge ok">${icon('check')}Confirmed</span>` : ''}
-          ${verified === 'rejected' ? `<span class="verify-badge bad">${icon('alert')}Flagged wrong</span>` : ''}
-        </div>
-        <div class="cert-desc">${esc(desc)}</div>
-      </div>
-      <div class="cert-actions">
-        ${st === 'untraced' ? `<button class="btn btn-primary btn-sm" data-action="trace" data-qid="${q.id}" ${traceBusy ? 'disabled' : ''}>${traceBusy ? 'Tracing…' : 'Trace now'}</button>` : ''}
-        <button class="btn ${eligibleDeep ? 'btn-primary' : 'btn-ghost'} btn-sm" data-action="deepfind" data-qid="${q.id}" ${deepBusy ? 'disabled' : ''}>
-          ${icon('sparkles')}${deepBusy ? 'Looking deeper…' : 'Deep Find with AI'}
-        </button>
-        ${primary && primary.id ? `
-          <button class="btn btn-ghost btn-sm" data-action="verify" data-qid="${q.id}" data-mid="${primary.id}" data-val="confirmed" ${verified === 'confirmed' ? 'disabled' : ''}>${icon('check')}Confirm</button>
-          <button class="btn btn-ghost btn-sm" data-action="verify" data-qid="${q.id}" data-mid="${primary.id}" data-val="rejected" ${verified === 'rejected' ? 'disabled' : ''}>${icon('x')}Wrong</button>
-        ` : ''}
-        <button class="btn btn-ghost btn-sm" data-action="retrace" data-qid="${q.id}" ${traceBusy ? 'disabled' : ''}>${icon('refresh')}Re-trace</button>
-      </div>
-    </section>
-
-    ${visualsSectionHTML(q, detail)}
+    ${answerCardHTML(q, validMaps, aiNote, ansBusy, tbVisuals, detail.quiz || null)}
     ${sourcesSectionHTML(q, validMaps, mType, concepts, tbVisuals)}
-    ${answerCardHTML(q, validMaps, aiNote, ansBusy, tbVisuals)}
-    ${repeatsCardHTML(q, freq)}
+    ${!aiNote ? visualsSectionHTML(q, detail) : ''}
+  </div>`;
+}
+
+function formatRichInline(raw) {
+  let s = esc(raw || '');
+  // Convert **bold** safely after HTML-escaping
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Subtle inline textbook citation chip: [Rosen p. 1652] / [Tintinalli p. 812] / [p. 1432]
+  s = s.replace(/\[((?:Rosen'?s?|Tintinalli'?s?)?\s*p\.?\s*\d+(?:[-–]\d+)?)\]/gi, '<span class="inl-cite">$1</span>');
+  // Subtle AI / Guideline supplement badge
+  s = s.replace(/\[(AI|Guideline|Updated Guideline|AI Note|AI Supplement)\]/gi, '<span class="inl-ai">$1</span>');
+  return s;
+}
+
+function decisionTreeHTML(tree) {
+  if (!tree || !Array.isArray(tree.nodes) || tree.nodes.length < 2) return '';
+  const nodeMap = new Map(tree.nodes.map((n) => [String(n.id), n]));
+  const rendered = new Set();
+
+  function branchDepthHint(nd) {
+    if (!nd) return 0;
+    const brs = Array.isArray(nd.branches) ? nd.branches : [];
+    return brs.length ? 1 : 0;
+  }
+
+  function renderNode(nd, depth = 0) {
+    if (!nd || depth > 8) return '';
+    const nid = String(nd.id);
+    if (rendered.has(nid)) {
+      return `<div class="dt-ref"><span class="dt-ref-arrow" aria-hidden="true">→</span><span>${esc(nd.label)}</span></div>`;
+    }
+    rendered.add(nid);
+    const kind = nd.kind || 'action';
+    const rawBranches = Array.isArray(nd.branches) ? nd.branches : [];
+    const validBranches = rawBranches
+      .map((br) => ({ br, target: nodeMap.get(String(br.to)) }))
+      .filter((x) => Boolean(x.target));
+    const kindLabel = kind === 'start' ? 'Start' : kind === 'decision' ? 'Decision' : kind === 'endpoint' ? 'Goal' : '';
+
+    let childrenHTML = '';
+    if (validBranches.length >= 2) {
+      // Put concise exit/leaf branches before deeper subtrees so the main spine reads straight down
+      const ordered = validBranches.slice().sort((a, z) => {
+        const aLeaf = rendered.has(String(a.target.id)) ? 0 : (branchDepthHint(a.target) ? 2 : 1);
+        const zLeaf = rendered.has(String(z.target.id)) ? 0 : (branchDepthHint(z.target) ? 2 : 1);
+        return aLeaf - zLeaf;
+      });
+      childrenHTML = `<div class="dt-branches">
+        ${ordered.map(({ br, target }) => {
+          const isRef = rendered.has(String(target.id));
+          const isCompactLeaf = !isRef && !(Array.isArray(target.branches) && target.branches.length);
+          const condTxt = esc(br.cond || 'Next');
+          if (isRef) {
+            return `<div class="dt-branch dt-branch-inline">
+              <span class="dt-cond">${condTxt}</span>
+              <span class="dt-ref-arrow" aria-hidden="true">→</span>
+              <span class="dt-ref-lbl">${esc(target.label)}</span>
+            </div>`;
+          }
+          return `<div class="dt-branch${isCompactLeaf ? ' dt-branch-leaf' : ''}">
+            <div class="dt-cond-row"><span class="dt-cond">${condTxt}</span></div>
+            ${renderNode(target, depth + 1)}
+          </div>`;
+        }).join('')}
+      </div>`;
+    } else if (validBranches.length === 1) {
+      const { br, target } = validBranches[0];
+      childrenHTML = `<div class="dt-connector">${br.cond ? `<span class="dt-cond-inline">${esc(br.cond)}</span>` : '<span class="dt-arrow-down" aria-hidden="true">↓</span>'}</div>${renderNode(target, depth + 1)}`;
+    }
+
+    return `<div class="dt-subtree">
+      <div class="dt-node dt-${esc(kind)}">
+        <div class="dt-node-head">
+          ${kindLabel ? `<span class="dt-kind">${esc(kindLabel)}</span>` : ''}
+          <span class="dt-label">${esc(nd.label)}</span>
+        </div>
+        ${nd.detail ? `<div class="dt-detail">${formatRichInline(nd.detail)}</div>` : ''}
+      </div>
+      ${childrenHTML}
+    </div>`;
+  }
+
+  const root = tree.nodes[0];
+  let html = renderNode(root, 0);
+  const orphans = tree.nodes.filter((n) => !rendered.has(String(n.id)));
+  if (orphans.length) {
+    html += `<div class="dt-orphans">${orphans.map((n) => renderNode(n, 0)).join('')}</div>`;
+  }
+  return `<div class="dt-wrap">
+    <div class="fc-header">${icon('diagram')}<span>${esc(tree.title || 'Clinical Decision Pathway')}</span></div>
+    <div class="dt-canvas">${html}</div>
+  </div>`;
+}
+
+function timelineHTML(tl) {
+  if (!tl || !Array.isArray(tl.phases) || !tl.phases.length) return '';
+  return `<div class="tl-wrap">
+    <div class="fc-header">${icon('clock')}<span>${esc(tl.title || 'Protocol Timeline')}</span></div>
+    <div class="tl-list">
+      ${tl.phases.map((ph) => `
+        <div class="tl-item">
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-card">
+            <div class="tl-top">
+              ${ph.time ? `<span class="tl-time">${esc(ph.time)}</span>` : ''}
+              ${ph.title ? `<span class="tl-title">${esc(ph.title)}</span>` : ''}
+            </div>
+            <ul>${(ph.actions || []).map((a) => `<li>${formatRichInline(a)}</li>`).join('')}</ul>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function drugCardsHTML(drugs) {
+  if (!Array.isArray(drugs) || !drugs.length) return '';
+  return `<div class="drug-wrap">
+    <div class="fc-header">${icon('zap')}<span>Key Medications &amp; Dosing</span></div>
+    <div class="drug-grid">
+      ${drugs.map((d) => `
+        <div class="drug-card">
+          <div class="drug-top">
+            <span class="drug-name">${esc(d.drug)}</span>
+            ${d.route ? `<span class="drug-route">${esc(d.route)}</span>` : ''}
+          </div>
+          ${d.dose ? `<div class="drug-dose">${esc(d.dose)}</div>` : ''}
+          ${d.role ? `<div class="drug-role">${formatRichInline(d.role)}</div>` : ''}
+          ${d.caution ? `<div class="drug-caution">${icon('alert')}<span>${formatRichInline(d.caution)}</span></div>` : ''}
+          ${d.source_tag ? `<div class="drug-src">${esc(d.source_tag)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function scoringHTML(sc) {
+  if (!sc || !sc.name || !Array.isArray(sc.items) || !sc.items.length) return '';
+  return `<div class="score-card">
+    <div class="score-head">
+      <span class="score-title">${icon('checkCircle')}${esc(sc.name)}</span>
+      ${sc.cutoff ? `<span class="score-cutoff">${esc(sc.cutoff)}</span>` : ''}
+    </div>
+    <div class="score-rows">
+      ${sc.items.map((it) => `
+        <div class="score-row">
+          <span class="score-crit">${formatRichInline(it.criterion)}</span>
+          ${it.points ? `<span class="score-pts">${esc(it.points)}</span>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function mnemonicsHTML(items) {
+  if (!Array.isArray(items) || !items.length) return '';
+  return `<div class="recall-block">
+    <div class="fc-header">${icon('sparkles')}<span>Memory Hooks</span></div>
+    <div class="mnem-grid">
+      ${items.map((m) => `
+        <div class="mnem-card">
+          <div class="mnem-title">${esc(m.title || 'Mnemonic')}</div>
+          <div class="mnem-hook">${esc(m.hook)}</div>
+          ${m.breakdown ? `<div class="mnem-break">${formatRichInline(m.breakdown)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function trapsHTML(items) {
+  if (!Array.isArray(items) || !items.length) return '';
+  return `<div class="recall-block">
+    <div class="fc-header warn">${icon('alert')}<span>Common Exam Traps</span></div>
+    <div class="trap-list">
+      ${items.map((t) => `
+        <div class="trap-card">
+          ${t.trap ? `<div class="trap-wrong"><b>Trap:</b> ${formatRichInline(t.trap)}</div>` : ''}
+          ${t.truth ? `<div class="trap-right"><b>Fact:</b> ${formatRichInline(t.truth)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
   </div>`;
 }
 
@@ -844,7 +1443,7 @@ function aiTableHTML(tbl) {
     <div class="ai-table-head">
       ${tbl.title ? `<span class="ai-table-title">${esc(tbl.title)}</span>` : ''}
       ${cites.length ? `<div class="ai-table-cites">${cites.map((c) => `
-        <button class="cite" data-action="cite" data-book="${c.book_id}" data-page="${c.pdf_page}">${icon('bookOpen')}p. ${esc(c.printed_page || c.pdf_page)}</button>
+        <span class="cite static">${icon('bookOpen')}p. ${esc(c.printed_page || c.pdf_page)}</span>
       `).join('')}</div>` : ''}
     </div>
     <div class="ai-table-wrap">
@@ -885,9 +1484,9 @@ function visualTileHTML(v, vIdx, qid, visualSrc = 'detail', mid = 0) {
   return `<div class="vis-card">
     <div class="vis-card-top">
       <span class="chip ${kindCls}">${esc(kindLabel)}</span>
-      <button class="cite" data-action="cite" data-book="${v.book_id}" data-page="${v.pdf_page}" title="Open full PDF page">
+      <span class="cite static">
         ${icon('bookOpen')}${esc(bookShortTitle(v.book_title))} · p. ${esc(v.printed_page || v.pdf_page)}
-      </button>
+      </span>
     </div>
     <div class="vis-img-wrap" data-action="open-lightbox" data-qid="${qid}" data-visual-src="${visualSrc}" data-mid="${mid}" data-vidx="${vIdx}" role="button" tabindex="0" title="Click to enlarge">
       <img loading="lazy" src="${esc(v.image_url)}" alt="${esc(v.title)}">
@@ -903,22 +1502,19 @@ function visualTileHTML(v, vIdx, qid, visualSrc = 'detail', mid = 0) {
 }
 
 function visualsSectionHTML(q, detail) {
+  // Only displays real extracted textbook figures when no AI Answer card is present yet,
+  // avoiding ANY duplicate diagrams/tables on screen.
   const tbVisuals = detail.visuals || [];
-  const aiTables = (detail.ai_note && detail.ai_note.tables) || [];
-  const aiFlow = (detail.ai_note && detail.ai_note.flowchart_steps) || [];
-  const itemCount = tbVisuals.length + aiTables.length + (aiFlow.length ? 1 : 0);
-  if (!itemCount) return '';
+  if (!tbVisuals.length) return '';
 
   return `<section class="card visuals-card">
     <div class="card-head">
-      <span class="card-title">${icon('diagram')}Diagrams, Flowcharts &amp; Tables</span>
-      <span class="chip accent">${itemCount} visual${itemCount === 1 ? '' : 's'}</span>
-      <span class="card-sub">Tap any textbook figure to zoom</span>
+      <span class="card-title">${icon('image')}Textbook Figures &amp; Tables</span>
+      <span class="chip accent">${tbVisuals.length} figure${tbVisuals.length === 1 ? '' : 's'}</span>
+      <span class="card-sub">Tap to zoom</span>
     </div>
     <div class="visuals-body">
-      ${tbVisuals.length ? `<div class="visual-grid">${tbVisuals.map((v, i) => visualTileHTML(v, i, q.id, 'detail', 0)).join('')}</div>` : ''}
-      ${aiFlow.length ? flowchartHTML(aiFlow, 'Structured Algorithm / Pathway') : ''}
-      ${aiTables.length ? `<div class="visual-ai-tables">${aiTables.map((t) => aiTableHTML(t)).join('')}</div>` : ''}
+      <div class="visual-grid">${tbVisuals.map((v, i) => visualTileHTML(v, i, q.id, 'detail', 0)).join('')}</div>
     </div>
   </section>`;
 }
@@ -927,18 +1523,16 @@ function sourcesSectionHTML(q, validMaps, mType, concepts, tbVisuals = []) {
   const expanded = Boolean(state.sourcesExpanded[q.id]);
   const top = validMaps[0] || null;
   const topPage = top ? top.printed_page || top.pdf_page : null;
-  const visSuffix = tbVisuals.length ? ` · ${tbVisuals.length} fig/table${tbVisuals.length > 1 ? 's' : ''}` : '';
   const summaryTxt = validMaps.length
-    ? `${validMaps.length} match${validMaps.length > 1 ? 'es' : ''}${visSuffix} · Top: ${bookShortTitle(top.book_title)} p. ${topPage} (${Math.round((top.confidence || 0) * 100)}%)`
+    ? `${validMaps.length} citation${validMaps.length > 1 ? 's' : ''} · ${bookShortTitle(top.book_title)} p. ${topPage}`
     : !mType
     ? 'Not traced yet'
-    : 'No match found in indexed books';
+    : 'No textbook citation found';
 
   return `<section class="card sources-card ${expanded ? 'expanded' : ''}" data-sources-card="${q.id}">
     <div class="sources-toggle" data-action="toggle-sources" data-qid="${q.id}" role="button" tabindex="0" aria-expanded="${expanded}">
-      <span class="card-title">${icon('book')}Textbook sources</span>
+      <span class="card-title">${icon('book')}Textbook Citations</span>
       <span class="sources-summary">${esc(summaryTxt)}</span>
-      ${top ? `<button class="btn btn-sm btn-soft" data-action="open-source" data-qid="${q.id}" data-rank="0" title="Open textbook page directly">${icon('bookOpen')}Open p. ${esc(topPage)}</button>` : ''}
       <span class="sources-chev" aria-hidden="true">${icon('chevron')}</span>
     </div>
     <div class="sources-collapse">
@@ -948,10 +1542,8 @@ function sourcesSectionHTML(q, validMaps, mType, concepts, tbVisuals = []) {
             ${validMaps.length
               ? validMaps.map((m, idx) => sourceCardHTML(q.id, m, idx, concepts)).join('')
               : `<div class="sources-empty">${icon('book')}
-                  <div>${!mType ? 'This question has not been traced yet.' : 'No matching textbook passage was found.'}</div>
-                  ${!mType
-                    ? `<button class="btn btn-primary btn-sm" data-action="trace" data-qid="${q.id}">${icon('target')}Trace this question</button>`
-                    : `<button class="btn btn-primary btn-sm" data-action="deepfind" data-qid="${q.id}">${icon('sparkles')}Try Deep Find with AI</button>`}
+                  <div>${!mType ? 'This question has not been traced to a textbook yet.' : 'No matching textbook citation was found.'}</div>
+                  ${!mType ? `<button class="btn btn-primary btn-sm" data-action="trace" data-qid="${q.id}">${icon('target')}Trace citation</button>` : ''}
                 </div>`}
           </div>
         </div>
@@ -961,16 +1553,11 @@ function sourcesSectionHTML(q, validMaps, mType, concepts, tbVisuals = []) {
 }
 
 function sourceCardHTML(qid, m, idx, terms) {
-  const pct = Math.round(Number(m.confidence || 0) * 100);
-  const cls = certClass(pct);
-  const covered = (m.score_breakdown && m.score_breakdown.covered_aspects) || [];
-  const pAspects = (m.part_breakdown || []).map((p) => p.part_label);
-  const aspectTags = [...new Set([...covered, ...pAspects])];
   const prPage = m.printed_page || m.pdf_page;
   const editDraft = m.id ? state.editingSource[m.id] : null;
   const mVisuals = m.visuals || [];
 
-  return `<div class="source ${editDraft ? 'editing' : ''}" data-source-idx="${idx}" data-qid="${qid}" role="button" tabindex="0">
+  return `<div class="source ${editDraft ? 'editing' : ''}" data-source-idx="${idx}" data-qid="${qid}">
     <div class="src-head">
       <span class="rank ${idx === 0 ? 'top' : ''}">#${idx + 1}</span>
       <div class="src-main">
@@ -978,14 +1565,11 @@ function sourceCardHTML(qid, m, idx, terms) {
         <div class="src-crumb">${esc(m.chunk_breadcrumb || m.section_title || 'Matched passage')}</div>
         <div class="src-pages">
           <span>Book <span class="pill">p. ${esc(prPage)}</span></span>
-          <span>PDF <span class="pill">p. ${esc(m.pdf_page)}</span></span>
           ${m.user_edited ? `<span class="chip accent" style="height:20px;font-size:10px">${icon('check')}Edited</span>` : ''}
-          ${aspectTags.map((a) => `<span class="chip accent" style="height:20px;font-size:10px">${esc(a)}</span>`).join('')}
         </div>
       </div>
-      <span class="src-cert ${cls}">${pct}%</span>
     </div>
-    ${m.matched_quote && !editDraft ? `<div class="excerpt">${highlightTerms(m.matched_quote, terms)}</div>` : ''}
+    ${m.matched_quote && !editDraft ? `<div class="excerpt">${esc(m.matched_quote)}</div>` : ''}
     ${mVisuals.length && !editDraft ? `
       <div class="src-visuals">
         <div class="src-vis-label">${icon('diagram')}<span>Figures / Tables on this page (${mVisuals.length})</span></div>
@@ -1016,11 +1600,11 @@ function sourceCardHTML(qid, m, idx, terms) {
             <input class="edit-input" type="text" data-src-mid="${m.id}" data-src-field="printed_page" value="${esc(editDraft.printed_page)}" placeholder="e.g. 1478">
           </label>
         </div>
-        <label class="edit-label">Matched Textbook Passage / Quote
-          <textarea class="edit-input edit-textarea" rows="3" data-src-mid="${m.id}" data-src-field="matched_quote" placeholder="Paste or refine the key textbook lines (page highlights will re-align automatically)">${esc(editDraft.matched_quote)}</textarea>
+        <label class="edit-label">Citation Reference Excerpt
+          <textarea class="edit-input edit-textarea" rows="3" data-src-mid="${m.id}" data-src-field="matched_quote" placeholder="Paste or refine the key textbook lines">${esc(editDraft.matched_quote)}</textarea>
         </label>
-        <label class="edit-label">Study Note / Provenance Explanation
-          <textarea class="edit-input edit-textarea" rows="2" data-src-mid="${m.id}" data-src-field="explanation" placeholder="Personal study note for this source">${esc(editDraft.explanation)}</textarea>
+        <label class="edit-label">Study Note
+          <textarea class="edit-input edit-textarea" rows="2" data-src-mid="${m.id}" data-src-field="explanation" placeholder="Personal study note for this citation">${esc(editDraft.explanation)}</textarea>
         </label>
         <div class="edit-actions">
           <button class="btn btn-primary btn-sm" data-action="save-edit-source" data-qid="${qid}" data-mid="${m.id}" ${editDraft.saving ? 'disabled' : ''}>${editDraft.saving ? 'Saving…' : 'Save permanently'}</button>
@@ -1028,26 +1612,180 @@ function sourceCardHTML(qid, m, idx, terms) {
         </div>
       </div>` : `
       <div class="src-foot">
-        <button class="btn btn-sm btn-soft" data-action="open-source" data-qid="${qid}" data-rank="${idx}">${icon('bookOpen')}Open page &amp; highlights</button>
-        <button class="btn btn-sm btn-ghost" data-action="toggle-passage">${icon('chevron')}Full context</button>
-        ${m.id ? `<button class="btn btn-sm btn-ghost" data-action="edit-source" data-qid="${qid}" data-mid="${m.id}">${icon('edit')}Edit source</button>` : ''}
-        <span class="src-note">${icon('info')}${(m.highlight_boxes || []).length} highlighted region${(m.highlight_boxes || []).length === 1 ? '' : 's'}</span>
+        <button class="btn btn-sm btn-ghost" data-action="toggle-passage">${icon('chevron')}Full passage</button>
+        ${m.id ? `<button class="btn btn-sm btn-ghost" data-action="edit-source" data-qid="${qid}" data-mid="${m.id}">${icon('edit')}Edit citation</button>` : ''}
       </div>`}
     <div class="passage"><div><div class="passage-body">
       ${m.explanation ? `<p style="font-family:var(--font-ui);font-size:11.5px;color:var(--ink-3);margin-bottom:8px">${esc(m.explanation)}</p>` : ''}
-      <div>${highlightTerms(m.parent_content || m.chunk_content || '', terms)}</div>
+      <div>${esc(m.parent_content || m.chunk_content || '')}</div>
     </div></div></div>
   </div>`;
 }
 
-function answerCardHTML(q, validMaps, aiNote, busy, tbVisuals = []) {
-  const marksLabel = qMarksDisplay(q);
+function _matchSectionIndex(sections, explicitHint, keywordRegex, textForOverlap = '', fallbackIdx = -1) {
+  if (!sections.length) return -1;
+  const norm = (s) => String(s || '').toLowerCase();
+  if (explicitHint) {
+    const h = norm(explicitHint).trim();
+    if (h) {
+      const exactIdx = sections.findIndex((sec) => norm(sec.heading).includes(h) || h.includes(norm(sec.heading)));
+      if (exactIdx >= 0) return exactIdx;
+    }
+  }
+  let bestIdx = -1;
+  let bestScore = 0;
+  const overlapToks = textForOverlap
+    ? new Set(norm(textForOverlap).split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !['table', 'figure', 'clinical', 'summary', 'overview', 'management', 'comparison', 'with', 'from', 'that', 'this', 'into'].includes(t)))
+    : new Set();
+
+  sections.forEach((sec, idx) => {
+    const hd = norm(sec.heading);
+    let score = 0;
+    if (keywordRegex && keywordRegex.test(hd)) score += 3;
+    if (overlapToks.size) {
+      hd.split(/[^a-z0-9]+/).forEach((t) => {
+        if (overlapToks.has(t)) score += 2;
+      });
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = idx;
+    }
+  });
+  if (bestIdx >= 0) return bestIdx;
+  return fallbackIdx >= 0 && fallbackIdx < sections.length ? fallbackIdx : -1;
+}
+
+function buildInlineAnswerSlots(q, sections, aiNote, tbVisuals) {
+  const slots = sections.map(() => []);
+  const unmatchedTb = [];
+  const afterAll = [];
+
+  const place = (idx, html) => {
+    if (!html) return;
+    if (idx >= 0 && idx < slots.length) slots[idx].push(html);
+    else afterAll.push(html);
+  };
+
+  const aiTree = aiNote.decision_tree || null;
+  const aiFlow = !aiTree ? (aiNote.flowchart_steps || []) : [];
+  const aiTimeline = aiNote.timeline || null;
+  const aiDrugs = aiNote.drug_cards || [];
+  const aiScoring = aiNote.scoring_criteria || null;
+  const aiTables = aiNote.tables || [];
+  const lastIdx = sections.length ? sections.length - 1 : -1;
+
+  // 1. Scoring / Diagnostic Criteria
+  if (aiScoring) {
+    const si = _matchSectionIndex(
+      sections,
+      aiScoring.after_section,
+      /\b(scor|criteria|diagnos|stag|grad|severity|classif|assess|evaluat|workup)/i,
+      aiScoring.name,
+      0
+    );
+    place(si, scoringHTML(aiScoring));
+  }
+
+  // 2. Tables — matched by explicit hint, title/header overlap, or clinical role
+  aiTables.forEach((t) => {
+    const textHint = `${t.title || ''} ${(t.headers || []).join(' ')}`;
+    const ti = _matchSectionIndex(
+      sections,
+      t.after_section,
+      /\b(diff|compar|classif|type|cause|etiol|feature|present|diagnos|invest|drug|dose|treat|manag)/i,
+      textHint,
+      lastIdx
+    );
+    place(ti, aiTableHTML(t));
+  });
+
+  // 3. Decision Tree / Algorithm Flowchart — right inside Management / Workup
+  if (aiTree) {
+    const di = _matchSectionIndex(
+      sections,
+      aiTree.after_section,
+      /\b(manag|treat|algorithm|protocol|approach|resuscit|stabiliz|pathway|airway|emergency|workup|step)/i,
+      aiTree.title,
+      lastIdx
+    );
+    place(di, decisionTreeHTML(aiTree));
+  } else if (aiFlow.length) {
+    const fi = _matchSectionIndex(
+      sections,
+      '',
+      /\b(manag|treat|algorithm|protocol|approach|resuscit|stabiliz|pathway|airway|workup|step)/i,
+      '',
+      lastIdx
+    );
+    place(fi, flowchartHTML(aiFlow, 'Stepwise Management / Algorithm'));
+  }
+
+  // 4. Time-critical Escalation Timeline
+  if (aiTimeline) {
+    const tli = _matchSectionIndex(
+      sections,
+      aiTimeline.after_section,
+      /\b(stabiliz|resuscit|timeline|initial|acute|immediate|manag|treat|phase|protocol)/i,
+      aiTimeline.title,
+      lastIdx
+    );
+    place(tli, timelineHTML(aiTimeline));
+  }
+
+  // 5. Medication & Dosing Cards
+  if (aiDrugs.length) {
+    const dri = _matchSectionIndex(
+      sections,
+      '',
+      /\b(pharmac|drug|medic|antidote|therap|treat|manag|revers|infus|analges|sedat)/i,
+      aiDrugs.map((d) => d.drug).join(' '),
+      lastIdx
+    );
+    place(dri, drugCardsHTML(aiDrugs));
+  }
+
+  // 6. Real Extracted Textbook Figures — placed inline where relevant, otherwise clean group at end
+  tbVisuals.forEach((v, vIdx) => {
+    const kw = v.kind === 'table'
+      ? /\b(classif|type|diff|compar|criteria|scor|diagnos|grad|stag|feature)/i
+      : v.kind === 'flowchart'
+      ? /\b(manag|treat|algorithm|protocol|approach|resuscit|workup)/i
+      : /\b(anatom|mechan|pathophys|diagram|ecg|waveform|imaging|radiol)/i;
+    const vi = _matchSectionIndex(sections, '', kw, v.title || '', -1);
+    const tile = `<div class="inline-tb-fig">${visualTileHTML(v, vIdx, q.id, 'detail', 0)}</div>`;
+    if (vi >= 0) place(vi, tile);
+    else unmatchedTb.push({ v, vIdx });
+  });
+
+  return { slots, afterAll, unmatchedTb };
+}
+
+function answerCardHTML(q, validMaps, aiNote, busy, tbVisuals = [], quiz = null) {
   const editDraft = state.editingAnswer[q.id];
-  const head = `<div class="card-head">
+  const lastQuizPct = quiz && quiz.last_attempt && typeof quiz.last_attempt.pct === 'number' ? quiz.last_attempt.pct : null;
+  const quizBtnLabel = lastQuizPct !== null ? `Quiz · ${lastQuizPct}%` : 'Quiz';
+  const styleLabel = aiNote && aiNote.answer_style ? aiNote.answer_style : '';
+  const booksUsed = (aiNote && Array.isArray(aiNote.books_used) && aiNote.books_used) || [];
+  const ver = (aiNote && aiNote.verification) || null;
+  const isVerified = ver && ver.status === 'verified';
+  const quickRev = (aiNote && Array.isArray(aiNote.quick_revision) && aiNote.quick_revision) || [];
+  const depthMode = aiNote && !editDraft && !busy && quickRev.length ? (state.answerDepth[q.id] || 'full') : 'full';
+
+  const head = `<div class="card-head ans-head">
     <span class="card-title">${icon('sparkles')}AI Exam Answer</span>
-    <span class="chip accent">Scaled to ${esc(marksLabel)}</span>
+    ${styleLabel ? `<span class="chip solid ans-style-chip">${esc(styleLabel)}</span>` : ''}
+    ${isVerified ? `<span class="chip accent" title="${esc((ver.checks_passed || []).join(' · '))}">${icon('checkCircle')}Verified</span>` : ''}
     ${aiNote && aiNote.is_edited ? `<span class="chip solid">${icon('check')}Edited</span>` : ''}
     <div class="card-actions">
+      ${aiNote && !editDraft && !busy && quickRev.length ? `
+        <div class="depth-seg head-depth" role="tablist" aria-label="Answer depth">
+          <button class="depth-btn${depthMode === 'full' ? ' on' : ''}" data-action="answer-depth" data-qid="${q.id}" data-depth="full">Full</button>
+          <button class="depth-btn${depthMode === 'quick' ? ' on' : ''}" data-action="answer-depth" data-qid="${q.id}" data-depth="quick">Quick</button>
+        </div>` : ''}
+      <button class="btn btn-sm btn-soft quiz-launch-btn${lastQuizPct !== null ? ' scored' : ''}" data-action="open-quiz" data-qid="${q.id}" title="Test your understanding of this topic" ${!state.aiStatus.enabled && !(quiz && quiz.questions && quiz.questions.length) ? 'disabled' : ''}>
+        ${icon('target')}<span>${esc(quizBtnLabel)}</span>
+      </button>
       <button class="icon-btn ${editDraft ? 'active' : ''}" data-action="edit-answer" data-qid="${q.id}" title="${editDraft ? 'Cancel editing' : 'Edit answer permanently'}" aria-label="Edit answer" ${busy ? 'disabled' : ''}>
         ${icon(editDraft ? 'x' : 'edit')}
       </button>
@@ -1059,9 +1797,9 @@ function answerCardHTML(q, validMaps, aiNote, busy, tbVisuals = []) {
 
   if (busy) {
     return `<section class="card">${head}<div class="answer-body"><div class="answer-loading">
-      <div class="step">${icon('refresh')}Reading matched textbook pages and all requested sections…</div>
+      <div class="step">${icon('refresh')}Synthesizing Rosen's &amp; Tintinalli's passages + clinical guidelines…</div>
       <div class="sk sk-line w80"></div><div class="sk sk-line w60"></div>
-      <div class="step" style="margin-top:4px">${icon('refresh')}Structuring high-yield exam answer with page citations…</div>
+      <div class="step" style="margin-top:4px">${icon('refresh')}Weaving diagrams, recall hooks &amp; running self-verification audit…</div>
       <div class="sk sk-line w80"></div><div class="sk sk-line w45"></div><div class="sk sk-line w60"></div>
     </div></div></section>`;
   }
@@ -1076,7 +1814,7 @@ function answerCardHTML(q, validMaps, aiNote, busy, tbVisuals = []) {
           ${editDraft.sections.map((sec, si) => `
             <div class="edit-sec-card">
               <div class="edit-sec-top">
-                <input class="edit-input" type="text" data-edit-qid="${q.id}" data-edit-field="heading" data-sec-idx="${si}" value="${esc(sec.heading)}" placeholder="Section heading (e.g. Clinical Features)">
+                <input class="edit-input" type="text" data-edit-qid="${q.id}" data-edit-field="heading" data-sec-idx="${si}" value="${esc(sec.heading)}" placeholder="Section heading">
                 ${editDraft.sections.length > 1 ? `<button class="icon-btn" data-action="remove-edit-section" data-qid="${q.id}" data-sec-idx="${si}" title="Remove section" aria-label="Remove section">${icon('trash')}</button>` : ''}
               </div>
               <textarea class="edit-input edit-textarea" rows="4" data-edit-qid="${q.id}" data-edit-field="bullets" data-sec-idx="${si}" placeholder="One bullet point per line">${esc(sec.bulletsText)}</textarea>
@@ -1098,9 +1836,9 @@ function answerCardHTML(q, validMaps, aiNote, busy, tbVisuals = []) {
   if (!aiNote) {
     return `<section class="card">${head}<div class="answer-body"><div class="answer-empty">
       <div class="ae-icon">${icon('sparkles')}</div>
-      <h4>Generate a complete exam-oriented answer</h4>
-      <p>Structured to cover every part of the question prompt using the grounded textbook pages (including adjacent treatment &amp; dosage pages).</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <h4>Generate a complete, cohesive exam answer</h4>
+      <p class="ae-sub">Synthesizes Rosen's &amp; Tintinalli's with inline flowcharts, tables, drug cards, mnemonics &amp; traps in one clean flow.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
         <button class="btn btn-primary btn-sm" data-action="generate-answer" data-qid="${q.id}" data-refresh="0" ${!validMaps.length || !state.aiStatus.enabled ? 'disabled' : ''}>
           ${icon('sparkles')}${!state.aiStatus.enabled ? 'Server AI not configured' : validMaps.length ? 'Generate answer' : 'Trace source first'}
         </button>
@@ -1110,70 +1848,87 @@ function answerCardHTML(q, validMaps, aiNote, busy, tbVisuals = []) {
   }
 
   const allCites = aiNote.citations || [];
-  const aiTables = aiNote.tables || [];
-  const aiFlow = aiNote.flowchart_steps || [];
-  return `<section class="card">${head}<div class="answer-body">
-    ${aiNote.summary ? `<div class="core"><div class="cl">Core concept</div>${esc(aiNote.summary)}</div>` : ''}
-    ${(aiNote.sections || []).map((sec) => `
-      <div class="ans-sec">
-        <div class="ans-sec-head">
-          <h4>${esc(sec.heading)}</h4>
-          ${(sec.citations || []).length ? `<div style="display:flex;gap:4px;flex-wrap:wrap">${sec.citations.map((c) => `
-            <button class="cite" data-action="cite" data-book="${c.book_id}" data-page="${c.pdf_page}">${icon('bookOpen')}p. ${esc(c.printed_page || c.pdf_page)}</button>
-          `).join('')}</div>` : ''}
-        </div>
-        <ul>${(sec.bullets || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
-      </div>`).join('')}
-    ${aiFlow.length ? `<div class="ans-visuals-inline">${flowchartHTML(aiFlow, 'Stepwise Management / Algorithm')}</div>` : ''}
-    ${aiTables.length ? `<div class="ans-visuals-inline">${aiTables.map((t) => aiTableHTML(t)).join('')}</div>` : ''}
-    ${tbVisuals.length ? `
-      <div class="ans-tb-visuals">
-        <div class="cites-label">${icon('diagram')}<span>Referenced textbook diagrams &amp; tables</span></div>
-        <div class="ans-vis-chips">
-          ${tbVisuals.map((v, vi) => `
-            <button class="cite" data-action="open-lightbox" data-qid="${q.id}" data-visual-src="detail" data-vidx="${vi}">
-              ${icon('image')}${esc(v.label || v.kind)}: ${esc(v.title.slice(0, 48))}${v.title.length > 48 ? '…' : ''} · p. ${esc(v.printed_page || v.pdf_page)}
-            </button>`).join('')}
-        </div>
-      </div>` : ''}
-    ${(aiNote.pearls || []).length ? `
-      <div class="pearls">
-        <h4>${icon('zap')}High-yield examiner pearls</h4>
-        <ul>${aiNote.pearls.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      </div>` : ''}
-    ${allCites.length ? `
-      <div class="cites">
-        <span class="cl">Grounded in</span>
-        ${allCites.map((c) => `
-          <button class="cite" data-action="cite" data-book="${c.book_id}" data-page="${c.pdf_page}">
-            ${icon('bookOpen')}${esc(bookShortTitle(c.book_title))} · p. ${esc(c.printed_page || c.pdf_page)}
-          </button>`).join('')}
-      </div>` : ''}
-    <div class="answer-foot">${icon('checkCircle')}${aiNote.is_edited ? 'User curated &amp; saved permanently' : `Generated by ${esc(aiNote.model || aiNote.provider || 'AI')} · cached locally`} · click Edit or Regenerate anytime</div>
-  </div></section>`;
-}
+  const sections = aiNote.sections || [];
+  const aiMnemonics = aiNote.mnemonics || [];
+  const aiTraps = aiNote.traps || [];
+  const aiPearls = aiNote.pearls || [];
+  const guidelineNotes = (ver && Array.isArray(ver.guideline_notes) && ver.guideline_notes) || [];
 
-function repeatsCardHTML(q, freq) {
-  const matches = freq.matches || [];
-  if (!matches.length) return '';
-  const totalOcc = Math.max(1, Number(freq.total_occurrences || 1), matches.length + 1);
-  const head = `<div class="card-head"><span class="card-title">${icon('repeat')}Repeat intelligence</span><div class="card-actions"><span class="card-sub">Appeared ${totalOcc} times across papers</span></div></div>`;
-  return `<section class="card">${head}<div class="card-pad"><div class="repeat-rows">
-    ${matches.map((m) => {
-      const simPct = Math.round(Number(m.similarity || 0) * 100);
-      const label = m.paper_name || [m.exam_name, m.year].filter(Boolean).join(' · ') || m.paper_filename || 'PYQ';
-      return `<button class="repeat-row" data-action="jump-repeat" data-qid="${m.question_id}">
-        <div style="min-width:0;flex:1">
-          <div class="rp-q">${esc(label)}${m.question_num ? ` · Q${esc(m.question_num)}` : ''}</div>
-          <div class="rp-meta">${esc(m.stem.slice(0, 95))}${m.stem.length > 95 ? '…' : ''}</div>
+  const { slots, afterAll, unmatchedTb } = buildInlineAnswerSlots(q, sections, aiNote, tbVisuals);
+
+  return `<section class="card ans-card">
+    ${head}
+    <div class="answer-body ans-flow">
+      ${aiNote.summary ? `<div class="core"><div class="cl">Bottom line</div>${formatRichInline(aiNote.summary)}</div>` : ''}
+
+      ${depthMode === 'quick' && quickRev.length ? `
+        <div class="quick-rev-box">
+          <div class="qr-head">${icon('zap')}<span>20-Second Rapid Revision</span></div>
+          <ul class="qr-list">${quickRev.map((pt) => `<li>${formatRichInline(pt)}</li>`).join('')}</ul>
         </div>
-        <div class="rp-sim">
-          <div class="simbar"><i style="width:${simPct}%"></i></div><span>${simPct}%</span>
-          <span class="rp-go" aria-hidden="true">${icon('arrowRight')}</span>
-        </div>
-      </button>`;
-    }).join('')}
-  </div></div></section>`;
+        ${aiMnemonics.length ? `<div class="ans-inline-stack">${mnemonicsHTML(aiMnemonics)}</div>` : ''}
+        ${aiPearls.length ? `
+          <div class="pearls">
+            <h4>${icon('zap')}High-yield examiner pearls</h4>
+            <ul>${aiPearls.map((p) => `<li>${formatRichInline(p)}</li>`).join('')}</ul>
+          </div>` : ''}
+      ` : `
+        ${sections.map((sec, sIdx) => `
+          <div class="ans-sec">
+            <div class="ans-sec-head">
+              <h4>${esc(sec.heading)}</h4>
+              ${(sec.citations || []).length ? `<div class="sec-cites">${sec.citations.map((c) => `
+                <span class="cite static">${icon('bookOpen')}${esc(bookPillTitle(c.book_title))} p. ${esc(c.printed_page || c.pdf_page)}</span>
+              `).join('')}</div>` : ''}
+            </div>
+            <ul>${(sec.bullets || []).map((b) => `<li>${formatRichInline(b)}</li>`).join('')}</ul>
+            ${slots[sIdx] && slots[sIdx].length ? `<div class="ans-inline-visuals">${slots[sIdx].join('')}</div>` : ''}
+          </div>`).join('')}
+
+        ${afterAll.length ? `<div class="ans-inline-visuals">${afterAll.join('')}</div>` : ''}
+
+        ${unmatchedTb.length ? `
+          <div class="tb-vis-block">
+            <div class="fc-header">${icon('image')}<span>Textbook Figures (tap to zoom)</span></div>
+            <div class="visual-grid">${unmatchedTb.map(({ v, vIdx }) => visualTileHTML(v, vIdx, q.id, 'detail', 0)).join('')}</div>
+          </div>` : ''}
+
+        ${guidelineNotes.length ? `
+          <div class="gl-note">
+            <div class="gl-head">${icon('info')}<span>Guideline &amp; Edition Notes</span></div>
+            <ul>${guidelineNotes.map((gn) => `<li>${formatRichInline(gn)}</li>`).join('')}</ul>
+          </div>` : ''}
+
+        ${aiMnemonics.length || aiTraps.length || aiPearls.length ? `
+          <div class="ans-recall-inline">
+            ${mnemonicsHTML(aiMnemonics)}
+            ${trapsHTML(aiTraps)}
+            ${aiPearls.length ? `
+              <div class="pearls" style="margin-top:0">
+                <h4>${icon('zap')}High-yield examiner pearls</h4>
+                <ul>${aiPearls.map((p) => `<li>${formatRichInline(p)}</li>`).join('')}</ul>
+              </div>` : ''}
+          </div>` : ''}
+      `}
+
+      ${allCites.length ? `
+        <div class="cites">
+          <span class="cl">Sources</span>
+          ${allCites.map((c) => `
+            <span class="cite static">
+              ${icon('bookOpen')}${esc(bookPillTitle(c.book_title))} · p. ${esc(c.printed_page || c.pdf_page)}
+            </span>`).join('')}
+        </div>` : ''}
+
+      <div class="answer-foot">
+        ${icon('checkCircle')}
+        <span>${aiNote.is_edited
+          ? 'User curated &amp; saved permanently'
+          : `${booksUsed.length ? `${esc(booksUsed.join(' + '))} · ` : ''}${isVerified ? `Self-verified (${ver.coverage_pct || 95}%) · ` : ''}${esc(aiNote.model || aiNote.provider || 'AI')}`
+        }</span>
+      </div>
+    </div>
+  </section>`;
 }
 
 function syncLayoutClasses() {
@@ -2420,33 +3175,22 @@ function lookupResultHTML(r) {
 
   return `
     <div class="lr-head">
-      <span class="src-cert ${certClass(pct)}" style="height:24px;font-size:11px">${pct}% · ${esc(matchLabel(pct, top.match_type))}</span>
-      ${(intel.domains || []).slice(0, 2).map((d) => `<span class="chip">${esc(d)}</span>`).join('')}
+      ${(intel.domains || []).slice(0, 2).map((d) => `<span class="chip accent">${esc(d)}</span>`).join('')}
       ${state.lookup.saved ? `<span class="chip accent">${icon('check')}Added to Bank</span>` : ''}
     </div>
-    <div class="lr-grid">
-      <div class="lr-main">
-        ${valid.slice(0, 3).map((m, i) => `
-          <div class="lr-source">
-            <div class="lr-src-top">
-              <span class="rank ${i === 0 ? 'top' : ''}">#${i + 1}</span>
-              <span>${esc(bookShortTitle(m.book_title))}</span>
-              <span class="src-cert ${certClass(Math.round((m.confidence || 0) * 100))}">${Math.round((m.confidence || 0) * 100)}%</span>
-            </div>
-            <div class="lr-crumb">${esc(m.chunk_breadcrumb || '')} · Book p. ${esc(m.printed_page || m.pdf_page)} (PDF ${m.pdf_page})</div>
-            ${m.matched_quote ? `<div class="lr-excerpt">${highlightTerms(m.matched_quote, terms)}</div>` : ''}
-          </div>`).join('')}
-        <div class="lr-repeats">${repeats.length ? `Seen in <b>${repeats.length}</b> past PYQ${repeats.length > 1 ? 's' : ''}: ${repeats.slice(0, 3).map((x) => `${x.year || ''} Q${x.question_num || x.question_id}`).join(' · ')}` : 'Not seen in earlier indexed papers.'}</div>
-        <div class="lr-save">
-          <button class="btn btn-primary btn-sm" data-action="save-lookup" ${state.lookup.saved ? 'disabled' : ''}>${icon('plus')}${state.lookup.saved ? 'Added to Question Bank' : 'Add to PYQs list'}</button>
-          <button class="btn btn-soft btn-sm" data-action="lookup-open-page" data-book="${top.book_id}" data-page="${top.pdf_page}">${icon('bookOpen')}Open page in viewer</button>
-        </div>
-      </div>
-      <div class="mini-pdf" style="cursor:pointer" data-action="lookup-open-page" data-book="${top.book_id}" data-page="${top.pdf_page}" title="Click to open full textbook page viewer">
-        <img src="/api/books/${top.book_id}/page/${top.pdf_page}/render?dpi=145" alt="Textbook preview">
-        <div class="pdf-hl-layer">
-          ${(top.highlight_boxes || []).map((b) => `<div class="hl-rect" style="left:${(b[0] * 100).toFixed(2)}%;top:${(b[1] * 100).toFixed(2)}%;width:${((b[2] - b[0]) * 100).toFixed(2)}%;height:${((b[3] - b[1]) * 100).toFixed(2)}%"></div>`).join('')}
-        </div>
+    <div class="lr-main">
+      ${valid.slice(0, 3).map((m, i) => `
+        <div class="lr-source">
+          <div class="lr-src-top">
+            <span class="rank ${i === 0 ? 'top' : ''}">#${i + 1}</span>
+            <span>${esc(bookShortTitle(m.book_title))}</span>
+            <span class="pill">p. ${esc(m.printed_page || m.pdf_page)}</span>
+          </div>
+          <div class="lr-crumb">${esc(m.chunk_breadcrumb || '')}</div>
+          ${m.matched_quote ? `<div class="lr-excerpt">${esc(m.matched_quote)}</div>` : ''}
+        </div>`).join('')}
+      <div class="lr-save">
+        <button class="btn btn-primary btn-sm" data-action="save-lookup" ${state.lookup.saved ? 'disabled' : ''}>${icon('plus')}${state.lookup.saved ? 'Added to Question Bank' : 'Add to PYQs list'}</button>
       </div>
     </div>`;
 }
@@ -2876,6 +3620,330 @@ function closeLightbox() {
   if (ov) ov.classList.remove('open');
 }
 
+/* ------------------------------------------------------------------
+   Topic Mastery Quiz Popup Modal
+   ------------------------------------------------------------------ */
+function openQuizModal(qid) {
+  qid = Number(qid);
+  const detail = state.detailCache[qid];
+  const cached = detail && detail.quiz && Array.isArray(detail.quiz.questions) && detail.quiz.questions.length ? detail.quiz : null;
+  state.quizModal = {
+    open: true,
+    qid,
+    phase: 'setup',
+    count: (cached && cached.questions.length >= 7) ? 8 : 5,
+    difficulty: (cached && cached.difficulty) || 'mixed',
+    quiz: cached,
+    activeQuestions: cached ? cached.questions : [],
+    idx: 0,
+    answers: {},
+    isRetryMissed: false,
+    error: '',
+    reviewOpen: false,
+  };
+  const ov = $('#quizOverlay');
+  if (ov) ov.classList.add('open');
+  renderQuizModal();
+}
+
+function closeQuizModal() {
+  state.quizModal.open = false;
+  const ov = $('#quizOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+async function generateAndStartQuiz(refresh = false) {
+  const qm = state.quizModal;
+  if (!qm.qid) return;
+  if (!refresh && qm.quiz && qm.quiz.questions && qm.quiz.questions.length) {
+    qm.activeQuestions = qm.quiz.questions;
+    qm.idx = 0;
+    qm.answers = {};
+    qm.isRetryMissed = false;
+    qm.reviewOpen = false;
+    qm.phase = 'playing';
+    renderQuizModal();
+    return;
+  }
+  qm.phase = 'loading';
+  qm.error = '';
+  renderQuizModal();
+  try {
+    const res = await api(`/api/questions/${qm.qid}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ count: qm.count, difficulty: qm.difficulty, refresh: true }),
+    });
+    qm.quiz = res;
+    if (state.detailCache[qm.qid]) state.detailCache[qm.qid].quiz = res;
+    qm.activeQuestions = res.questions || [];
+    qm.idx = 0;
+    qm.answers = {};
+    qm.isRetryMissed = false;
+    qm.reviewOpen = false;
+    qm.phase = 'playing';
+    renderQuizModal();
+  } catch (err) {
+    qm.error = err.message || 'Could not generate quiz.';
+    qm.phase = 'setup';
+    renderQuizModal();
+  }
+}
+
+function computeQuizStats(questions, answers) {
+  const total = questions.length;
+  let score = 0;
+  const byTag = {};
+  const missed = [];
+  questions.forEach((item, i) => {
+    const key = item.id || `q${i + 1}`;
+    const picked = answers[key];
+    const ok = Number(picked) === Number(item.correct_index);
+    const tag = item.concept_tag || 'Core Concept';
+    if (!byTag[tag]) byTag[tag] = { tag, right: 0, total: 0, tips: [] };
+    byTag[tag].total += 1;
+    if (ok) {
+      score += 1;
+      byTag[tag].right += 1;
+    } else {
+      missed.push({ ...item, picked });
+      if (item.study_tip) byTag[tag].tips.push(item.study_tip);
+    }
+  });
+  const pct = total ? Math.round((score / total) * 100) : 0;
+  const breakdown = Object.values(byTag).sort((a, z) => (a.right / a.total) - (z.right / z.total) || z.total - a.total);
+  const weakAreas = breakdown.filter((b) => b.right < b.total).map((b) => b.tag);
+  return { score, total, pct, breakdown, weakAreas, missed };
+}
+
+async function finalizeQuizAttempt() {
+  const qm = state.quizModal;
+  qm.phase = 'results';
+  qm.reviewOpen = false;
+  renderQuizModal();
+  if (!qm.isRetryMissed && qm.quiz && qm.qid) {
+    const stats = computeQuizStats(qm.activeQuestions, qm.answers);
+    const payload = {
+      score: stats.score,
+      total: stats.total,
+      pct: stats.pct,
+      answers: qm.answers,
+      weak_areas: stats.weakAreas,
+      breakdown: Object.fromEntries(stats.breakdown.map((b) => [b.tag, { right: b.right, total: b.total }])),
+    };
+    try {
+      const updated = await api(`/api/questions/${qm.qid}/quiz/attempt`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      qm.quiz = updated;
+      if (state.detailCache[qm.qid]) {
+        state.detailCache[qm.qid].quiz = updated;
+        renderBankDetailOnly(qm.qid);
+      }
+    } catch (_) {}
+  }
+}
+
+function quizVerdict(pct) {
+  if (pct >= 85) return { label: 'Strong mastery', cls: 'ok', desc: 'You nailed this topic across concepts — ready for exam day.' };
+  if (pct >= 65) return { label: 'Solid foundation', cls: 'ok', desc: 'Good grasp overall. Review the highlighted weak area below.' };
+  if (pct >= 40) return { label: 'Needs revision', cls: 'warn', desc: 'Several core angles tripped you up — drill the weak spots once.' };
+  return { label: 'Revisit fundamentals', cls: 'bad', desc: 'Read the Quick Revision tab and textbook pages, then retry.' };
+}
+
+function renderQuizModal() {
+  const modal = $('#quizModal');
+  const qm = state.quizModal;
+  if (!modal || !qm.open) return;
+
+  const detail = state.detailCache[qm.qid];
+  const qStem = (detail && detail.question && detail.question.stem) || '';
+  const topicName = (qm.quiz && qm.quiz.topic) || qStem.slice(0, 56);
+  const headSubtitle = qm.phase === 'playing'
+    ? `Question ${qm.idx + 1} of ${qm.activeQuestions.length}${qm.isRetryMissed ? ' · Weak-area drill' : ''}`
+    : (qm.quiz && qm.quiz.topic ? qm.quiz.topic : 'Topic Mastery Check');
+
+  const headerHTML = `<div class="modal-head quiz-head">
+    <div style="min-width:0">
+      <h2>${icon('target')}Topic Quiz</h2>
+      <p>${esc(headSubtitle)}</p>
+    </div>
+    <button class="icon-btn" data-action="close-quiz" aria-label="Close quiz">${icon('x')}</button>
+  </div>`;
+
+  if (qm.phase === 'loading') {
+    modal.innerHTML = `${headerHTML}<div class="quiz-body quiz-loading">
+      <div class="quiz-spin-ring"></div>
+      <h3>Crafting ${qm.count} clinical MCQs…</h3>
+      <p>Pulling key angles, dosing traps &amp; differentials from Rosen's and Tintinalli's.</p>
+    </div>`;
+    return;
+  }
+
+  if (qm.phase === 'setup') {
+    const cached = qm.quiz && Array.isArray(qm.quiz.questions) && qm.quiz.questions.length ? qm.quiz : null;
+    const lastAtt = cached && cached.last_attempt && typeof cached.last_attempt.pct === 'number' ? cached.last_attempt : null;
+    modal.innerHTML = `${headerHTML}<div class="quiz-body">
+      <div class="quiz-topic-card">
+        <div class="quiz-topic-lbl">Testing understanding of</div>
+        <div class="quiz-topic-name">${esc(topicName || 'This question topic')}</div>
+        ${lastAtt ? `<div class="quiz-last-row">
+          <span class="chip ${lastAtt.pct >= 65 ? 'accent' : 'warn'}">Last score: ${lastAtt.score}/${lastAtt.total} (${lastAtt.pct}%)</span>
+          ${(lastAtt.weak_areas || []).length ? `<span class="quiz-last-weak">Weak: ${esc(lastAtt.weak_areas.slice(0, 2).join(', '))}</span>` : ''}
+        </div>` : ''}
+      </div>
+      ${qm.error ? `<div class="quiz-err">${icon('alert')}${esc(qm.error)}</div>` : ''}
+      <div class="quiz-setup-grid">
+        <div class="fp-group">
+          <div class="fp-label">Questions</div>
+          <div class="book-seg" style="width:100%">
+            <button class="book-seg-btn${qm.count === 5 ? ' on' : ''}" data-action="quiz-count" data-val="5">5 Qs · Quick</button>
+            <button class="book-seg-btn${qm.count === 8 ? ' on' : ''}" data-action="quiz-count" data-val="8">8 Qs · Deep</button>
+          </div>
+        </div>
+        <div class="fp-group">
+          <div class="fp-label">Difficulty</div>
+          <div class="book-seg" style="width:100%">
+            <button class="book-seg-btn${qm.difficulty === 'core' ? ' on' : ''}" data-action="quiz-diff" data-val="core">Core</button>
+            <button class="book-seg-btn${qm.difficulty === 'mixed' ? ' on' : ''}" data-action="quiz-diff" data-val="mixed">Mixed</button>
+            <button class="book-seg-btn${qm.difficulty === 'tricky' ? ' on' : ''}" data-action="quiz-diff" data-val="tricky">Tricky</button>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-foot">
+        ${cached ? `
+          <button class="btn btn-primary" data-action="quiz-start" data-refresh="0">${icon('target')}Retake saved quiz (${cached.questions.length} Qs)</button>
+          <button class="btn btn-soft" data-action="quiz-start" data-refresh="1" ${!state.aiStatus.enabled ? 'disabled' : ''}>${icon('refresh')}Generate new</button>
+        ` : `
+          <button class="btn btn-primary" data-action="quiz-start" data-refresh="1" ${!state.aiStatus.enabled ? 'disabled' : ''}>${icon('sparkles')}${state.aiStatus.enabled ? 'Generate &amp; Start Quiz' : 'AI not configured'}</button>
+        `}
+      </div>
+    </div>`;
+    return;
+  }
+
+  if (qm.phase === 'playing') {
+    const item = qm.activeQuestions[qm.idx];
+    if (!item) { finalizeQuizAttempt(); return; }
+    const qKey = item.id || `q${qm.idx + 1}`;
+    const picked = qm.answers[qKey];
+    const answered = picked !== undefined;
+    const isCorrect = answered && Number(picked) === Number(item.correct_index);
+    const progPct = Math.round(((qm.idx + (answered ? 1 : 0)) / Math.max(1, qm.activeQuestions.length)) * 100);
+    const letters = ['A', 'B', 'C', 'D'];
+    const isLast = qm.idx >= qm.activeQuestions.length - 1;
+
+    modal.innerHTML = `${headerHTML}
+      <div class="quiz-prog"><i style="width:${progPct}%"></i></div>
+      <div class="quiz-body">
+        <div class="quiz-meta-row">
+          <span class="chip accent">${esc(item.concept_tag || 'Concept')}</span>
+          ${item.difficulty ? `<span class="chip solid">${esc(item.difficulty)}</span>` : ''}
+          ${item.source_tag ? `<span class="quiz-src-tag">${esc(item.source_tag)}</span>` : ''}
+        </div>
+        <div class="quiz-qtext">${esc(item.question)}</div>
+        <div class="quiz-opts">
+          ${(item.options || []).map((opt, oi) => {
+            let cls = '';
+            if (answered) {
+              if (oi === Number(item.correct_index)) cls = 'correct';
+              else if (oi === Number(picked)) cls = 'wrong';
+              else cls = 'dim';
+            }
+            return `<button class="quiz-opt ${cls}" data-action="quiz-pick" data-opt="${oi}" ${answered ? 'disabled' : ''}>
+              <span class="qo-let">${letters[oi] || oi + 1}</span>
+              <span class="qo-txt">${esc(opt)}</span>
+              ${answered && oi === Number(item.correct_index) ? `<span class="qo-ic">${icon('check')}</span>` : ''}
+              ${answered && oi === Number(picked) && oi !== Number(item.correct_index) ? `<span class="qo-ic">${icon('x')}</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <div class="quiz-exp ${isCorrect ? 'ok' : 'bad'}">
+            <div class="quiz-exp-head">${icon(isCorrect ? 'checkCircle' : 'alert')}<b>${isCorrect ? 'Correct!' : `Correct answer: ${letters[item.correct_index] || ''}`}</b></div>
+            <p>${formatRichInline(item.explanation || '')}</p>
+            ${item.study_tip && !isCorrect ? `<div class="quiz-tip"><b>Remember:</b> ${formatRichInline(item.study_tip)}</div>` : ''}
+          </div>
+        ` : ''}
+        <div class="quiz-foot quiz-play-foot">
+          <button class="btn btn-sm btn-ghost" data-action="close-quiz">Exit</button>
+          ${answered ? `<button class="btn btn-sm btn-primary" data-action="quiz-next">${isLast ? 'See Results' : 'Next Question'}${icon('arrowRight')}</button>` : '<span class="quiz-hint">Select an option to check</span>'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Results & Diagnostic Breakdown
+  const stats = computeQuizStats(qm.activeQuestions, qm.answers);
+  const verdict = quizVerdict(stats.pct);
+  const r = 34;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (stats.pct / 100) * circ;
+  const weakRows = stats.breakdown.filter((b) => b.right < b.total);
+
+  modal.innerHTML = `${headerHTML}<div class="quiz-body quiz-results">
+    <div class="qr-hero">
+      <div class="qr-ring ${verdict.cls}">
+        <svg viewBox="0 0 84 84" width="84" height="84">
+          <circle class="ring-track" cx="42" cy="42" r="${r}" stroke-width="7"/>
+          <circle class="ring-val" cx="42" cy="42" r="${r}" stroke-width="7" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+        </svg>
+        <div class="qr-ring-num"><b>${stats.pct}%</b><span>${stats.score}/${stats.total}</span></div>
+      </div>
+      <div class="qr-verdict">
+        <div class="qr-badge ${verdict.cls}">${esc(verdict.label)}</div>
+        <h3>${esc(topicName)}</h3>
+        <p>${esc(verdict.desc)}</p>
+      </div>
+    </div>
+
+    <div class="qr-section">
+      <div class="fp-label">Topic Breakdown</div>
+      <div class="qr-bars">
+        ${stats.breakdown.map((b) => {
+          const bp = Math.round((b.right / b.total) * 100);
+          const bcls = bp === 100 ? 'ok' : bp >= 50 ? 'warn' : 'bad';
+          return `<div class="qr-bar-row">
+            <span class="qr-bar-lbl">${esc(b.tag)}</span>
+            <div class="qr-track"><i class="${bcls}" style="width:${Math.max(8, bp)}%"></i></div>
+            <span class="qr-bar-val ${bcls}">${b.right}/${b.total}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    ${weakRows.length ? `
+      <div class="qr-weak-box">
+        <div class="qr-weak-head">${icon('alert')}<span>Focus Next — Weak Areas</span></div>
+        <ul>
+          ${weakRows.map((w) => `<li><b>${esc(w.tag)}</b>${w.tips[0] ? ` — ${formatRichInline(w.tips[0])}` : ` (${w.total - w.right} missed)`}</li>`).join('')}
+        </ul>
+      </div>
+      <button class="btn btn-sm btn-ghost qr-review-toggle" data-action="quiz-toggle-review">
+        ${icon(qm.reviewOpen ? 'chevron' : 'file')}${qm.reviewOpen ? 'Hide' : 'Review'} ${stats.missed.length} missed question${stats.missed.length === 1 ? '' : 's'}
+      </button>
+      ${qm.reviewOpen ? `
+        <div class="qr-review-list">
+          ${stats.missed.map((m) => `
+            <div class="qr-review-item">
+              <div class="qri-top"><span class="chip warn">${esc(m.concept_tag)}</span>${m.source_tag ? `<span class="quiz-src-tag">${esc(m.source_tag)}</span>` : ''}</div>
+              <div class="qri-q">${esc(m.question)}</div>
+              <div class="qri-ans"><b>Correct:</b> ${esc(m.options[m.correct_index] || '')}</div>
+              <div class="qri-exp">${formatRichInline(m.explanation || '')}</div>
+            </div>`).join('')}
+        </div>` : ''}
+    ` : `<div class="qr-perfect">${icon('checkCircle')}Perfect score — zero weak areas detected in this set!</div>`}
+
+    <div class="quiz-foot">
+      ${stats.missed.length ? `<button class="btn btn-primary btn-sm" data-action="quiz-retry-missed">${icon('repeat')}Retry ${stats.missed.length} missed</button>` : ''}
+      <button class="btn btn-soft btn-sm" data-action="quiz-start" data-refresh="1" ${!state.aiStatus.enabled ? 'disabled' : ''}>${icon('refresh')}New AI quiz</button>
+      <button class="btn btn-ghost btn-sm" data-action="close-quiz">Done</button>
+    </div>
+  </div>`;
+}
+
 function renderLightboxModal() {
   const modal = $('#lightboxModal');
   const v = state.lightbox;
@@ -2885,9 +3953,8 @@ function renderLightboxModal() {
     <div class="modal-head">
       <div>
         <h2>${esc(v.title || 'Textbook Visual')}</h2>
-        <p>${esc(bookShortTitle(v.book_title))} · Book p. ${esc(v.printed_page || v.pdf_page)} (PDF p. ${v.pdf_page})</p>
+        <p>${esc(bookShortTitle(v.book_title))} · Book p. ${esc(v.printed_page || v.pdf_page)}</p>
       </div>
-      <button class="btn btn-sm btn-soft" data-action="lightbox-open-page" data-book="${v.book_id}" data-page="${v.pdf_page}">${icon('bookOpen')}Open PDF page</button>
       <button class="icon-btn" data-action="close-lightbox" aria-label="Close zoom viewer">${icon('x')}</button>
     </div>
     <div class="lightbox-body">
@@ -3049,7 +4116,9 @@ async function reloadLibraryData() {
   }
   renderView();
   if (state.libraryOpen) refreshLibraryModal();
-  if (state.view === 'bank' && state.selectedId) loadQuestionDetail(state.selectedId);
+  if (state.view === 'bank' && (state.bankMode === 'list' || state.selectedChapterKey) && state.selectedId) {
+    loadQuestionDetail(state.selectedId);
+  }
   if (state.view === 'analytics') ensureAnalyticsLoaded(true);
 }
 
@@ -3059,12 +4128,19 @@ document.addEventListener('click', (e) => {
     state.taskPanelOpen = false;
     pop.classList.remove('open');
   }
+  if (state.filterPopOpen && !e.target.closest('#filterPop') && !e.target.closest('#navFilterBtn')) {
+    closeFilterPopover();
+  }
   if (e.target === $('#libraryOverlay')) {
     closeLibraryModal();
     return;
   }
   if (e.target === $('#lightboxOverlay')) {
     closeLightbox();
+    return;
+  }
+  if (e.target === $('#quizOverlay')) {
+    closeQuizModal();
     return;
   }
 
@@ -3080,8 +4156,36 @@ document.addEventListener('click', (e) => {
     if (a === 'nav') { setView(actionEl.dataset.nav); return; }
     if (a === 'toggle-rail') { state.railCollapsed = !state.railCollapsed; syncLayoutClasses(); return; }
     if (a === 'toggle-theme') { toggleTheme(); return; }
+    if (a === 'toggle-nav-filters') {
+      state.filterPopOpen = !state.filterPopOpen;
+      if (state.filterPopOpen && state.taskPanelOpen) {
+        state.taskPanelOpen = false;
+        pop.classList.remove('open');
+      }
+      renderTopbar();
+      return;
+    }
+    if (a === 'close-nav-filters') {
+      closeFilterPopover();
+      return;
+    }
+    if (a === 'remove-filter-chip') {
+      const fk = actionEl.dataset.fkey;
+      if (fk === 'ch-book') state.chapterBook = 'all';
+      else if (fk === 'ch-sort') state.chapterSort = 'yield';
+      else if (fk === 'paper') state.bank.paper = 'all';
+      else if (fk === 'status') state.bank.status = 'all';
+      else if (fk === 'domain') state.bank.domain = 'all';
+      else if (fk === 'repeated') state.bank.repeated = false;
+      else if (fk === 'sort') state.bank.sort = 'paper';
+      state.bankLimit = 80;
+      state.mobileDetailOpen = false;
+      renderView();
+      return;
+    }
     if (a === 'toggle-tasks') {
       state.taskPanelOpen = !state.taskPanelOpen;
+      if (state.taskPanelOpen && state.filterPopOpen) closeFilterPopover();
       pop.classList.toggle('open', state.taskPanelOpen);
       return;
     }
@@ -3090,16 +4194,64 @@ document.addEventListener('click', (e) => {
     if (a === 'close-library') { closeLibraryModal(); return; }
     if (a === 'open-lightbox') { e.stopPropagation(); openLightboxFromAction(actionEl); return; }
     if (a === 'close-lightbox') { closeLightbox(); return; }
-    if (a === 'lightbox-open-page') {
-      const bid = Number(actionEl.dataset.book);
-      const pdfPage = Number(actionEl.dataset.page);
-      closeLightbox();
-      const detail = state.detailCache[state.selectedId];
-      openBookPage(bid, pdfPage, {
-        sourceQ: state.selectedId,
-        boxes: boxesForPageFromDetail(detail, bid, pdfPage),
-        aspectHits: flattenAspectHitsForDetail(detail),
-      });
+    if (a === 'answer-tab') {
+      const qid = Number(actionEl.dataset.qid);
+      state.answerTab[qid] = actionEl.dataset.tab || 'answer';
+      renderBankDetailOnly(qid);
+      return;
+    }
+    if (a === 'answer-depth') {
+      const qid = Number(actionEl.dataset.qid);
+      state.answerDepth[qid] = actionEl.dataset.depth === 'quick' ? 'quick' : 'full';
+      renderBankDetailOnly(qid);
+      return;
+    }
+    if (a === 'open-quiz') { openQuizModal(Number(actionEl.dataset.qid)); return; }
+    if (a === 'close-quiz') { closeQuizModal(); return; }
+    if (a === 'quiz-count') { state.quizModal.count = Number(actionEl.dataset.val) === 8 ? 8 : 5; renderQuizModal(); return; }
+    if (a === 'quiz-diff') { state.quizModal.difficulty = actionEl.dataset.val || 'mixed'; renderQuizModal(); return; }
+    if (a === 'quiz-start') { generateAndStartQuiz(actionEl.dataset.refresh === '1'); return; }
+    if (a === 'quiz-pick') {
+      const qm = state.quizModal;
+      const item = qm.activeQuestions[qm.idx];
+      if (!item) return;
+      const qKey = item.id || `q${qm.idx + 1}`;
+      if (qm.answers[qKey] !== undefined) return;
+      qm.answers[qKey] = Number(actionEl.dataset.opt);
+      renderQuizModal();
+      return;
+    }
+    if (a === 'quiz-next') {
+      const qm = state.quizModal;
+      if (qm.idx < qm.activeQuestions.length - 1) {
+        qm.idx += 1;
+        renderQuizModal();
+      } else {
+        finalizeQuizAttempt();
+      }
+      return;
+    }
+    if (a === 'quiz-toggle-review') { state.quizModal.reviewOpen = !state.quizModal.reviewOpen; renderQuizModal(); return; }
+    if (a === 'quiz-retry-missed') {
+      const qm = state.quizModal;
+      const stats = computeQuizStats(qm.activeQuestions, qm.answers);
+      if (stats.missed.length) {
+        qm.activeQuestions = stats.missed.map((m) => ({ ...m, picked: undefined }));
+        qm.idx = 0;
+        qm.answers = {};
+        qm.isRetryMissed = true;
+        qm.reviewOpen = false;
+        qm.phase = 'playing';
+        renderQuizModal();
+      }
+      return;
+    }
+    if (a === 'toggle-chapter-filters') {
+      state.chapterFiltersOpen = !state.chapterFiltersOpen;
+      const tb = $('.unit-toolbar');
+      if (tb) tb.classList.toggle('filters-open', state.chapterFiltersOpen);
+      actionEl.classList.toggle('active', state.chapterFiltersOpen || activeChapterFilterCount() > 0);
+      actionEl.setAttribute('aria-expanded', String(state.chapterFiltersOpen));
       return;
     }
     if (a === 'toggle-mobile-filters') {
@@ -3121,13 +4273,84 @@ document.addEventListener('click', (e) => {
     if (a === 'lookup-find') { runTextLookup($('#lookupText') ? $('#lookupText').value : state.lookup.text); return; }
     if (a === 'pick-lookup') { const f = $('#lookupFile'); if (f) f.click(); return; }
     if (a === 'save-lookup') { saveLookupToBank(); return; }
-    if (a === 'lookup-open-page') {
-      openBookPage(Number(actionEl.dataset.book), Number(actionEl.dataset.page), {
-        boxes: (state.lookup.result?.mappings?.[0]?.highlight_boxes) || [],
-      });
+
+    if (a === 'bank-mode') {
+      const nextMode = actionEl.dataset.mode === 'list' ? 'list' : 'chapters';
+      state.bankMode = nextMode;
+      state.mobileDetailOpen = false;
+      state.bank.search = '';
+      if (nextMode === 'chapters') state.selectedChapterKey = null;
+      state.bankLimit = 80;
+      renderView();
+      $('#viewRoot').scrollTop = 0;
       return;
     }
-
+    if (a === 'chapter-book') {
+      state.chapterBook = actionEl.dataset.book || 'all';
+      renderView();
+      return;
+    }
+    if (a === 'clear-chapter-filters') {
+      state.chapterBook = 'all';
+      state.chapterSearch = '';
+      state.chapterSort = 'yield';
+      renderView();
+      return;
+    }
+    if (a === 'select-subtopic') {
+      state.selectedSubtopic = actionEl.dataset.sub || 'all';
+      state.bankLimit = 80;
+      state.mobileDetailOpen = false;
+      const qs = getFilteredQuestions();
+      state.selectedId = qs[0] ? qs[0].id : null;
+      renderView();
+      if (state.selectedId) loadQuestionDetail(state.selectedId);
+      return;
+    }
+    if (a === 'open-chapter') {
+      const key = actionEl.dataset.chkey;
+      if (!key) return;
+      state.bankMode = 'chapters';
+      state.selectedChapterKey = key;
+      state.selectedSubtopic = 'all';
+      state.bank.search = '';
+      state.bankLimit = 80;
+      state.mobileDetailOpen = false;
+      state.mobileFiltersOpen = false;
+      const qs = getFilteredQuestions();
+      state.selectedId = qs[0] ? qs[0].id : null;
+      if (window.innerWidth <= 860) {
+        try { window.history.pushState({ chapterOpen: true, key }, ''); } catch (_) {}
+      }
+      renderView();
+      $('#viewRoot').scrollTop = 0;
+      if (state.selectedId) loadQuestionDetail(state.selectedId);
+      return;
+    }
+    if (a === 'back-to-chapters') {
+      state.selectedChapterKey = null;
+      state.selectedSubtopic = 'all';
+      state.mobileDetailOpen = false;
+      state.mobileFiltersOpen = false;
+      state.bank.search = '';
+      renderView();
+      $('#viewRoot').scrollTop = 0;
+      return;
+    }
+    if (a === 'step-chapter') {
+      const key = actionEl.dataset.chkey;
+      if (!key) return;
+      state.selectedChapterKey = key;
+      state.selectedSubtopic = 'all';
+      state.bank.search = '';
+      state.bankLimit = 80;
+      state.mobileDetailOpen = false;
+      const qs = getFilteredQuestions();
+      state.selectedId = qs[0] ? qs[0].id : null;
+      renderView();
+      if (state.selectedId) loadQuestionDetail(state.selectedId);
+      return;
+    }
     if (a === 'load-more-qs') { appendMoreQitems(); return; }
     if (a === 'clear-filters') {
       state.bank = { search: '', paper: 'all', status: 'all', domain: 'all', repeated: false, sort: 'paper' };
@@ -3137,6 +4360,7 @@ document.addEventListener('click', (e) => {
       return;
     }
     if (a === 'concept') {
+      state.bankMode = 'list';
       state.bank.search = actionEl.dataset.concept || '';
       state.mobileDetailOpen = false;
       renderView();
@@ -3150,15 +4374,6 @@ document.addEventListener('click', (e) => {
         card.classList.toggle('expanded', state.sourcesExpanded[qid]);
         actionEl.setAttribute('aria-expanded', String(Boolean(state.sourcesExpanded[qid])));
       }
-      return;
-    }
-    if (a === 'open-source') {
-      e.stopPropagation();
-      openSource(Number(actionEl.dataset.qid), Number(actionEl.dataset.rank));
-      return;
-    }
-    if (a === 'open-aspect') {
-      openAspect(Number(actionEl.dataset.qid), Number(actionEl.dataset.subtaskIdx));
       return;
     }
     if (a === 'toggle-passage') {
@@ -3204,34 +4419,6 @@ document.addEventListener('click', (e) => {
     if (a === 'save-edit-source') {
       e.stopPropagation();
       saveEditSource(Number(actionEl.dataset.qid), Number(actionEl.dataset.mid));
-      return;
-    }
-    if (a === 'cite') {
-      const bid = Number(actionEl.dataset.book);
-      const pdfPage = Number(actionEl.dataset.page);
-      const detail = state.detailCache[state.selectedId];
-      openBookPage(bid, pdfPage, {
-        sourceQ: state.selectedId,
-        boxes: boxesForPageFromDetail(detail, bid, pdfPage),
-        aspectHits: flattenAspectHitsForDetail(detail),
-      });
-      return;
-    }
-    if (a === 'jump-repeat') {
-      const targetId = Number(actionEl.dataset.qid);
-      state.bank.search = '';
-      state.bank.paper = 'all';
-      state.bank.status = 'all';
-      state.bank.domain = 'all';
-      state.bank.repeated = false;
-      state.selectedId = targetId;
-      state.mobileDetailOpen = true;
-      setView('bank');
-      loadQuestionDetail(targetId);
-      return;
-    }
-    if (a === 'verify') {
-      verifyPrimaryMapping(Number(actionEl.dataset.qid), Number(actionEl.dataset.mid), actionEl.dataset.val);
       return;
     }
     if (a === 'trace' || a === 'retrace') {
@@ -3294,6 +4481,7 @@ document.addEventListener('click', (e) => {
     }
     if (a === 'page-pyq') {
       const qid = Number(actionEl.dataset.qid);
+      state.bankMode = 'list';
       state.selectedId = qid;
       state.mobileDetailOpen = true;
       setView('bank');
@@ -3314,6 +4502,7 @@ document.addEventListener('click', (e) => {
       return;
     }
     if (a === 'filter-domain') {
+      state.bankMode = 'list';
       state.bank.domain = actionEl.dataset.domain || 'all';
       setView('bank');
       return;
@@ -3420,11 +4609,6 @@ document.addEventListener('click', (e) => {
     selectQuestion(qItemEl.dataset.qid);
     return;
   }
-
-  const srcCard = e.target.closest('.source');
-  if (srcCard && !srcCard.classList.contains('editing') && !e.target.closest('button, input, textarea, select, label, details, summary, .src-vis-thumb, .vis-img-wrap')) {
-    openSource(Number(srcCard.dataset.qid), Number(srcCard.dataset.sourceIdx));
-  }
 });
 
 let _searchTimer = null;
@@ -3434,6 +4618,11 @@ document.addEventListener('input', (e) => {
     state.bankLimit = 80;
     clearTimeout(_searchTimer);
     _searchTimer = setTimeout(() => { refreshBankListOnly(); }, 120);
+  }
+  if (e.target.id === 'chapterSearch') {
+    state.chapterSearch = e.target.value;
+    clearTimeout(_searchTimer);
+    _searchTimer = setTimeout(() => { refreshChaptersOnly(); }, 100);
   }
   if (e.target.id === 'lookupText') {
     state.lookup.text = e.target.value;
@@ -3483,6 +4672,7 @@ document.addEventListener('input', (e) => {
 
 document.addEventListener('change', (e) => {
   if (e.target.id === 'paperFilter') { state.bank.paper = e.target.value; state.bankLimit = 80; state.mobileDetailOpen = false; renderView(); }
+  if (e.target.id === 'chapterSortSelect') { state.chapterSort = e.target.value; renderView(); }
   if (e.target.id === 'statusFilter') { state.bank.status = e.target.value; state.bankLimit = 80; state.mobileDetailOpen = false; renderView(); }
   if (e.target.id === 'domainFilter') { state.bank.domain = e.target.value; state.bankLimit = 80; state.mobileDetailOpen = false; renderView(); }
   if (e.target.id === 'sortSelect') { state.bank.sort = e.target.value; state.bankLimit = 80; renderView(); }
@@ -3573,6 +4763,8 @@ document.addEventListener('keydown', (e) => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
 
   if (e.key === 'Escape') {
+    if (state.quizModal && state.quizModal.open) { closeQuizModal(); return; }
+    if (state.filterPopOpen) { closeFilterPopover(); return; }
     if (state.lightbox) { closeLightbox(); return; }
     if (state.libraryOpen) { closeLibraryModal(); return; }
     if (state.taskPanelOpen) { state.taskPanelOpen = false; $('#taskPop').classList.remove('open'); return; }
@@ -3583,7 +4775,7 @@ document.addEventListener('keydown', (e) => {
     setView('lookup');
     return;
   }
-  if (!typing && state.view === 'bank' && !state.libraryOpen && !state.lightbox) {
+  if (!typing && state.view === 'bank' && !state.libraryOpen && !state.lightbox && (state.bankMode === 'list' || state.selectedChapterKey)) {
     if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'k' || e.key === 'ArrowUp') {
       const list = getFilteredQuestions();
       if (!list.length) return;
@@ -3755,6 +4947,12 @@ window.addEventListener('popstate', () => {
   if (state.dock.open) { closeDock(); return; }
   if (window.innerWidth <= 860 && state.mobileDetailOpen) {
     closeMobileDetail(true);
+    return;
+  }
+  if (window.innerWidth <= 860 && state.bankMode === 'chapters' && state.selectedChapterKey) {
+    state.selectedChapterKey = null;
+    state.bank.search = '';
+    renderView();
   }
 });
 
