@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Zero-Card 1-Command Hugging Face Spaces Deployer for Golden Hour
+Zero-Card 1-Command Hugging Face Spaces Deployer for PYQ Source Tracer
 =======================================================================
 1. Creates a PRIVATE Hugging Face Dataset for your books, DB, models, and live edit backups.
 2. Creates a Docker Hugging Face Space (16 GB RAM, $0/month, Mac can be completely off).
@@ -145,14 +145,14 @@ def main() -> None:
     if "--use-xet" not in sys.argv:
         _install_resilient_s3_part_uploader()
     _load_dotenv_file()
-    parser = argparse.ArgumentParser(description="Deploy Golden Hour to Hugging Face Spaces ($0/mo, no credit card)")
+    parser = argparse.ArgumentParser(description="Deploy PYQ Source Tracer to Hugging Face Spaces ($0/mo, no credit card)")
     parser.add_argument("--token", default=os.environ.get("HF_TOKEN", ""), help="Hugging Face Write token (hf_...)")
     parser.add_argument("--space", default="pyq-source-tracer", help="Space name (default: pyq-source-tracer)")
     parser.add_argument("--use-xet", action="store_true", help="Use experimental Xet uploader instead of standard S3 LFS")
     parser.add_argument("--skip-pdfs", action="store_true", help="Launch Space now with indexed DB only (upload large PDFs later)")
     args = parser.parse_args()
 
-    print("\n=== Golden Hour -> Free Cloud Deploy (No Credit Card) ===\n")
+    print("\n=== PYQ Source Tracer -> Free Cloud Deploy (No Credit Card) ===\n")
 
     token = args.token.strip()
     if not token:
@@ -276,7 +276,7 @@ def main() -> None:
     print("[4/4] Pushing app code to Hugging Face Space ...")
     space_readme = (
         "---\n"
-        "title: Golden Hour\n"
+        "title: PYQ Source Tracer\n"
         "emoji: 📚\n"
         "colorFrom: teal\n"
         "colorTo: green\n"
@@ -284,7 +284,7 @@ def main() -> None:
         "app_port: 8000\n"
         "pinned: false\n"
         "---\n\n"
-        "# Golden Hour\n"
+        "# PYQ Source Tracer\n"
     )
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as rf:
         rf.write(space_readme)

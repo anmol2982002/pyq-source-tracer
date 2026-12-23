@@ -307,7 +307,7 @@ def test_fastapi_endpoints_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
     client = TestClient(app_main.app)
     assert client.get("/api/health").json()["ok"] is True
-    assert "Golden Hour" in client.get("/").text
+    assert "PYQ Source Tracer" in client.get("/").text
 
     # Trace all via endpoint / direct
     qs = client.get("/api/questions").json()
