@@ -56,7 +56,7 @@ def student_view(answer: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
     """What a student sees: the answer alone. Citations and checking notes stay in the file."""
     if not answer:
         return None
-    keep = {k: answer[k] for k in ("id", "title", "opening", "sections", "traps") if answer.get(k)}
+    keep = {k: answer[k] for k in ("id", "title", "opening", "sections") if answer.get(k)}
 
     def clean(v: Any) -> Any:
         if isinstance(v, str):
@@ -79,6 +79,6 @@ def as_text(node: Any) -> str:
             return " | ".join(as_text(x) for x in node if x)
         return "\n".join(filter(None, (as_text(x) for x in node)))
     if isinstance(node, dict):
-        skip = {"type", "id", "svg", "alt", "kind", "to", "source_pages", "to_check", "doctor_checked", "questions", "marks"}
+        skip = {"type", "id", "svg", "alt", "kind", "to", "asks", "source_pages", "to_check", "doctor_checked", "questions", "marks"}
         return "\n".join(filter(None, (as_text(v) for k, v in node.items() if k not in skip)))
     return ""

@@ -47,6 +47,9 @@ BLOCKS = {
     "figure": ("title", "svg", "caption"),
 }
 PAGE_TAG = re.compile(r"\b(Tintinalli|Rosen)(?:'s)?,? pp?\.\s*([\d.e]+(?:\s*[-–,]\s*[\d.e]+)*)")
+WORDS_PER_MARK = 50   # 180 minutes for 100 marks is 1.8 minutes a mark: nobody writes more by hand
+CHATTY = re.compile(r"^(?:step \d|why|how|what|when|where|then)\b|:\s", re.I)
+MARKED = re.compile(r"\[\D*(\d+)[^\]]*\]")
 POINTER = re.compile(r"\b(?:see|refer to)\s+(?:Q\s?\d+|question\s+\d+|viva answers|chapter\s+\d+|detailed notes)", re.I)
 
 
@@ -85,6 +88,72 @@ def find_batch(plan: dict, batch_id: str) -> dict:
         if batch_id.lower() in (b["id"].lower(), b.get("key")):
             return b
     sys.exit(f"No batch called {batch_id}. Run: python3 scripts/content.py")
+
+
+def worth(bank: dict, ref: str) -> tuple[int | None, str]:
+    """Marks a question part carries, and where that comes from. University papers print few marks but have a fixed pattern."""
+    q = bank[ref]
+    parts = [r for r in bank if bank[r]["number"] == q["number"]]
+    if own := MARKED.findall(q["text"]):
+        alone = len(parts) > 1 and not any(MARKED.search(bank[r]["text"]) for r in parts if r != ref)
+        return int(own[-1]), "printed; may be for the whole question" if alone else "printed"
+    if whole := MARKED.findall(q["stem"]):
+        return max(1, round(int(whole[-1]) / len(parts))), f"{whole[-1]} marks shared by {len(parts)} parts"
+    if any(MARKED.search(bank[r]["text"]) for r in parts):
+        return None, "not printed for this part"
+    # KUHS: one 20-mark essay and eight others. TNMGR papers II to IV: two of 15 and ten of 7. Both make 100.
+    for board, n in (("KUHS", 10), ("TNMGR", 7)):
+        if q["asked"].startswith(board):
+            return max(1, round(n / len(parts))), f"not printed; from the {board} paper pattern"
+    return None, "not printed"
+
+
+def marks_line(bank: dict, ref: str) -> str:
+    n, why = worth(bank, ref)
+    return f"{n} marks, {why}: aim for {40 * n} words, never over {WORDS_PER_MARK * n}" if n else f"marks {why}: treat as 5"
+
+
+def words_of(a: dict) -> int:
+    """Words the student would write: no citations, no drawings."""
+    from app.brain.answers import as_text, strip_citations
+
+    body = [{**s, "blocks": [x for x in s.get("blocks", []) if x.get("type") != "figure"]} for s in a.get("sections", [])]
+    text = strip_citations(as_text([{"o": a.get("opening", "")}, *body])).replace("|", " ")
+    return len(re.findall(r"\S*\w\S*", text))
+
+
+def check_exam_form(a: dict) -> tuple[list[str], list[str]]:
+    """A written answer must fit its marks, and every heading must answer something the question asked."""
+    errors, warnings = [], []
+    heads = [s.get("heading", "") for s in a.get("sections", [])]
+    asks = a.get("asks") or []
+    if not asks:
+        errors.append("'asks' is missing: list each thing the question asks and the headings that answer it")
+    used = {h for x in asks for h in x.get("under", [])}
+    for x in asks:
+        if not x.get("under") or [h for h in x["under"] if h not in heads]:
+            errors.append(f"'{x.get('part')}' has no matching heading")
+    if asks and (spare := [h for h in heads if h not in used]):
+        errors.append(f"headings that answer nothing asked: {spare}")
+    if a.get("traps"):
+        errors.append("has traps: nobody writes them in an exam. Put them in the notes")
+    if odd := [h for h in heads if CHATTY.search(h)]:
+        warnings.append(f"use exam headings, not teaching ones: {odd}")
+    if not isinstance(a.get("marks"), int):
+        errors.append("'marks' is missing: use the number `show` prints")
+        return errors, warnings
+    n, top = words_of(a), WORDS_PER_MARK * a["marks"]
+    if n > top:
+        errors.append(f"{n} words for {a['marks']} marks; {top} is the most a student can write in the time")
+    elif n < top / 2:
+        warnings.append(f"only {n} words for {a['marks']} marks: is a scoring point missing?")
+    bullets = [x for s in a.get("sections", []) for x in s.get("bullets", [])]
+    if long := [x for x in bullets if len(re.sub(r"\[[^\]]*\]", "", x).split()) > 35]:
+        warnings.append(f"{len(long)} point(s) over 35 words, starting \"{long[0][:40]}\": split them")
+    figures = sum(x.get("type") == "figure" for s in a.get("sections", []) for x in s.get("blocks", []))
+    if a["marks"] <= 5 and figures > 1:
+        errors.append(f"{figures} drawings for {a['marks']} marks: keep the one worth drawing")
+    return errors, warnings
 
 
 def expected(b: dict) -> list:
@@ -289,6 +358,7 @@ def check(b: dict) -> tuple[list[str], list[str]]:
         errors.append("the file lists no sources")
 
     parts = [data] if b["kind"] == "notes" else data.get("answers", [])
+    bank = json.loads(QUESTIONS.read_text()) if b["kind"] == "questions" else {}
     books: dict = {}
     for p in parts:
         name = b["title"] if b["kind"] == "notes" else p.get("id") or p.get("title") or "?"
@@ -299,6 +369,14 @@ def check(b: dict) -> tuple[list[str], list[str]]:
             for key in ("id", "title", "opening"):
                 if not p.get(key):
                     errors.append(f"{name}: '{key}' is missing")
+        if b["kind"] == "questions":
+            form = check_exam_form(p)
+            errors += [f"{name}: {x}" for x in form[0]]
+            warnings += [f"{name}: {x}" for x in form[1]]
+            for ref in p.get("questions", []):
+                n, why = worth(bank, ref) if ref in bank else (None, "")
+                if n and n != p.get("marks"):
+                    warnings.append(f"{name}: [{ref}] is worth {n} ({why}), but the answer is sized for {p.get('marks')}")
         for s in p.get("sections", []):
             for bl in s.get("blocks", []):
                 need = BLOCKS.get(bl.get("type"))
@@ -390,17 +468,20 @@ def block_md(b: dict) -> list[str]:
 def review_md(b: dict, data: dict) -> str:
     out = [f"# {b['title']}", "", f"Batch {b['id']}. Made from `{b['file']}`; make corrections there, not here.", ""]
     parts = [data] if b["kind"] == "notes" else data["answers"]
+    bank = json.loads(QUESTIONS.read_text())
     for p in parts:
         if b["kind"] != "notes":
             marks = f" ({p['marks']} marks)" if p.get("marks") else ""
             out += [f"## {p.get('title', '')}{marks}", ""]
+            for ref in p.get("questions", []):
+                out += [f"**Question:** {bank[ref]['stem']} {bank[ref]['text']} *({bank[ref]['asked']})*".replace("  ", " "), ""]
         for key in ("opening", "summary"):
             out += [p[key], ""] if p.get(key) else []
         if p.get("quick_revision"):
             out += ["**Quick revision**", ""] + [f"- {x}" for x in p["quick_revision"]] + [""]
         for s in p.get("sections", []):
             out += [f"### {s.get('heading', '')}", ""]
-            out += [f"- {x}" for x in s.get("bullets", [])] + ([""] if s.get("bullets") else [])
+            out += [f"{f'{n}.' if s.get('ordered') else '-'} {x}" for n, x in enumerate(s.get("bullets", []), 1)] + ([""] if s.get("bullets") else [])
             for bl in s.get("blocks", []):
                 out += block_md(bl)
         lists = (
@@ -543,7 +624,7 @@ def cmd_show(plan: dict, batch_id: str, *_):
             print("(docs/ANSWER_GUIDE.md, format A" + ("" if ok else "; style NOT approved yet") + "). The notes must cover them too:")
             for ref in b["asked"]:
                 q = bank[ref]
-                print(f"   {'done ' if ref in done else ''}[{ref}] ({q['asked']}) {(q['stem'] + ' ' if q['stem'] else '') + q['text']}")
+                print(f"   {'done ' if ref in done else ''}[{ref}] ({q['asked']}; {marks_line(bank, ref)}) {(q['stem'] + ' ' if q['stem'] else '') + q['text']}")
     else:
         bank, shown = json.loads(QUESTIONS.read_text()), None
         for ref in b["questions"]:
@@ -551,7 +632,7 @@ def cmd_show(plan: dict, batch_id: str, *_):
             if q["number"] != shown:
                 shown = q["number"]
                 print(f"\n{shown}  ({q['asked']}; PDF page {q['page']})" + (f"\n   {q['stem']}" if q["stem"] else ""))
-            print(f"   {'done ' if ref in done else ''}[{ref}] {q['text']}")
+            print(f"   {'done ' if ref in done else ''}[{ref}] ({marks_line(bank, ref)}) {q['text']}")
         print("\nThe code in square brackets goes in the answer's `questions` list. Marks printed only after the last part may be for the whole question.")
 
 

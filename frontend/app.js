@@ -1360,7 +1360,7 @@ function aiTableHTML(tbl) {
       `).join('')}</div>` : ''}
     </div>` : ''}
     <div class="ai-table-wrap">
-      <table class="ai-table${tbl.headers.length > 3 ? ' wide' : ''}">
+      <table class="ai-table${tbl.headers.length > 3 && !tbl.compact ? ' wide' : ''}${tbl.compact ? ' compact' : ''}">
         <thead><tr>${tbl.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>
           ${tbl.rows.map((row) => `<tr>${row.map((cell, i) => `<td data-label="${esc(tbl.headers[i] || '')}">${cell ? `<span>${formatRichInline(cell)}</span>` : ''}</td>`).join('')}</tr>`).join('')}

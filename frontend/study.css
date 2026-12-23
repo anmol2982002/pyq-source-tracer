@@ -508,6 +508,7 @@ html[data-theme="night"] .tone-violet{--tone:#BCA5EC;--tone-soft:#282039}
   .action-bar .icon-btn{width:44px;flex-basis:44px}
   .ans-flow .ai-table{min-width:0;font-size:13.5px}
   .ans-flow .ai-table th,.ans-flow .ai-table td{padding:8px 9px;min-width:80px;overflow-wrap:break-word}
+  .ans-flow .ai-table.compact th,.ans-flow .ai-table.compact td{min-width:0;padding:8px 6px;font-size:12.5px;hyphens:auto}
   .ans-flow .ai-table .inl-cite,.ans-flow .ai-table .inl-ai{white-space:normal}
   /* Four columns do not fit a phone, so each row becomes a card and no column is hidden */
   .ai-table.wide{min-width:0;display:block}

@@ -75,3 +75,27 @@ def test_doubt_endpoint_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert [client.post("/api/doubt", json=body).status_code for _ in range(3)] == [200, 200, 429]
     long = {"topic": "chest-pain", "messages": [{"role": "user", "text": "x" * 700}]}
     assert client.post("/api/doubt", json=long).status_code == 400
+
+
+def test_answers_fit_their_marks_and_answer_only_what_was_asked() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import content
+
+    for name, data in content.answer_files().items():
+        for a in data["answers"]:
+            if a["kind"] == "written":
+                assert content.check_exam_form(a)[0] == [], f"{name}: {a['id']}"
+    good = {
+        "marks": 2, "opening": "One line.", "asks": [{"part": "Causes", "under": ["Causes"]}],
+        "sections": [{"heading": "Causes", "bullets": ["A cause [Rosen p. 1]"]}],
+    }
+    assert content.check_exam_form(good)[0] == []
+    assert content.words_of(good) == 5, "citations are not written by the student"
+    for bad in (
+        {"asks": []},
+        {"marks": None},
+        {"traps": [{"trap": "x", "truth": "y"}]},
+        {"opening": "word " * 101},
+        {"sections": good["sections"] + [{"heading": "Extra", "bullets": ["Not asked"]}]},
+    ):
+        assert content.check_exam_form({**good, **bad})[0], bad

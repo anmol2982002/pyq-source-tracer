@@ -720,7 +720,7 @@ function guidelineChangesHTML(items) {
 function noteSectionsHTML(sections, prefix = 'sec') {
   return (sections || []).map((s, i) => `<div class="ans-sec" id="${prefix}-${i}">
       ${s.heading ? `<div class="ans-sec-head"><h4>${esc(s.heading)}</h4></div>` : ''}
-      ${(s.bullets || []).length ? `<ul>${s.bullets.map((b) => `<li>${formatRichInline(b)}</li>`).join('')}</ul>` : ''}
+      ${(s.bullets || []).length ? `<${s.ordered ? 'ol' : 'ul'}>${s.bullets.map((b) => `<li>${formatRichInline(b)}</li>`).join('')}</${s.ordered ? 'ol' : 'ul'}>` : ''}
       ${(s.blocks || []).length ? `<div class="ans-inline-visuals">${s.blocks.map((b) => (NOTE_BLOCKS[b.type] ? NOTE_BLOCKS[b.type](b) : '')).join('')}</div>` : ''}
     </div>`).join('');
 }
@@ -803,7 +803,6 @@ function storedAnswerHTML(q, detail) {
     <article class="ans-flow">
       <p class="ans-open">${formatRichInline(a.opening)}</p>
       ${noteSectionsHTML(a.sections, 'ans')}
-      ${(a.traps || []).length ? `<div class="ans-recall-inline">${trapsHTML(a.traps)}</div>` : ''}
     </article>
   </section>${notesLink}`;
 }
