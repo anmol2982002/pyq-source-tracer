@@ -25,7 +25,7 @@ Create a new repository on **github.com** (private or public), then in Terminal:
 cd /Users/anmol/Desktop/tempppp
 git init
 git add -A
-git commit -m "Initial PYQ Source Tracer cloud build"
+git commit -m "Initial Golden Hour cloud build"
 git branch -M main
 git remote add origin https://github.com/YOUR_GITHUB_USERNAME/pyq-source-tracer.git
 git push -u origin main

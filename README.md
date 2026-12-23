@@ -1,11 +1,15 @@
-# PYQ Source Tracer
+# Golden Hour
 
-Personal study intelligence tool that scans reference books/PDFs and Past Year Question (PYQ) papers, traces exactly where each question originated (book, chapter, printed page, and highlighted quote), and tracks **how many times a question or concept has appeared across years**.
+An Emergency Medicine learning guide for MD/DNB students: topic notes, past-year questions, exam answers and quizzes built on Rosen's and Tintinalli's.
+
+It scans reference books/PDFs and Past Year Question (PYQ) papers, traces exactly where each question originated (book, chapter, printed page, and highlighted quote), and tracks **how many times a question or concept has appeared across years**.
 
 ## Folders
 
 - `books_pdfs/` — Drop your textbooks, notes, and reference PDFs here (supports subfolders like `books_pdfs/Polity/laxmikanth.pdf`).
 - `pyq_pdfs/` — Drop your past-year question paper PDFs here.
+- `backend/app/learn_content/<topic>.json` — Topic notes shown in the Learn section (format documented in `backend/app/brain/learn.py`).
+- `CLAUDE.md` — Start here to write answers and notes with Claude Code: open this folder and say "do the next batch".
 - `data/` — Local SQLite index (`tracer.db`), cached ONNX models, and cropped images.
 
 ## Run

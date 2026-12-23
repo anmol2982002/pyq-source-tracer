@@ -10,18 +10,21 @@ import textwrap
 import threading
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 import pymupdf
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.brain.ai_tutor import generate_exam_answer, generate_topic_quiz
+from app.brain.answers import find_answer, has_answer, student_view
 from app.brain.bbox_aligner import align_quote_to_page_words
+from app.brain.doubt_chat import MAX_QUESTION, DoubtLimit, count_use, reply as doubt_reply
 from app.brain.frequency import compute_repeat_clusters, ensure_question_embeddings, find_similar_pyqs
+from app.brain.learn import get_learn_topic, list_learn_units
 from app.brain.llm_verifier import get_active_ai_summary, is_llm_configured
 from app.brain.question_intel import classify_domains, enrich_question_intel
 from app.brain.ssc_studio import (
@@ -120,7 +123,7 @@ class JobTracker:
 
 jobs = JobTracker()
 
-app = FastAPI(title="PYQ Source Tracer", version="1.0.0")
+app = FastAPI(title="Golden Hour", version="1.0.0")
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
@@ -280,6 +283,17 @@ class EditAiSectionPayload(BaseModel):
     heading: str
     bullets: list[str]
     citations: list[dict[str, Any]] = []
+
+
+class DoubtMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class DoubtRequest(BaseModel):
+    question_id: Optional[int] = None
+    topic: str = ""
+    messages: list[DoubtMessage] = Field(min_length=1, max_length=20)
 
 
 class EditAiAnswerRequest(BaseModel):
@@ -1029,6 +1043,7 @@ def _hydrate_question_response(
         "visuals": visuals,
         "frequency": similar,
         "intel": intel,
+        "answer": student_view(find_answer(q)),
         "ai_note": ai_note,
         "quiz": quiz,
         "ai_configured": is_llm_configured(UserSettings.load()),
@@ -1054,6 +1069,7 @@ def list_questions(
     rep_map = clusters["repeat_counts"]
     for item in items:
         item["repeat_count"] = rep_map.get(int(item["id"]), 1)
+        item["has_answer"] = has_answer(item)
         item["domains"] = classify_domains(str(item.get("raw_text") or item.get("stem") or ""))
     if domain:
         items = [x for x in items if domain in x["domains"]]
@@ -1429,6 +1445,42 @@ def get_analytics() -> dict[str, Any]:
         "repeat_clusters": clusters["clusters"],
         "domain_breakdown": domain_breakdown,
     }
+
+
+@app.get("/api/learn")
+def learn_units() -> list[dict[str, Any]]:
+    return list_learn_units(db)
+
+
+@app.get("/api/learn/{key}")
+def learn_topic(key: str) -> dict[str, Any]:
+    topic = get_learn_topic(db, key.lower())
+    if not topic:
+        raise HTTPException(status_code=404, detail="Topic not found")
+    return topic
+
+
+@app.post("/api/doubt")
+def ask_doubt(req: DoubtRequest, request: Request) -> dict[str, Any]:
+    """A student's doubt about the answer or notes on screen."""
+    last = req.messages[-1]
+    if last.role != "user" or len(last.text) > MAX_QUESTION:
+        raise HTTPException(status_code=400, detail=f"Ask one doubt in up to {MAX_QUESTION} letters.")
+    settings = UserSettings.load()
+    if not is_llm_configured(settings):
+        raise HTTPException(status_code=503, detail="The doubt chat is not set up yet.")
+    question = db.get_question(req.question_id) if req.question_id else None
+    if not question and not req.topic:
+        raise HTTPException(status_code=404, detail="Question not found")
+    client = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "?")
+    try:
+        left = count_use(client)
+        text = doubt_reply(db, settings, question, req.topic.lower(), [m.model_dump() for m in req.messages])
+    except DoubtLimit as exc:
+        raise HTTPException(status_code=429, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=503, detail="The doubt chat is busy. The free limit may be used up; try again in a minute.")
+    return {"text": text, "left": left}
 
 
 @app.get("/api/ai/status")

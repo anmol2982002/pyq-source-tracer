@@ -1,0 +1,1095 @@
+{
+ "topic": "Chest pain",
+ "sources": [
+  {
+   "tag": "Rosen's",
+   "detail": "Ch. 22 Chest Pain; also ch. 64 (ACS), 68 (pericardial disease), 71 (dissection), 74 (PE), e3 (ultrasound)"
+  },
+  {
+   "tag": "Tintinalli's",
+   "detail": "Ch. 48 Chest Pain; also ch. 51, 55, 56, 59, 68, 77"
+  },
+  {
+   "tag": "ACC/AHA 2025",
+   "detail": "Guideline for the management of acute coronary syndromes",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/40014670/"
+  },
+  {
+   "tag": "AHA/ACC 2021",
+   "detail": "Guideline for the evaluation and diagnosis of chest pain",
+   "url": "https://doi.org/10.1161/CIR.0000000000001029"
+  },
+  {
+   "tag": "ESC 2023",
+   "detail": "Acute coronary syndromes guideline, supplementary table S4 (troponin cut-offs)",
+   "url": "https://doi.org/10.1093/eurheartj/ehad191"
+  }
+ ],
+ "answers": [
+  {
+   "id": "chest-pain-approach",
+   "kind": "written",
+   "questions": [
+    "4.1-2"
+   ],
+   "title": "Approach to non-traumatic chest pain in the ED",
+   "marks": 20,
+   "opening": "**Look for danger first and the diagnosis second.** Read an ECG within 10 minutes, treat instability without waiting for tests, exclude six killers (acute coronary syndrome, aortic dissection, pulmonary embolism, tension pneumothorax, tamponade, oesophageal rupture), and discharge only after a normal ECG, a negative troponin pathway and a low risk score.",
+   "sections": [
+    {
+     "heading": "The plan on one page",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "flowchart",
+       "title": "Chest pain in the ED",
+       "steps": [
+        {
+         "title": "Triage, monitor, ECG",
+         "detail": "Vital signs, IV access, 12-lead ECG read by a doctor [ACC/AHA 2025]",
+         "branch": "Within 10 min"
+        },
+        {
+         "title": "Unstable? Treat now",
+         "detail": "Decompress a tension pneumothorax, drain a tamponade, shock VT or VF",
+         "branch": "No imaging first"
+        },
+        {
+         "title": "ST elevation?",
+         "detail": "Reperfuse, after a quick check for dissection",
+         "branch": "PCI ≤90 min"
+        },
+        {
+         "title": "Does the story fit another killer?",
+         "detail": "CT aorta, Wells score then D-dimer or CTPA, or CT chest",
+         "branch": "Targeted test"
+        },
+        {
+         "title": "Could it still be ACS?",
+         "detail": "High-sensitivity troponin at 0 and 1–2 hours, repeat ECGs",
+         "branch": "Rule in or out"
+        },
+        {
+         "title": "Low risk?",
+         "detail": "HEART 0–3 with normal ECG and troponins",
+         "branch": "Home"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Step 1. First 10 minutes",
+     "bullets": [
+      "**Airway, breathing, circulation,** monitor, IV access, blood for troponin, blood count, creatinine, electrolytes and glucose.",
+      "**Oxygen only if SpO₂ is below 90%.** Above this it gives no benefit [ACC/AHA 2025].",
+      "**Sixty-second look:** breath sounds on both sides, neck veins, pulses and BP in both arms, then bedside ultrasound.",
+      "**Raised JVP with clear lungs and shock** means tamponade, tension pneumothorax, pulmonary embolism or right ventricular infarction.",
+      "**If ischaemia is likely and dissection is not:** aspirin 162–325 mg chewed. Glyceryl trinitrate 0.3–0.4 mg under the tongue every 5 minutes, up to 3 doses. Avoid it if SBP is below 90, in RV infarction, or after sildenafil (24 h) or tadalafil (48 h) [ACC/AHA 2025]."
+     ],
+     "blocks": []
+    },
+    {
+     "heading": "Step 2. The six killers",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "Clues, confirm, act",
+       "headers": [
+        "Cause",
+        "Clues",
+        "Confirm",
+        "Act, and why"
+       ],
+       "rows": [
+        [
+         "**Acute coronary syndrome**",
+         "Pressure spreading to arm, neck or jaw; sweating; brought on by exertion",
+         "ECG, serial troponin, echo",
+         "STEMI: PCI within 90 min (120 with transfer), or a fibrinolytic if pain is under 12 h old. Lost time is lost muscle [ACC/AHA 2025]"
+        ],
+        [
+         "**Aortic dissection**",
+         "Sudden, tearing, maximal at onset; unequal pulses; focal deficit",
+         "CT aortography",
+         "Opioid, **beta-blocker, then vasodilator**. A vasodilator first causes reflex tachycardia and more tearing [Rosen p. 996]. Type A: surgery"
+        ],
+        [
+         "**Pulmonary embolism**",
+         "Breathless, tachycardia, risk factors, swollen calf",
+         "Wells score, then D-dimer or CTPA",
+         "Anticoagulate. Thrombolysis if in shock, to unload the RV [Rosen p. 1037, 1039]"
+        ],
+        [
+         "**Tension pneumothorax**",
+         "Breath sounds absent on one side, hyperresonance, shock",
+         "Clinical [Tintinalli p. 459]",
+         "Needle or tube at once: blocked venous return kills in minutes"
+        ],
+        [
+         "**Tamponade**",
+         "Hypotension, raised JVP, muffled sounds",
+         "Bedside echo",
+         "Fluid, then pericardiocentesis [Rosen p. 967]"
+        ],
+        [
+         "**Oesophageal rupture**",
+         "Pain after forceful vomiting; crepitus in the neck",
+         "CT chest",
+         "Nil by mouth, IV antibiotics, surgeon: delay leads to mediastinitis [Rosen p. 209, 210]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Step 3. History and examination",
+     "bullets": [
+      "**Onset:** sudden and maximal suggests dissection, embolism or pneumothorax. Building up suggests ischaemia [Rosen p. 203].",
+      "**Raise the chance of ACS:** pain like previous angina (LR 3.4), exertional (2.8), spreading to both arms (2.6) [Tintinalli p. 330].",
+      "**Lower it but never exclude it:** sharp, pleuritic, positional or tender to touch. Up to 15% of MIs have a tender chest wall [Tintinalli p. 330].",
+      "**Atypical patients:** women, older people and people with diabetes may have only breathlessness, weakness or syncope."
+     ],
+     "blocks": []
+    },
+    {
+     "heading": "Step 4. Investigations",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "Each test and its reason",
+       "headers": [
+        "Test",
+        "Look for",
+        "Reason"
+       ],
+       "rows": [
+        [
+         "**ECG,** repeated every 15–30 min while pain lasts",
+         "ST change, posterior MI (V7–V9), RV infarct (V4R)",
+         "The first ECG is normal in 8% of acute MI [Tintinalli p. 332]"
+        ],
+        [
+         "**High-sensitivity troponin,** 0 and 1–2 h",
+         "A rise or fall with a value above the 99th centile",
+         "Shows injury, not its cause"
+        ],
+        [
+         "**Chest X-ray**",
+         "Pneumothorax, wide mediastinum, effusion, pneumonia",
+         "A normal film does not exclude dissection or embolism"
+        ],
+        [
+         "**Bedside ultrasound**",
+         "Effusion, large RV, wall motion, lung sliding",
+         "Fastest answer in shock"
+        ],
+        [
+         "**D-dimer**",
+         "Only if embolism is of low or moderate probability",
+         "A normal value cannot exclude it when probability is high [Rosen p. 205]"
+        ],
+        [
+         "**CT**",
+         "CTPA or CT aortography, chosen by the main suspicion",
+         "The timing of contrast differs"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Step 5. If no killer is found: score the risk",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "HEART score [Rosen p. 876]",
+       "headers": [
+        "Item",
+        "0",
+        "1",
+        "2"
+       ],
+       "rows": [
+        [
+         "**H**istory",
+         "Not typical",
+         "Mixed",
+         "Typical"
+        ],
+        [
+         "**E**CG",
+         "Normal",
+         "Minor changes, LBBB, LVH",
+         "ST deviation"
+        ],
+        [
+         "**A**ge",
+         "Under 45",
+         "45–64",
+         "65 or more"
+        ],
+        [
+         "**R**isk factors",
+         "None",
+         "1–2",
+         "3 or more, or vascular disease"
+        ],
+        [
+         "**T**roponin",
+         "Normal",
+         "1–3 × limit",
+         "Over 3 × limit"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Step 6. Where the patient goes",
+     "bullets": [
+      "**Cath lab, theatre or ICU:** STEMI, dissection, high-risk embolism, tamponade, rupture.",
+      "**Monitored bed:** NSTE-ACS (angiography within 24 hours if high risk [ACC/AHA 2025]), HEART 4 or more, intermediate-risk embolism.",
+      "**Observation:** troponin in the middle zone, or returning pain. Take a third troponin and repeat the ECG.",
+      "**Home:** HEART 0–3, normal ECG and troponins, pain free. Give a review date and tell them to return for pain over 15 minutes, breathlessness or fainting [Std]."
+     ],
+     "blocks": []
+    }
+   ],
+   "traps": [
+    {
+     "trap": "Pain relieved by a nitrate or antacid, so the cause is known.",
+     "truth": "Neither response separates cardiac from oesophageal pain [Tintinalli p. 357]."
+    },
+    {
+     "trap": "Inferior ST elevation, so give the fibrinolytic.",
+     "truth": "Check pulses, back pain and mediastinum first: dissection can involve a coronary artery [Rosen p. 208]."
+    },
+    {
+     "trap": "Send for CT, then treat the tension pneumothorax.",
+     "truth": "Decompress first. It is a clinical diagnosis."
+    }
+   ],
+   "followups": [],
+   "guideline_changes": [
+    {
+     "topic": "New LBBB",
+     "book": "New LBBB with symptoms is listed with STEMI [Rosen p. 206].",
+     "now": "Not diagnostic of acute MI on its own.",
+     "source": "ACC/AHA 2025"
+    }
+   ],
+   "to_check": [],
+   "doctor_checked": false,
+   "source_pages": [
+    {
+     "book": "rosen",
+     "pdf": 1207,
+     "printed": "1037"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1209,
+     "printed": "1039"
+    },
+    {
+     "book": "rosen",
+     "pdf": 256,
+     "printed": "203"
+    },
+    {
+     "book": "rosen",
+     "pdf": 258,
+     "printed": "205"
+    },
+    {
+     "book": "rosen",
+     "pdf": 259,
+     "printed": "206"
+    },
+    {
+     "book": "rosen",
+     "pdf": 261,
+     "printed": "208"
+    },
+    {
+     "book": "rosen",
+     "pdf": 262,
+     "printed": "209"
+    },
+    {
+     "book": "rosen",
+     "pdf": 263,
+     "printed": "210"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1019,
+     "printed": "876"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1124,
+     "printed": "967"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1160,
+     "printed": "996"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 375,
+     "printed": "330"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 377,
+     "printed": "332"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 402,
+     "printed": "357"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 504,
+     "printed": "459"
+    }
+   ]
+  },
+  {
+   "id": "hs-troponin",
+   "kind": "written",
+   "questions": [
+    "4.1-5a"
+   ],
+   "title": "High-sensitivity troponin in chest pain",
+   "marks": 5,
+   "opening": "**High-sensitivity troponin finds very small heart muscle injury early, so MI can be ruled in or out in 1–2 hours instead of 3–6.** It must be read with the ECG, the time since onset and the change between two samples.",
+   "sections": [
+    {
+     "heading": "Why it is better",
+     "bullets": [
+      "It has about **10 times the analytical sensitivity** of older assays [Tintinalli p. 333], so an earlier second sample is enough.",
+      "Two samples within 3 hours have a sensitivity for MI that **approaches 100%** [Tintinalli p. 333].",
+      "CK-MB and myoglobin add nothing when it is available [AHA/ACC 2021]."
+     ],
+     "blocks": []
+    },
+    {
+     "heading": "How to use it",
+     "bullets": [
+      "**0 hours,** then **1–2 hours** later. Conventional troponin needs 3–6 hours [ACC/AHA 2025].",
+      "**One very low value** can rule out MI only if pain began at least 3 hours earlier and the ECG is normal [AHA/ACC 2021].",
+      "**STEMI on the ECG:** go for reperfusion. Never wait for troponin."
+     ],
+     "blocks": [
+      {
+       "type": "figure",
+       "title": "Reading hs-troponin T: the ESC 0/1-hour rule",
+       "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 168\"><text x=\"4\" y=\"16\" class=\"f-h\">At 0 h: the level (ng/L)</text><rect x=\"4\" y=\"26\" width=\"84\" height=\"50\" rx=\"7\" class=\"f-fill-good\"/><text x=\"46.0\" y=\"47\" class=\"f-h f-mid f-t-good\">&lt;5</text><text x=\"46.0\" y=\"65\" class=\"f-s f-mid\">out, if &gt;3 h</text><rect x=\"92\" y=\"26\" width=\"84\" height=\"50\" rx=\"7\" class=\"f-fill-good\"/><text x=\"134.0\" y=\"47\" class=\"f-h f-mid f-t-good\">&lt;12</text><text x=\"134.0\" y=\"65\" class=\"f-s f-mid\">needs 1 h</text><rect x=\"180\" y=\"26\" width=\"84\" height=\"50\" rx=\"7\" class=\"f-fill-warn\"/><text x=\"222.0\" y=\"47\" class=\"f-h f-mid f-t-warn\">12–51</text><text x=\"222.0\" y=\"65\" class=\"f-s f-mid\">observe</text><rect x=\"268\" y=\"26\" width=\"88\" height=\"50\" rx=\"7\" class=\"f-fill-bad\"/><text x=\"312.0\" y=\"47\" class=\"f-h f-mid f-t-bad\">≥52</text><text x=\"312.0\" y=\"65\" class=\"f-s f-mid\">rule in</text><text x=\"4\" y=\"102\" class=\"f-h\">At 1 h: the change from 0 h (ng/L)</text><rect x=\"4\" y=\"112\" width=\"172\" height=\"50\" rx=\"7\" class=\"f-fill-good\"/><text x=\"90.0\" y=\"133\" class=\"f-h f-mid f-t-good\">&lt;3</text><text x=\"90.0\" y=\"151\" class=\"f-s f-mid\">rule out if 0 h was &lt;12</text><rect x=\"180\" y=\"112\" width=\"84\" height=\"50\" rx=\"7\" class=\"f-fill-warn\"/><text x=\"222.0\" y=\"133\" class=\"f-h f-mid f-t-warn\">3–4</text><text x=\"222.0\" y=\"151\" class=\"f-s f-mid\">observe</text><rect x=\"268\" y=\"112\" width=\"88\" height=\"50\" rx=\"7\" class=\"f-fill-bad\"/><text x=\"312.0\" y=\"133\" class=\"f-h f-mid f-t-bad\">≥5</text><text x=\"312.0\" y=\"151\" class=\"f-s f-mid\">rule in</text></svg>",
+       "caption": "To rule out, the first value must be low **and** the second must be flat. Patients in the middle are observed with a third sample, repeat ECGs and an echo. These numbers are for **one assay** (Roche hs-cTnT) [ESC 2023]; use your own laboratory's cut-offs.",
+       "alt": "Zones of hs-troponin T for rule out, observe and rule in, at zero and one hour"
+      }
+     ]
+    },
+    {
+     "heading": "What the result means",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "Three patterns",
+       "headers": [
+        "Pattern",
+        "Meaning",
+        "Next step"
+       ],
+       "rows": [
+        [
+         "Low and flat",
+         "MI very unlikely",
+         "HEART score, then discharge if 0–3"
+        ],
+        [
+         "Rising or falling, one value above the 99th centile, **with** symptoms, ECG change or imaging evidence of ischaemia",
+         "Acute MI [Tintinalli p. 333]",
+         "Treat; angiography within 24 h if high risk [ACC/AHA 2025]"
+        ],
+        [
+         "Raised but flat",
+         "Usually chronic injury: kidney disease, heart failure [Std]",
+         "Compare with old values, look for the cause"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Limits",
+     "bullets": [
+      "**It shows injury, not the cause.** It also rises in pulmonary embolism, myocarditis, dissection, tachyarrhythmia, sepsis, stroke and kidney failure.",
+      "**Kidney disease:** troponin T is raised at baseline in 15–50% [Tintinalli p. 333]. Judge the change.",
+      "**Early presenters** (under 3 hours) always need a second sample.",
+      "**A normal result does not exclude** unstable angina, dissection or embolism."
+     ],
+     "blocks": []
+    }
+   ],
+   "traps": [
+    {
+     "trap": "Troponin is raised, so it is a heart attack.",
+     "truth": "MI also needs a rise or fall and evidence of ischaemia."
+    }
+   ],
+   "followups": [],
+   "guideline_changes": [],
+   "to_check": [],
+   "doctor_checked": false,
+   "source_pages": [
+    {
+     "book": "tintinalli",
+     "pdf": 378,
+     "printed": "333"
+    }
+   ]
+  },
+  {
+   "id": "chest-pain-tests",
+   "kind": "written",
+   "questions": [
+    "4.1-10"
+   ],
+   "title": "What history, chest X-ray, ECG and biomarkers tell you in acute chest pain",
+   "opening": "**The ECG comes first because it changes treatment within minutes, the history sets the probability, the X-ray finds other causes, and troponin confirms or excludes muscle injury.** No single one of them excludes a dangerous cause. History, examination and ECG together give the diagnosis in 80–90% [Rosen p. 202].",
+   "sections": [
+    {
+     "heading": "History: sets the probability",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "",
+       "headers": [
+        "Answer",
+        "Implication"
+       ],
+       "rows": [
+        [
+         "Pressure, exertional, spreads to both arms",
+         "ACS more likely (LR 1.5, 2.8 and 2.6) [Tintinalli p. 330]"
+        ],
+        [
+         "Sudden, tearing, maximal at onset",
+         "Aortic dissection"
+        ],
+        [
+         "Pleuritic, breathless, recent surgery, leg swelling",
+         "Pulmonary embolism"
+        ],
+        [
+         "Better sitting forward",
+         "Pericarditis [Rosen p. 209]"
+        ],
+        [
+         "After forceful vomiting",
+         "Oesophageal rupture"
+        ],
+        [
+         "No pain, but breathless, weak or faint",
+         "Still consider MI: 47% of 721 MIs in one study had no chest pain [Tintinalli p. 330]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "ECG: decides immediate treatment",
+     "bullets": [
+      "**Within 10 minutes,** and every 15–30 minutes while pain lasts. The first ECG in acute MI is diagnostic in 57%, non-specific in 35% and normal in 8% [Tintinalli p. 332].",
+      "**ST elevation** in 2 or more neighbouring leads: reperfuse now. **ST depression or T inversion:** NSTE-ACS.",
+      "**ST depression in V1–V3:** record V7–V9 for posterior MI. **Inferior STEMI:** record V4R for RV infarction [ACC/AHA 2025].",
+      "**Embolism:** sinus tachycardia is commonest; T inversion V1–V4, S1Q3T3 and RBBB raise the probability [Rosen p. 1032].",
+      "**Tamponade:** low voltage, sometimes electrical alternans [Rosen p. 966]."
+     ],
+     "blocks": [
+      {
+       "type": "figure",
+       "title": "Six ECG patterns to recognise",
+       "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 400\"><rect x=\"4\" y=\"4\" width=\"172\" height=\"124\" rx=\"8\" class=\"f-box\"/><text x=\"14\" y=\"23\" class=\"f-h f-t-good\">Normal</text><path d=\"M14 80 H166\" class=\"f-grid f-dash\"/><path d=\"M16 80 L22 80 Q27 71 32 80 L33 80 L39 80 L41 83 L45 48 L48 87 L50 80 L60 80 Q69 63 77 80 L88 80\" class=\"f-good\"/><path d=\"M88 80 L94 80 Q99 71 104 80 L105 80 L111 80 L113 83 L117 48 L120 87 L122 80 L132 80 Q141 63 149 80 L160 80\" class=\"f-good\"/><text x=\"14\" y=\"118\" class=\"f-s\">flat ST, upright T</text><rect x=\"184\" y=\"4\" width=\"172\" height=\"124\" rx=\"8\" class=\"f-box\"/><text x=\"194\" y=\"23\" class=\"f-h f-t-bad\">STEMI</text><path d=\"M194 80 H346\" class=\"f-grid f-dash\"/><path d=\"M196 80 L202 80 Q207 71 212 80 L213 80 L219 80 L221 83 L225 48 L228 63 C234 50 248 48 258 80 L268 80\" class=\"f-bad\"/><path d=\"M268 80 L274 80 Q279 71 284 80 L285 80 L291 80 L293 83 L297 48 L300 63 C306 50 320 48 330 80 L340 80\" class=\"f-bad\"/><text x=\"194\" y=\"118\" class=\"f-s\">domed ST rise, one territory</text><rect x=\"4\" y=\"136\" width=\"172\" height=\"124\" rx=\"8\" class=\"f-box\"/><text x=\"14\" y=\"155\" class=\"f-h f-t-bad\">Posterior MI (V1–V3)</text><path d=\"M14 212 H166\" class=\"f-grid f-dash\"/><path d=\"M16 212 L22 212 Q27 203 32 212 L33 212 L39 212 L45 178 L49 221 L51 222 L62 222 Q70 192 78 212 L88 212\" class=\"f-bad\"/><path d=\"M88 212 L94 212 Q99 203 104 212 L105 212 L111 212 L117 178 L121 221 L123 222 L134 222 Q142 192 150 212 L160 212\" class=\"f-bad\"/><text x=\"14\" y=\"250\" class=\"f-s\">tall R, ST down, T upright</text><rect x=\"184\" y=\"136\" width=\"172\" height=\"124\" rx=\"8\" class=\"f-box\"/><text x=\"194\" y=\"155\" class=\"f-h f-t-warn\">NSTE-ACS</text><path d=\"M194 212 H346\" class=\"f-grid f-dash\"/><path d=\"M196 212 L202 212 Q207 203 212 212 L213 212 L219 212 L221 215 L225 180 L228 219 L230 222 L243 222 Q250 206 257 212 L268 212\" class=\"f-warn\"/><path d=\"M268 212 L274 212 Q279 203 284 212 L285 212 L291 212 L293 215 L297 180 L300 219 L302 222 L315 222 Q322 206 329 212 L340 212\" class=\"f-warn\"/><text x=\"194\" y=\"250\" class=\"f-s\">ST down ≥0.5 mm</text><rect x=\"4\" y=\"268\" width=\"172\" height=\"124\" rx=\"8\" class=\"f-box\"/><text x=\"14\" y=\"287\" class=\"f-h f-t-warn\">Wellens (V2–V3)</text><path d=\"M14 344 H166\" class=\"f-grid f-dash\"/><path d=\"M16 344 L22 344 Q27 335 32 344 L33 344 L39 344 L41 347 L45 312 L48 351 L50 343 L57 342 Q68 378 78 344 L88 344\" class=\"f-warn\"/><path d=\"M88 344 L94 344 Q99 335 104 344 L105 344 L111 344 L113 347 L117 312 L120 351 L122 343 L129 342 Q140 378 150 344 L160 344\" class=\"f-warn\"/><text x=\"14\" y=\"382\" class=\"f-s\">deep T inversion, pain gone</text><rect x=\"184\" y=\"268\" width=\"172\" height=\"124\" rx=\"8\" class=\"f-box\"/><text x=\"194\" y=\"287\" class=\"f-h \">Pericarditis</text><path d=\"M194 344 H346\" class=\"f-grid f-dash\"/><path d=\"M196 344 L202 344 Q207 335 212 344 L213 349 L219 349 L221 352 L225 312 L228 336 Q236 339 241 331 Q249 320 257 344 L268 344\" class=\"f-main\"/><path d=\"M268 344 L274 344 Q279 335 284 344 L285 349 L291 349 L293 352 L297 312 L300 336 Q308 339 313 331 Q321 320 329 344 L340 344\" class=\"f-main\"/><text x=\"194\" y=\"382\" class=\"f-s\">saddle ST rise, PR down</text></svg>",
+       "caption": "STEMI is domed, in one territory, with ST depression opposite. Pericarditis is concave and widespread with PR depression [Rosen p. 206, 963]. Drawn patterns, not real tracings.",
+       "alt": "Six drawn ECG patterns: normal, STEMI, posterior MI, NSTE-ACS, Wellens and pericarditis"
+      }
+     ]
+    },
+    {
+     "heading": "Chest X-ray: finds other causes",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "",
+       "headers": [
+        "Finding",
+        "Suggests"
+       ],
+       "rows": [
+        [
+         "Pleural line with no lung markings beyond it",
+         "Pneumothorax"
+        ],
+        [
+         "Wide mediastinum, ill-defined aortic knob",
+         "Dissection. **A normal film does not exclude it:** normal in 12–37% [Tintinalli p. 413]"
+        ],
+        [
+         "Usually non-specific; rarely a wedge-shaped pleural opacity (Hampton) or an area with few vessels (Westermark), under 5%",
+         "Embolism. **Hypoxia with a clear film** should make you test for it [Tintinalli p. 391]"
+        ],
+        [
+         "Left effusion, air in the mediastinum or under the skin",
+         "Oesophageal rupture [Tintinalli p. 331]"
+        ],
+        [
+         "Consolidation",
+         "Pneumonia"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Biomarkers: measure injury",
+     "bullets": [
+      "**High-sensitivity troponin at 0 and 1–2 hours.** MI needs a rise or fall with one value above the 99th centile, **and** evidence of ischaemia [Tintinalli p. 333].",
+      "**Raised without MI** in embolism, myocarditis, dissection, sepsis and kidney failure.",
+      "**D-dimer** only when embolism is of low or moderate probability. If high, image at once [Rosen p. 205].",
+      "**BNP** gives prognosis, not a cause [Tintinalli p. 333]. **CK-MB** adds nothing to troponin [AHA/ACC 2021]."
+     ],
+     "blocks": []
+    },
+    {
+     "heading": "Putting them together",
+     "bullets": [
+      "**Any one abnormal:** treat or image for that cause.",
+      "**ECG and serial troponins normal, HEART 0–3:** discharge with follow-up.",
+      "**Tests normal but the story is worrying:** keep, repeat the ECG and troponin, and consider CT."
+     ],
+     "blocks": []
+    }
+   ],
+   "traps": [
+    {
+     "trap": "A normal ECG and first troponin exclude MI.",
+     "truth": "Not if pain began under 3 hours ago or is still present. Repeat both."
+    }
+   ],
+   "followups": [],
+   "guideline_changes": [],
+   "to_check": [],
+   "doctor_checked": false,
+   "source_pages": [
+    {
+     "book": "rosen",
+     "pdf": 1202,
+     "printed": "1032"
+    },
+    {
+     "book": "rosen",
+     "pdf": 255,
+     "printed": "202"
+    },
+    {
+     "book": "rosen",
+     "pdf": 258,
+     "printed": "205"
+    },
+    {
+     "book": "rosen",
+     "pdf": 259,
+     "printed": "206"
+    },
+    {
+     "book": "rosen",
+     "pdf": 262,
+     "printed": "209"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1120,
+     "printed": "963"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1123,
+     "printed": "966"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 375,
+     "printed": "330"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 376,
+     "printed": "331"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 377,
+     "printed": "332"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 378,
+     "printed": "333"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 436,
+     "printed": "391"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 458,
+     "printed": "413"
+    }
+   ]
+  },
+  {
+   "id": "low-risk-rules",
+   "kind": "written",
+   "questions": [
+    "4.1-15a"
+   ],
+   "title": "Decision rules for low-risk chest pain",
+   "marks": 4,
+   "opening": "**Use a rule together with a normal ECG and timed troponins. HEART 0–3 or EDACS below 16 with both normal identifies patients who can go home,** because their 30-day risk of death or a major cardiac event is low. The guideline accepts under 1% [AHA/ACC 2021].",
+   "sections": [
+    {
+     "heading": "HEART score",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "scoring",
+       "name": "HEART score [Rosen p. 876]",
+       "cutoff": "0–3 low · 4–6 moderate · 7–10 high",
+       "items": [
+        {
+         "criterion": "**H**istory: not typical / mixed / typical",
+         "points": "0 / 1 / 2"
+        },
+        {
+         "criterion": "**E**CG: normal / changes without real ST depression, LBBB, LVH / significant ST deviation",
+         "points": "0 / 1 / 2"
+        },
+        {
+         "criterion": "**A**ge: under 45 / 45–64 / 65 or more",
+         "points": "0 / 1 / 2"
+        },
+        {
+         "criterion": "**R**isk factors: none / 1–2 / 3 or more, or known vascular disease",
+         "points": "0 / 1 / 2"
+        },
+        {
+         "criterion": "**T**roponin: normal / 1–3 times / over 3 times the limit",
+         "points": "0 / 1 / 2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "The rules compared",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "",
+       "headers": [
+        "Rule",
+        "Low risk",
+        "Troponins",
+        "Remember"
+       ],
+       "rows": [
+        [
+         "**HEART pathway**",
+         "0–3",
+         "0 and 3 h",
+         "Early discharge 40%, against 18% with usual care [AHA/ACC 2021]"
+        ],
+        [
+         "**EDACS**",
+         "Below 16",
+         "0 and 2 h",
+         "Age, sex, sweating and radiation add points; pleuritic or tender pain subtracts. Events under 1% [Tintinalli p. 358]"
+        ],
+        [
+         "**ADAPT**",
+         "TIMI 0",
+         "0 and 2 h",
+         "Simple, but fewer patients qualify [AHA/ACC 2021]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Disposition",
+     "bullets": [
+      "**Low:** home without urgent stress testing [AHA/ACC 2021], with clinic review and return advice.",
+      "**Moderate (HEART 4–6):** observe, repeat troponin, echo or CT coronary angiography. Events 12–17% [Rosen p. 876].",
+      "**High (7–10):** admit, treat as ACS, early angiography."
+     ],
+     "blocks": []
+    },
+    {
+     "heading": "When not to use them",
+     "bullets": [
+      "**Ischaemic ECG, raised troponin, unstable signs or known coronary disease:** already high risk [Tintinalli p. 358].",
+      "**Possible dissection or embolism:** these rules predict cardiac events only."
+     ],
+     "blocks": []
+    }
+   ],
+   "traps": [],
+   "followups": [],
+   "guideline_changes": [],
+   "to_check": [
+    "HEART 0–3 alone carries 1.7% events (Rosen p. 876); the under 1% target is met when serial troponins are also negative (HEART pathway)."
+   ],
+   "doctor_checked": false,
+   "source_pages": [
+    {
+     "book": "rosen",
+     "pdf": 1019,
+     "printed": "876"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 403,
+     "printed": "358"
+    }
+   ]
+  },
+  {
+   "id": "pe-young-woman-pill",
+   "kind": "written",
+   "questions": [
+    "4.5-3b"
+   ],
+   "title": "Young woman on the pill with pleuritic pain and calf pain: stabilise and treat",
+   "marks": 4,
+   "opening": "**This is a pulmonary embolism from a leg vein thrombosis until proved otherwise. Give the first dose of anticoagulant now, before the scan.** Her Wells score is 7.5 (high): signs of DVT 3, embolism most likely 3, pulse over 100 1.5 [Rosen p. 1033]. A D-dimer would only cause delay.",
+   "sections": [
+    {
+     "heading": "Stabilise",
+     "bullets": [
+      "Monitor, IV access, ECG, chest X-ray, bloods and a pregnancy test. **Oxygen if SpO₂ is below 90%.**",
+      "**Bedside ultrasound:** a large RV or a leg vein that does not compress supports the diagnosis at once.",
+      "**If BP falls:** 250–500 mL of fluid only, then noradrenaline, because overfilling a failing RV lowers output. Avoid intubation if possible: positive pressure can cause arrest [Rosen p. 1022, 1037]."
+     ],
+     "blocks": []
+    },
+    {
+     "heading": "Treat",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "",
+       "headers": [
+        "Situation",
+        "Treatment"
+       ],
+       "rows": [
+        [
+         "**Stable (as she is now)**",
+         "**Enoxaparin 1 mg/kg SC every 12 h** [Rosen p. 1029], then CTPA"
+        ],
+        [
+         "Kidney failure, or lysis likely",
+         "Unfractionated heparin 80 units/kg IV, then 18 units/kg/h: short-acting and reversible [Tintinalli p. 397]"
+        ],
+        [
+         "**SBP below 90 for 15 min, or a fall over 40**",
+         "**Alteplase 100 mg IV over 2 h** [Rosen p. 1039]. Catheter or surgical removal if it is contraindicated or fails"
+        ],
+        [
+         "Cardiac arrest",
+         "Alteplase 50 mg bolus, and CPR for at least 60 min [Rosen p. 1040]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Then decide",
+     "bullets": [
+      "**Normal BP but RV strain or raised troponin:** monitored bed, watch for collapse. **Stable with both normal:** ward, or early discharge if sPESI is 0. Her pulse, if 110 or more, scores 1 [Std].",
+      "**Change to a DOAC:** rivaroxaban 15 mg twice daily for 21 days, then 20 mg daily [Tintinalli p. 397], for at least 3 months [Std]. Not if pregnant.",
+      "**Stop the combined pill** once another contraceptive is arranged, and help her stop smoking [Std]."
+     ],
+     "blocks": []
+    }
+   ],
+   "traps": [
+    {
+     "trap": "She slept well, so it cannot be serious.",
+     "truth": "Embolism can look mild and then collapse suddenly."
+    }
+   ],
+   "followups": [],
+   "guideline_changes": [
+    {
+     "topic": "Rivaroxaban dose",
+     "book": "Rosen prints 5 mg twice daily for 21 days [Rosen p. 1029], which looks like a misprint.",
+     "now": "15 mg twice daily for 21 days, then 20 mg daily [Tintinalli p. 397].",
+     "source": ""
+    }
+   ],
+   "to_check": [
+    "sPESI pulse item (110 or more = 1 point), length of treatment and the plan for stopping the pill are standard teaching."
+   ],
+   "doctor_checked": false,
+   "source_pages": [
+    {
+     "book": "rosen",
+     "pdf": 1192,
+     "printed": "1022"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1199,
+     "printed": "1029"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1203,
+     "printed": "1033"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1207,
+     "printed": "1037"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1209,
+     "printed": "1039"
+    },
+    {
+     "book": "rosen",
+     "pdf": 1210,
+     "printed": "1040"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 442,
+     "printed": "397"
+    }
+   ]
+  },
+  {
+   "id": "pocus-heart-lung",
+   "kind": "written",
+   "questions": [
+    "21.3-5a"
+   ],
+   "title": "Point-of-care ultrasound of the heart and lungs in the ED",
+   "marks": 5,
+   "opening": "**Bedside ultrasound answers yes-or-no questions in minutes.** Heart: is there an effusion, is the LV pumping, is the RV large, is the IVC full? Lungs: is there sliding, are there B-lines, is there fluid or consolidation? It directs treatment in shock, breathlessness and cardiac arrest.",
+   "sections": [
+    {
+     "heading": "Cardiovascular system",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "Heart, great vessels and leg veins",
+       "headers": [
+        "Look at",
+        "Finding",
+        "Means"
+       ],
+       "rows": [
+        [
+         "**Pericardium** (subcostal view)",
+         "Dark fluid round the heart, RV collapse in diastole, IVC not moving with breathing",
+         "Tamponade [Rosen p. e19, e24]"
+        ],
+        [
+         "**LV** (parasternal)",
+         "Poor squeeze; mitral leaflet stays over 7 mm from the septum (EPSS)",
+         "Reduced LV function [Rosen p. e24]"
+        ],
+        [
+         "",
+         "One wall not moving",
+         "Ischaemia"
+        ],
+        [
+         "**RV** (apical four-chamber)",
+         "As large as the LV, septum pushed flat (D-shaped LV), apex still moving (McConnell sign)",
+         "Acute RV strain: pulmonary embolism [Rosen p. e24]"
+        ],
+        [
+         "**IVC**",
+         "Small and collapsing, or wide and fixed",
+         "Low volume, or high right-sided pressure [Std]"
+        ],
+        [
+         "**Aorta**",
+         "Root over 4 cm, or a flap; abdominal aorta over 3 cm",
+         "Dissection; aneurysm [Rosen p. e23]"
+        ],
+        [
+         "**Leg veins** (groin and knee)",
+         "Vein does not compress",
+         "DVT: sensitivity 91%, specificity 98% [Rosen p. e27]"
+        ],
+        [
+         "**Cardiac arrest**",
+         "Organised movement or standstill; effusion; large RV",
+         "Reversible cause, prognosis. Scan only during pulse checks"
+        ]
+       ]
+      },
+      {
+       "type": "figure",
+       "title": "Heart in short axis: big RV or tamponade?",
+       "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 168\"><text x=\"60\" y=\"16\" class=\"f-h f-mid f-t-good\">Normal</text><text x=\"60\" y=\"146\" class=\"f-s f-mid\">round LV,</text><text x=\"60\" y=\"161\" class=\"f-s f-mid\">small RV</text><text x=\"180\" y=\"16\" class=\"f-h f-mid f-t-bad\">Large PE</text><text x=\"180\" y=\"146\" class=\"f-s f-mid\">D-shaped LV,</text><text x=\"180\" y=\"161\" class=\"f-s f-mid\">big RV</text><text x=\"300\" y=\"16\" class=\"f-h f-mid f-t-bad\">Tamponade</text><text x=\"300\" y=\"146\" class=\"f-s f-mid\">fluid all round,</text><text x=\"300\" y=\"161\" class=\"f-s f-mid\">RV caves in</text><circle cx=\"68\" cy=\"84\" r=\"26\" class=\"f-main\"/><path d=\"M52 60 Q10 60 18 94 Q28 112 50 104\" class=\"f-good\"/><text x=\"68\" y=\"88\" class=\"f-s f-mid\">LV</text><text x=\"32\" y=\"88\" class=\"f-s f-mid\">RV</text><path d=\"M184 54 Q216 60 216 84 Q216 108 184 114 Z\" class=\"f-main\"/><path d=\"M184 52 Q136 42 134 84 Q136 126 184 116\" class=\"f-bad\"/><text x=\"200\" y=\"88\" class=\"f-s f-mid\">LV</text><text x=\"159\" y=\"88\" class=\"f-s f-mid\">RV</text><circle cx=\"300\" cy=\"82\" r=\"50\" class=\"f-fill-warn\"/><circle cx=\"300\" cy=\"82\" r=\"50\" class=\"f-warn\"/><circle cx=\"308\" cy=\"84\" r=\"24\" class=\"f-box\"/><circle cx=\"308\" cy=\"84\" r=\"24\" class=\"f-main\"/><path d=\"M292 64 Q266 62 268 78 Q282 86 270 94 Q272 106 290 102\" class=\"f-bad\"/><text x=\"308\" y=\"88\" class=\"f-s f-mid\">LV</text></svg>",
+       "caption": "Embolism: the large RV flattens the septum, so the LV looks like a **D**. Tamponade: fluid all round, and the RV collapses in diastole [Rosen p. e24]. Drawn, not to scale.",
+       "alt": "Short-axis heart: normal, large PE with D-shaped left ventricle, and tamponade"
+      }
+     ]
+    },
+    {
+     "heading": "Respiratory system",
+     "bullets": [],
+     "blocks": [
+      {
+       "type": "table",
+       "title": "Lungs and pleura",
+       "headers": [
+        "Finding",
+        "Means"
+       ],
+       "rows": [
+        [
+         "Lung sliding, A-lines, seashore sign on M-mode",
+         "Normal, dry lung"
+        ],
+        [
+         "**No sliding, barcode sign, lung point**",
+         "Pneumothorax. Sensitivity 98%, against 76% for an AP X-ray [Tintinalli pp. 457, 458]. Only the lung point proves it"
+        ],
+        [
+         "**3 or more B-lines in one window, on both sides**",
+         "Pulmonary oedema; also fibrosis [Rosen p. e25]"
+        ],
+        [
+         "**Liver-like lung with moving air bronchograms**",
+         "Pneumonia [Rosen p. e19, e25]"
+        ],
+        [
+         "**Dark fluid above the diaphragm,** spine visible through it",
+         "Pleural effusion or haemothorax [Rosen p. e22]"
+        ],
+        [
+         "A-lines with a DVT in a breathless patient",
+         "Pulmonary embolism [Std]"
+        ]
+       ]
+      },
+      {
+       "type": "figure",
+       "title": "Lung ultrasound in M-mode",
+       "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 192\"><rect x=\"4\" y=\"26\" width=\"168\" height=\"126\" rx=\"6\" class=\"f-box\"/><path d=\"M12 36 H164\" class=\"f-line\"/><path d=\"M12 45 H164\" class=\"f-line\"/><path d=\"M12 54 H164\" class=\"f-line\"/><path d=\"M12 63 H164\" class=\"f-line\"/><path d=\"M12 72 H164\" class=\"f-line\"/><path d=\"M12 80 H164\" class=\"f-main\"/><path d=\"M13.4 87.7 h1.4 M18.6 87.7 h1.3 M27.5 88.8 h4.2 M35.8 87.3 h3.1 M42.8 87.1 h1.4 M51.8 88.9 h4.3 M63.2 87.4 h1.8 M71.1 89.1 h3.9 M82.4 88.3 h1.3 M90.1 87.0 h3.0 M98.5 89.3 h1.4 M107.2 87.4 h3.2 M117.9 89.1 h3.3 M128.4 87.7 h3.0 M137.5 87.0 h2.7 M144.7 86.6 h4.3 M152.2 87.3 h3.5 M14.8 94.5 h2.4 M21.2 92.1 h2.7 M30.0 92.6 h2.1 M38.8 93.2 h2.3 M48.6 91.7 h1.4 M54.2 93.3 h4.1 M62.4 92.0 h2.3 M70.1 93.6 h1.2 M78.7 93.7 h4.8 M91.3 92.4 h1.1 M100.2 92.7 h4.1 M112.0 94.0 h3.5 M120.0 92.8 h1.8 M125.4 94.4 h2.5 M132.6 91.6 h1.0 M137.5 92.6 h4.1 M146.1 94.4 h1.4 M152.6 91.7 h1.8 M157.7 93.5 h1.7 M12.2 97.2 h3.0 M23.2 98.1 h1.5 M31.6 99.5 h2.6 M39.6 97.7 h2.0 M44.7 97.2 h2.7 M54.9 98.0 h4.3 M62.3 97.2 h2.0 M68.4 99.1 h1.9 M74.0 99.3 h1.2 M81.1 97.7 h5.0 M93.5 98.9 h3.6 M103.9 96.8 h3.0 M110.9 99.2 h4.5 M123.0 98.5 h2.3 M132.4 98.9 h3.6 M141.6 98.6 h3.6 M149.5 99.4 h4.7 M157.6 99.4 h4.9 M12.3 101.9 h4.6 M24.7 101.7 h3.7 M32.2 103.2 h3.5 M42.5 102.2 h4.7 M50.2 101.5 h4.7 M62.3 103.9 h1.5 M70.7 103.2 h4.5 M82.6 103.5 h1.8 M89.0 103.8 h4.6 M98.9 101.6 h3.1 M105.2 103.0 h3.4 M115.9 101.9 h3.4 M124.2 103.1 h4.1 M131.3 104.0 h4.4 M139.1 102.6 h3.2 M149.2 102.2 h2.2 M156.9 101.8 h4.9 M15.7 108.0 h4.5 M25.4 108.8 h4.4 M33.2 107.1 h4.5 M42.2 107.8 h4.3 M53.6 109.1 h1.7 M59.1 108.0 h1.6 M65.4 109.2 h3.2 M75.1 107.4 h1.0 M81.9 108.6 h2.9 M90.3 107.2 h1.3 M98.8 108.8 h2.4 M109.1 108.5 h3.5 M118.7 109.2 h2.3 M126.3 107.4 h4.6 M138.3 108.3 h4.1 M147.6 108.8 h1.6 M154.0 106.9 h3.6 M12.9 112.0 h4.2 M24.6 113.2 h2.5 M31.8 111.8 h3.5 M40.3 112.0 h4.7 M51.4 112.4 h2.3 M56.8 114.3 h1.1 M65.0 113.9 h4.2 M77.0 113.3 h1.6 M84.1 114.3 h3.3 M94.2 111.9 h4.9 M105.3 113.7 h3.7 M115.1 112.4 h4.3 M127.1 113.3 h2.6 M137.2 112.4 h3.8 M145.2 113.4 h2.3 M155.4 112.7 h4.6 M16.9 117.7 h2.1 M22.1 118.1 h1.7 M30.3 117.6 h3.5 M41.5 117.0 h3.5 M48.4 119.5 h4.9 M60.8 117.4 h3.4 M67.7 117.2 h2.0 M77.4 118.8 h4.6 M85.7 117.4 h2.0 M95.4 118.9 h1.7 M103.5 119.4 h3.2 M111.0 117.0 h3.1 M117.5 117.4 h1.1 M122.3 119.5 h1.2 M128.0 118.6 h4.6 M139.2 119.4 h3.6 M150.2 118.2 h3.9 M16.3 123.0 h3.2 M23.3 123.0 h4.4 M31.0 124.1 h1.7 M37.0 123.5 h2.6 M46.9 122.7 h2.3 M54.3 124.1 h1.1 M58.5 122.0 h4.8 M67.1 124.0 h4.4 M75.7 122.9 h3.2 M85.5 124.0 h1.7 M95.2 124.3 h3.8 M106.7 124.0 h2.5 M116.4 121.8 h3.3 M125.9 122.4 h4.6 M136.7 123.3 h4.6 M144.5 122.3 h3.5 M155.3 122.4 h3.6 M15.8 129.0 h2.4 M25.6 129.1 h4.6 M36.4 128.3 h3.8 M45.9 127.6 h4.9 M54.2 128.0 h3.9 M63.8 127.2 h3.4 M71.2 128.8 h1.3 M80.0 126.9 h3.8 M91.7 128.0 h4.3 M99.0 128.4 h4.4 M109.5 128.7 h1.1 M113.7 126.9 h2.9 M121.5 128.7 h4.6 M133.1 127.7 h2.2 M141.3 127.7 h1.1 M150.3 129.1 h4.0 M158.8 128.9 h3.8 M14.6 131.6 h1.7 M23.8 132.3 h4.7 M35.3 133.4 h2.6 M45.1 133.4 h2.3 M51.7 131.6 h3.0 M59.0 134.2 h2.1 M64.8 131.8 h4.0 M76.8 131.8 h1.7 M82.5 133.5 h4.7 M94.7 131.8 h3.0 M102.4 134.5 h2.8 M109.1 134.0 h2.0 M114.6 132.4 h4.9 M125.3 134.2 h3.6 M132.4 132.0 h4.4 M143.3 133.8 h1.1 M148.3 131.6 h1.8 M154.8 134.4 h2.3 M14.2 137.0 h5.0 M23.2 139.4 h4.8 M34.5 136.7 h4.9 M46.9 138.5 h3.8 M57.9 137.1 h1.4 M63.0 138.1 h2.9 M71.7 138.7 h2.4 M81.3 136.6 h4.0 M89.1 137.2 h1.9 M96.8 138.4 h1.8 M103.3 138.6 h2.5 M113.5 137.5 h1.8 M123.2 136.6 h1.9 M129.0 138.7 h4.3 M141.0 136.6 h3.0 M148.5 137.7 h3.9 M156.1 137.9 h2.5 M14.7 141.6 h1.5 M23.1 142.8 h3.9 M30.6 143.2 h2.2 M40.3 144.4 h2.9 M48.9 143.3 h1.7 M56.6 143.7 h3.4 M63.1 143.9 h2.7 M69.5 142.0 h1.2 M75.1 142.4 h2.7 M84.0 142.5 h1.7 M92.1 144.4 h3.2 M103.0 142.5 h2.0 M110.7 142.6 h3.2 M121.2 142.9 h1.8 M126.6 143.3 h4.5 M139.0 143.6 h1.6 M146.6 144.0 h1.2 M155.2 144.3 h1.3 M15.6 147.3 h3.2 M22.1 149.1 h2.9 M29.0 147.3 h2.9 M38.4 149.2 h4.8 M47.7 146.5 h2.7 M56.0 149.0 h4.4 M63.7 146.7 h2.7 M71.6 147.4 h4.7 M83.5 149.0 h4.8 M92.3 149.3 h4.7 M105.0 146.5 h1.0 M110.5 147.8 h3.1 M117.0 148.5 h3.6 M126.7 148.1 h3.0 M136.2 147.8 h1.3 M141.2 148.8 h1.4 M147.2 147.3 h2.4 M155.5 148.4 h1.5\" class=\"f-line\"/><rect x=\"188\" y=\"26\" width=\"168\" height=\"126\" rx=\"6\" class=\"f-box\"/><path d=\"M196 36 H348\" class=\"f-line\"/><path d=\"M196 45 H348\" class=\"f-line\"/><path d=\"M196 54 H348\" class=\"f-line\"/><path d=\"M196 63 H348\" class=\"f-line\"/><path d=\"M196 72 H348\" class=\"f-line\"/><path d=\"M196 80 H348\" class=\"f-main\"/><path d=\"M196 89 H348\" class=\"f-line\"/><path d=\"M196 98 H348\" class=\"f-line\"/><path d=\"M196 107 H348\" class=\"f-line\"/><path d=\"M196 116 H348\" class=\"f-line\"/><path d=\"M196 125 H348\" class=\"f-line\"/><path d=\"M196 134 H348\" class=\"f-line\"/><path d=\"M196 143 H348\" class=\"f-line\"/><text x=\"88\" y=\"17\" class=\"f-h f-mid f-t-good\">Seashore: sliding</text><text x=\"272\" y=\"17\" class=\"f-h f-mid f-t-bad\">Barcode: no sliding</text><text x=\"88\" y=\"168\" class=\"f-s f-mid\">waves above the pleura,</text><text x=\"88\" y=\"183\" class=\"f-s f-mid\">sand below: lung moves</text><text x=\"272\" y=\"168\" class=\"f-s f-mid\">lines all the way down:</text><text x=\"272\" y=\"183\" class=\"f-s f-mid\">pneumothorax likely</text></svg>",
+       "caption": "Sliding seen at a point excludes a pneumothorax **at that point**. The **lung point**, where sliding comes and goes, marks its edge [Rosen p. e25, e26].",
+       "alt": "M-mode of normal lung with the seashore sign, and pneumothorax with the barcode sign"
+      }
+     ]
+    },
+    {
+     "heading": "Limits",
+     "bullets": [
+      "**Never delay treatment for a scan.** Decompress a clinical tension pneumothorax.",
+      "**It rules in better than it rules out.** Not seeing a flap does not exclude dissection [Rosen p. 996], and a normal RV does not exclude a small embolism.",
+      "**Absent sliding** also occurs with adhesions, bullae and intubation of the other main bronchus [Rosen p. e25].",
+      "Quality depends on the operator, obesity and air under the skin."
+     ],
+     "blocks": []
+    }
+   ],
+   "traps": [
+    {
+     "trap": "No lung sliding, so insert a chest drain.",
+     "truth": "Look for the lung point and at the patient first."
+    }
+   ],
+   "followups": [],
+   "guideline_changes": [],
+   "to_check": [],
+   "doctor_checked": false,
+   "source_pages": [
+    {
+     "book": "rosen",
+     "pdf": 1160,
+     "printed": "996"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2888,
+     "printed": "e19"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2891,
+     "printed": "e22"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2892,
+     "printed": "e23"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2893,
+     "printed": "e24"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2894,
+     "printed": "e25"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2895,
+     "printed": "e26"
+    },
+    {
+     "book": "rosen",
+     "pdf": 2896,
+     "printed": "e27"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 502,
+     "printed": "457"
+    },
+    {
+     "book": "tintinalli",
+     "pdf": 503,
+     "printed": "458"
+    }
+   ]
+  }
+ ]
+}
