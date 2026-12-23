@@ -1,4 +1,4 @@
-# PYQ Source Tracer
+# Golden Hour
 
 Personal study intelligence tool that scans reference books/PDFs and Past Year Question (PYQ) papers, traces exactly where each question originated (book, chapter, printed page, and highlighted quote), and tracks **how many times a question or concept has appeared across years**.
 

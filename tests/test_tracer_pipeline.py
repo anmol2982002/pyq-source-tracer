@@ -16,6 +16,7 @@ from app.brain.tracer import SourceTracer
 from app.ingestion.pdf_scanner import scan_book_pdf
 from app.ingestion.pyq_scanner import extract_text_from_question_image, scan_pyq_pdf
 from app.storage.db import Database
+from fake_ai import FakeAI, find
 
 
 @pytest.fixture(autouse=True)
@@ -307,7 +308,7 @@ def test_fastapi_endpoints_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
     client = TestClient(app_main.app)
     assert client.get("/api/health").json()["ok"] is True
-    assert "PYQ Source Tracer" in client.get("/").text
+    assert "Golden Hour" in client.get("/").text
 
     # Trace all via endpoint / direct
     qs = client.get("/api/questions").json()
@@ -389,6 +390,16 @@ def test_ai_tutor_and_paraphrase_rescue(tmp_path: Path, monkeypatch: pytest.Monk
 
     llm_calls = []
 
+    def write(blocks: dict[str, str]) -> dict:
+        sid = find(blocks, "repo rate")
+        return {
+            "opening": f"Central banks raise the policy repo rate to curb inflation [{sid}].",
+            "sections": [{"heading": "Mechanism", "points": [f"**Repo rate** rise absorbs excess liquidity [{sid}]"]}],
+        }
+
+    # The first model is overloaded, so the next one in line must write the answer
+    answer_ai = FakeAI(["Mechanism"], ["repo rate"], write, fail_models=("gemini-2.5-flash",))
+
     def fake_invoke_single(provider: str, model: str, prompt: str, settings, max_tokens: int = 1600):
         llm_calls.append((provider, model, prompt))
         if "Rewrite the core concept" in prompt:
@@ -404,25 +415,7 @@ def test_ai_tutor_and_paraphrase_rescue(tmp_path: Path, monkeypatch: pytest.Monk
                     "explanation": "Explains how central bank rate hikes tighten liquidity during inflation.",
                 }
             )
-        if "EXAM-ORIENTED ANSWER" in prompt:
-            # Verify fallback chain: simulate 503 on gemini-2.5-flash, succeed on gemma-4-31b-it
-            if model == "gemini-2.5-flash":
-                raise RuntimeError("503 UNAVAILABLE")
-            return json.dumps(
-                {
-                    "summary": "Central banks raise policy repo rates to curb inflation by draining excess liquidity.",
-                    "sections": [
-                        {
-                            "heading": "Mechanism of Monetary Tightening",
-                            "bullets": ["Increase repo rate to absorb excess banking liquidity [p. 2]."],
-                            "citations": ["2"],
-                        }
-                    ],
-                    "pearls": ["Opposite occurs in slowdown: cut repo rate and CRR [p. 2]."],
-                    "citations": ["2"],
-                }
-            )
-        return None
+        return answer_ai(provider, model, prompt, settings, max_tokens)
 
     monkeypatch.setattr(llm_ver, "_invoke_single", fake_invoke_single)
 
@@ -439,8 +432,8 @@ def test_ai_tutor_and_paraphrase_rescue(tmp_path: Path, monkeypatch: pytest.Monk
     assert ans1.status_code == 200
     a_json = ans1.json()
     assert "Central banks" in a_json["summary"]
-    assert a_json["model"] == "gemma-4-31b-it"
-    assert a_json["sections"][0]["citations"][0]["pdf_page"] == 4
+    assert a_json["model"] == "gemini-3.5-flash"
+    assert 4 in [c["pdf_page"] for c in a_json["citations"]]
 
     calls_before_cache = len(llm_calls)
     ans2 = client.post(f"/api/questions/{qid}/ai-answer")
@@ -544,33 +537,29 @@ def test_multi_aspect_highlighting_and_complete_answer(tmp_path: Path, monkeypat
     assert all(st["covered"] is True for st in intel["subtasks"])
     assert all(len(st.get("hits", [])) >= 1 for st in intel["subtasks"])
 
-    # Verify AI prompt receives ALL mandatory aspects and adjacent page 2 glucagon context
-    captured_prompts: list[str] = []
+    # The writer is given every asked part, and the treatment that carries on over the page
+    def write(blocks: dict[str, str]) -> dict:
+        first, second = find(blocks, "tryptase"), find(blocks, "glucagon")
+        return {
+            "opening": "",
+            "sections": [
+                {"heading": "Clinical features", "points": [f"**Skin:** hives and angioedema [{first}]"]},
+                {"heading": "Diagnosis", "points": [f"**Clinical**, supported by serum tryptase [{first}]"]},
+                {"heading": "Treatment", "points": [f"**IM epinephrine 0.3 to 0.5 mg** [{find(blocks, '0.5 mg')}]",
+                                                    f"**Glucagon** if beta-blocked [{second}]"]},
+            ],
+        }
 
-    def fake_llm(provider: str, model: str, prompt: str, settings: UserSettings, max_tokens: int = 1800) -> str:
-        captured_prompts.append(prompt)
-        return json.dumps(
-            {
-                "summary": "Anaphylaxis is a rapidly fatal hypersensitivity reaction treated first-line with IM epinephrine.",
-                "sections": [
-                    {"heading": "Clinical Features", "bullets": ["Urticaria, stridor, wheezing, hypotension [p. 1]."], "citations": ["1"]},
-                    {"heading": "Diagnosis", "bullets": ["Clinical criteria + serum tryptase [p. 1]."], "citations": ["1"]},
-                    {"heading": "Treatment", "bullets": ["IM epinephrine 0.3-0.5 mg [p. 1]; glucagon if beta-blocked [p. 2]."], "citations": ["1", "2"]},
-                ],
-                "pearls": ["Epinephrine is the only mortality-reducing first-line therapy [p. 1]."],
-                "citations": ["1", "2"],
-            }
-        )
-
-    import json
-    monkeypatch.setattr(llm_ver, "_invoke_single", fake_llm)
+    parts = ["Clinical features", "Diagnosis", "Treatment"]
+    fake = FakeAI(parts, ["anaphylaxis"], write)
+    monkeypatch.setattr(llm_ver, "_invoke_single", fake)
     settings = UserSettings(gemini_api_key="test-key", groq_api_key="")
     note = generate_exam_answer(q, maps, db, settings)
-    assert captured_prompts
-    assert "MANDATORY PARTS TO ANSWER COMPLETELY" in captured_prompts[0]
-    assert "Management / Treatment" in captured_prompts[0]
-    assert "glucagon" in captured_prompts[0].lower()
-    assert len(note["sections"]) == 3
+    prompt = fake.prompts["write"][0]
+    assert all(p in prompt for p in parts)
+    assert "glucagon" in prompt.lower()
+    assert "About 200 words" in prompt
+    assert [sec["heading"] for sec in note["sections"]] == parts
 
 
 def test_permanent_edits_and_sync_preservation(tmp_path: Path, monkeypatch) -> None:
@@ -619,43 +608,26 @@ def test_permanent_edits_and_sync_preservation(tmp_path: Path, monkeypatch) -> N
     main_mod._OPEN_DOCS.clear()
     main_mod._PAGE_CROP_CACHE.clear()
 
-    def fake_llm(provider: str, model: str, prompt: str, settings: UserSettings, max_tokens: int = 1800) -> str:
-        return json.dumps(
-            {
-                "summary": "Initial dextrose resuscitation followed by etiology-specific reversal.",
-                "sections": [
-                    {"heading": "Initial Resuscitation", "bullets": ["IV dextrose 25 g [p. 1]."], "citations": ["1"]}
-                ],
-                "tables": [
-                    {
-                        "title": "Hypoglycemia Agents",
-                        "headers": ["Agent", "Dose"],
-                        "rows": [["Dextrose 50%", "25-50 mL IV"], ["Octreotide", "50 mcg SC"]],
-                        "citations": ["1", "2"],
-                    }
-                ],
-                "flowchart_steps": [
-                    {"step": "1", "title": "Check Capillary Glucose", "detail": "< 70 mg/dL confirms hypoglycemia", "branch": ""},
-                    {"step": "2", "title": "Administer Dextrose", "detail": "IV 50% dextrose 25-50 mL", "branch": "If sulfonylurea -> Octreotide"},
-                ],
-                "pearls": ["Add thiamine before glucose in malnourished patients."],
-                "citations": ["1", "2"],
-            }
-        )
+    def write(blocks: dict[str, str]) -> dict:
+        sid = find(blocks, "dextrose")
+        return {
+            "opening": f"Dextrose first, then treat the cause [{sid}].",
+            "sections": [{"heading": "Initial treatment", "points": [f"**IV 50% dextrose** 25 to 50 mL [{sid}]"]}],
+            "recall": ["IV 50% dextrose first"],
+        }
 
-    monkeypatch.setattr(llm_ver, "_invoke_single", fake_llm)
+    monkeypatch.setattr(llm_ver, "_invoke_single", FakeAI(["Treatment"], ["hypoglycemia"], write))
     monkeypatch.setattr(UserSettings, "load", classmethod(lambda cls: UserSettings(gemini_api_key="test-key", groq_api_key="")))
 
     client = TestClient(main_mod.app)
     traced = client.post(f"/api/questions/{qid}/trace").json()
     mid = traced["mappings"][0]["id"]
 
-    # Generate structured AI response (includes tables + flowchart)
+    # Generate structured AI response from the book
     ans_res = client.post(f"/api/questions/{qid}/ai-answer")
     assert ans_res.status_code == 200
     ans_data = ans_res.json()
-    assert len(ans_data["tables"]) == 1
-    assert len(ans_data["flowchart_steps"]) == 2
+    assert "25 to 50 mL" in ans_data["sections"][0]["bullets"][0]
     assert ans_data["is_edited"] is False
 
     # Permanent manual edit on AI response
@@ -671,7 +643,7 @@ def test_permanent_edits_and_sync_preservation(tmp_path: Path, monkeypatch) -> N
     edited_ai = edit_ai.json()
     assert edited_ai["is_edited"] is True
     assert edited_ai["summary"] == "Custom permanent hypoglycemia protocol summary."
-    assert len(edited_ai["flowchart_steps"]) == 2  # preserved across section edit
+    assert edited_ai["quick_revision"] == ["IV 50% dextrose first"]  # preserved across section edit
 
     # Permanent manual edit on Textbook Source moving quote to page 2
     edit_src = client.patch(
@@ -702,7 +674,8 @@ def test_permanent_edits_and_sync_preservation(tmp_path: Path, monkeypatch) -> N
 def test_visual_extraction_crop_and_conditional_visibility(tmp_path: Path, monkeypatch) -> None:
     import io
     from app import main as main_mod
-    from app.brain.visuals import extract_question_visuals
+    from app.brain import llm_verifier as llm_ver
+    from app.config import UserSettings
 
     pdf_path = tmp_path / "visuals_book.pdf"
     doc = pymupdf.open()
@@ -780,23 +753,63 @@ def test_visual_extraction_crop_and_conditional_visibility(tmp_path: Path, monke
     main_mod._PAGE_CROP_CACHE.clear()
     client = TestClient(main_mod.app)
 
-    plain_detail = client.post(f"/api/questions/{q_plain_id}/trace").json()
-    assert plain_detail["visuals"] == [], "Text-only question must have zero visuals"
+    def write(blocks: dict[str, str]) -> dict:
+        figs = [i for i in blocks if i.startswith("F")]
+        text = next(i for i in blocks if i.startswith("S"))
+        return {"opening": "", "sections": [{"heading": "Answer", "points": [f"**Key point** [{text}]"], "figures": figs}]}
 
-    algo_detail = client.post(f"/api/questions/{q_algo_id}/trace").json()
-    visuals = algo_detail["visuals"]
-    assert visuals, "Algorithm question must surface textbook Figure 24-2"
-    titles = " | ".join(v["title"] for v in visuals)
-    assert "ventricular fibrillation" in titles.lower()
-    assert "foot ulcer" not in titles.lower(), "Off-topic adjacent table must be filtered out"
+    monkeypatch.setattr(UserSettings, "load", classmethod(lambda cls: UserSettings(gemini_api_key="k", groq_api_key="")))
+    monkeypatch.setattr(llm_ver, "_invoke_single", FakeAI(["Beck triad"], ["beck triad"], write))
+    plain = client.post(f"/api/questions/{q_plain_id}/ai-answer").json()
+    assert plain["figures"] == [], "A text-only question must have no figures"
 
-    # Crop image endpoint must render real JPEG bytes
-    crop_resp = client.get(visuals[0]["image_url"])
+    algo_ai = FakeAI(["Algorithm"], ["ventricular fibrillation"], write)
+    monkeypatch.setattr(llm_ver, "_invoke_single", algo_ai)
+    algo = client.post(f"/api/questions/{q_algo_id}/ai-answer").json()
+    assert "foot ulcer" in algo_ai.prompts["select"][0].lower(), "The table beside it is only a candidate"
+    assert [f["label"].upper() for f in algo["figures"]] == ["FIGURE 24-2"]
+
+    crop_resp = client.get(algo["figures"][0]["image_url"])
     assert crop_resp.status_code == 200
     assert crop_resp.headers["content-type"] == "image/jpeg"
     img = Image.open(io.BytesIO(crop_resp.content))
     assert img.width > 50 and img.height > 30
-    assert extract_question_visuals(test_db.get_question(q_plain_id), plain_detail["mappings"], test_db)[0] == []
+
+    # Editing the text keeps the book figure; the page itself no longer sends separate visuals
+    edited = client.patch(
+        f"/api/questions/{q_algo_id}/ai-answer",
+        json={"summary": "Mine", "sections": [{"heading": "Answer", "bullets": ["x"]}], "pearls": []},
+    ).json()
+    assert len(edited["figures"]) == 1
+    assert "visuals" not in client.get(f"/api/questions/{q_algo_id}").json()
+
+
+def test_book_table_is_cropped_to_its_own_panel(tmp_path: Path) -> None:
+    """Two shaded tables side by side stay separate, and a sentence that mentions a figure is not a caption."""
+    from app.brain.visuals import page_visual_candidates
+
+    pdf_path = tmp_path / "panels.pdf"
+    doc = pymupdf.open()
+    pg = doc.new_page(width=595, height=842)
+    for x0, label, rows in ((45, "TABLE 17-13 Causes of Hypokalemia", ["Vomiting", "Diuretics", "Alkalosis"]),
+                            (310, "TABLE 17-14 Causes of Hyperkalemia", ["Renal failure", "Crush injury", "Acidosis"])):
+        shape = pg.new_shape()
+        shape.draw_rect(pymupdf.Rect(x0, 100, x0 + 240, 260))
+        shape.finish(color=None, fill=(0.9, 0.93, 0.97))
+        shape.commit()
+        pg.insert_text((x0 + 8, 118), label, fontsize=9.5)
+        for i, row in enumerate(rows):
+            pg.insert_text((x0 + 8, 150 + 26 * i), row, fontsize=9)
+    pg.insert_textbox(pymupdf.Rect(45, 400, 285, 470), "Figure 7-3), which shows the waveform, is discussed in the text.", fontsize=9)
+    doc.save(str(pdf_path))
+    doc.close()
+
+    db = Database(tmp_path / "panels.db")
+    scan_book_pdf(pdf_path, db)
+    found = page_visual_candidates(db, db.list_books()[0], 1)
+    assert not [c for c in found if "7-3" in c["label"]]
+    boxes = {c["label"].upper(): c["bbox"] for c in found}
+    assert boxes["TABLE 17-13"][2] < 0.51 and boxes["TABLE 17-14"][0] > 0.49
 
 
 def test_share_passcode_auth_roles_and_path_redaction(tmp_path: Path, monkeypatch) -> None:

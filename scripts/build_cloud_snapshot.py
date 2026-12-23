@@ -79,6 +79,18 @@ def _collect_target_pages(src_conn: sqlite3.Connection) -> list[tuple[int, int, 
             seen.add(key)
             ordered.append((key[0], key[1], 0))
 
+    # Pages of the book tables and figures placed in stored answers, wherever they were found
+    for (extras,) in src_conn.execute("SELECT extras_json FROM question_ai_notes WHERE extras_json LIKE '%figures%'"):
+        try:
+            figures = (json.loads(extras) or {}).get("figures") or []
+        except (TypeError, ValueError):
+            continue
+        for f in figures:
+            key = (int(f.get("book_id") or 0), int(f.get("pdf_page") or 0))
+            if all(key) and key not in seen:
+                seen.add(key)
+                ordered.append((key[0], key[1], 0))
+
     return ordered
 
 

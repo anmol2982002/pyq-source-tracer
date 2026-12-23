@@ -31,7 +31,6 @@ from app.brain.ssc_studio import (
 )
 from app.brain.summaries import get_summary, list_summaries
 from app.brain.tracer import SourceTracer
-from app.brain.visuals import extract_question_visuals
 from app.brain.viva import get_viva, list_viva
 from app.config import (
     BOOKS_DIR,
@@ -1045,14 +1044,6 @@ def _hydrate_question_response(
     for m in mappings:
         if m.get("book_id") and m.get("pdf_page"):
             m["page_pyq_summary"] = db.get_page_pyq_summary(int(m["book_id"]), int(m["pdf_page"]))
-    try:
-        visuals, visuals_by_mid = extract_question_visuals(q, mappings, db, max_visuals=6)
-    except Exception:
-        visuals, visuals_by_mid = [], {}
-    for m in mappings:
-        mid = m.get("id")
-        m["visuals"] = visuals_by_mid.get(int(mid), []) if mid else []
-
     similar = find_similar_pyqs(q, db, exclude_question_id=exclude_qid)
     intel = enrich_question_intel(q, mappings)
     ai_note = db.get_question_ai_note(exclude_qid) if exclude_qid else None
@@ -1060,7 +1051,6 @@ def _hydrate_question_response(
     return {
         "question": q,
         "mappings": mappings,
-        "visuals": visuals,
         "frequency": similar,
         "intel": intel,
         "ai_note": ai_note,
@@ -1152,7 +1142,7 @@ def generate_question_ai_answer(question_id: int, refresh: bool = False) -> dict
     settings = UserSettings.load()
     mappings = db.get_question_mappings(question_id)
     try:
-        res = generate_exam_answer(q, mappings, db, settings)
+        res = generate_exam_answer(q, mappings, db, settings, tracer=tracer)
         schedule_hf_edit_backup(db)
         return res
     except ValueError as exc:
@@ -1237,6 +1227,7 @@ def generate_question_quiz_endpoint(question_id: int, req: TopicQuizGenerateRequ
             ai_note=ai_note,
             count=req.count,
             difficulty=req.difficulty,
+            tracer=tracer,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -1283,7 +1274,7 @@ def batch_ai_enhance(req: BatchAiRequest) -> dict[str, Any]:
                 try:
                     if req.mode == "answers":
                         maps = db.get_question_mappings(int(q["id"]))
-                        generate_exam_answer(q, maps, db, settings)
+                        generate_exam_answer(q, maps, db, settings, tracer=tracer)
                     else:
                         tracer.trace_question(q, save_to_db=True, force_ai=True)
                     ok_cnt += 1

@@ -9,8 +9,6 @@ from urllib.parse import urlencode
 
 import pymupdf
 
-from app.brain.decomposer import extract_anchors, extract_content_tokens
-from app.brain.question_intel import extract_subject_tokens
 from app.config import LOW_MEMORY_MODE, resolve_book_path
 from app.storage.cloud_backup import ensure_book_pdf_from_hf
 from app.storage.db import Database
@@ -19,16 +17,15 @@ CAPTION_RE = re.compile(
     r"(?:^|\b)(Fig(?:ure)?|Table|Box|Algorithm|Flowchart|Panel)\s+(\d+(?:[\.\-]\d+)*(?:[A-Za-z])?)\b([^\n]{0,200})",
     re.IGNORECASE,
 )
-REF_MENTION_RE = re.compile(
-    r"(?:\(|(?:see|in|per|from|shows?|shown|illustrated|summarized|outlined|refer\s+to|listed\s+in)\s+)"
-    r"((?:Fig(?:ure)?|Table|Box|Algorithm|Flowchart)\s+\d+(?:[\.\-]\d+)*)",
-    re.IGNORECASE,
-)
 FLOWCHART_CUE_RE = re.compile(
     r"\b(?:algorithm|flowchart|flow\s+diagram|pathway|resuscitation|decision\s+tree|management\s+protocol|stepwise)\b",
     re.IGNORECASE,
 )
 TOC_DOTS_RE = re.compile(r"\.{5,}")
+# "Figure 7-3), making detection..." is a sentence that mentions a figure, not the figure's caption
+PROSE_CAPTION_RE = re.compile(r"^(?:Fig(?:ure|\.)?|Table|Box|Algorithm|Flowchart)\s*[\d.\-A-Za-z]*\s*[),;\]]", re.IGNORECASE)
+
+FOOTNOTE_RE = re.compile(r"^(?:[*†‡§¶]|[a-e]\s?[A-Z]|Abbreviations?\b|Data from|Adapted|Modified|Note|Source|Reproduced|From )")
 
 _VIS_DOC_LOCK = threading.Lock()
 _VIS_DOCS: dict[str, pymupdf.Document] = {}
@@ -152,6 +149,49 @@ def _merge_graphic_rects(rects: list[list[float]]) -> list[list[float]]:
     return merged
 
 
+def _page_panels(pg: pymupdf.Page, pw: float, ph: float) -> list[list[float]]:
+    """Shaded blocks on the page. Both books print every table and box on its own shaded panel."""
+    panels: list[list[float]] = []
+    try:
+        drawings = pg.get_drawings()
+    except Exception:
+        return []
+    for g in drawings:
+        fill, r = g.get("fill"), g["rect"]
+        if not fill or min(fill) > 0.985 or r.width < 0.18 * pw or r.height < 0.008 * ph:
+            continue
+        if r.width * r.height > 0.93 * pw * ph:  # page background
+            continue
+        panels.append([max(0.0, r.x0 / pw), max(0.0, r.y0 / ph), min(1.0, r.x1 / pw), min(1.0, r.y1 / ph)])
+    return panels
+
+
+def _table_panel_box(cap: list[float], panels: list[list[float]], blocks: list[Any], pw: float, ph: float) -> list[float] | None:
+    """Exact frame of the table under a caption: its title bar, the panels stacked below it, and its footnote."""
+    cx, cy = (cap[0] + min(cap[2], cap[0] + 0.12)) / 2, (cap[1] + cap[3]) / 2
+    seed = [p for p in panels if p[0] - 0.01 <= cx <= p[2] + 0.01 and p[1] - 0.012 <= cy <= p[3]]
+    seed += [p for p in panels if p not in seed and p[0] - 0.02 <= cx <= p[2] and 0 <= p[1] - cap[3] <= 0.02]
+    if not seed:
+        return None
+    box = list(min(seed, key=lambda p: abs(p[1] - cap[1])))
+    grew = True
+    while grew:
+        grew = False
+        for p in panels:
+            same_column = abs(p[0] - box[0]) <= 0.015 and abs(p[2] - box[2]) <= 0.015
+            if same_column and p[3] > box[3] + 0.002 and p[1] <= box[3] + 0.012:
+                box[3], grew = p[3], True
+    if box[3] - box[1] < 0.035:
+        return None  # only a title bar
+    box = _union_box(box, cap) if cap[2] <= box[2] + 0.02 else box
+    for b in blocks:
+        x0, y0, x1, y1, txt = b[0] / pw, b[1] / ph, b[2] / pw, b[3] / ph, str(b[4]).strip()
+        if box[0] - 0.01 <= x0 and x1 <= box[2] + 0.02 and -0.006 <= y0 - box[3] <= 0.014 and y1 - y0 <= 0.07:
+            if FOOTNOTE_RE.match(txt):
+                box[3] = min(1.0, y1 + 0.005)  # room for letters that hang below the line
+    return box
+
+
 def _build_crop_url(book_id: int, pdf_page: int, bbox: list[float]) -> str:
     pad_box = [
         round(max(0.0, bbox[0] - 0.012), 4),
@@ -199,6 +239,7 @@ def _extract_page_candidates(
     page_captions: list[dict[str, Any]] = []
     graphic_boxes: list[list[float]] = []
     inner_text_cache: dict[tuple[float, float, float, float], str] = {}
+    framed_tables: list[tuple[dict[str, Any], list[float], str]] = []
 
     with _VIS_DOC_LOCK:
         doc = _open_doc_locked(file_path)
@@ -220,8 +261,10 @@ def _extract_page_candidates(
                     if not has_flowchart_cue and FLOWCHART_CUE_RE.search(txt):
                         has_flowchart_cue = True
                     m = CAPTION_RE.search(txt)
-                    if m and (m.start() <= 6 or len(txt) <= 220):
+                    if m and m.start() <= 6:
                         cap_str = (m.group(1) + " " + m.group(2) + (m.group(3) or "")).strip()
+                        if PROSE_CAPTION_RE.match(cap_str):
+                            continue
                         cb = [
                             max(0.0, blk[0] / pw),
                             max(0.0, blk[1] / ph),
@@ -238,6 +281,16 @@ def _extract_page_candidates(
                         )
             except Exception:
                 pass
+
+            table_caps = [c for c in page_captions if c["kind_word"] in {"table", "box"}]
+            if table_caps:
+                panels = _page_panels(pg, pw, ph)
+                text_blocks = [b for b in pg.get_text("blocks") if len(b) >= 5 and isinstance(b[4], str)]
+                for cap in table_caps:
+                    box = _table_panel_box(cap["bbox"], panels, text_blocks, pw, ph)
+                    if box and not any(_bbox_iou_or_overlap(box, fb) >= 0.9 for _, fb, _ in framed_tables):
+                        clip = pymupdf.Rect(box[0] * pw, box[1] * ph, box[2] * pw, box[3] * ph)
+                        framed_tables.append((cap, box, re.sub(r"\s+", " ", pg.get_text("text", clip=clip)).strip()))
 
             raw_rects: list[list[float]] = []
             # Raster figures/images (~1-4 ms)
@@ -304,16 +357,42 @@ def _extract_page_candidates(
             return page_captions[best_i]
         return None
 
-    # Emit structured + cropped visuals for DB tables
+    # Tables and boxes framed by their own printed panel: exact crop and clean text
+    for cap, box, txt in framed_tables:
+        used_caps.add(page_captions.index(cap))
+        candidates.append(
+            {
+                "book_id": book_id,
+                "book_title": book.get("title") or "Textbook",
+                "pdf_page": pdf_page,
+                "printed_page": printed_page or str(pdf_page),
+                "kind": "table",
+                "label": cap["label"],
+                "title": cap["caption"][:200],
+                "bbox": box,
+                "image_url": _build_crop_url(book_id, pdf_page, box),
+                "search_text": txt[:2400],
+                "table_data": None,
+            }
+        )
+
+    # Tables found at indexing time that have no such panel
     for tc in table_chunks:
         tb = list(tc.get("bbox") or [0.05, 0.05, 0.95, 0.5])
+        if any(_bbox_iou_or_overlap(tb, box) >= 0.3 for _, box, _ in framed_tables):
+            continue
         if (tb[2] - tb[0]) * (tb[3] - tb[1]) < 0.015:
             continue
         cap = _nearest_caption(tb, prefer_table=True)
         # Union with overlapping graphic border if one wraps the table cleanly
+        other_caps = [c["bbox"] for c in page_captions if c is not cap]
         for gb in graphic_boxes:
-            if _bbox_iou_or_overlap(tb, gb) >= 0.45:
-                tb = _union_box(tb, gb)
+            if _bbox_iou_or_overlap(tb, gb) < 0.45:
+                continue
+            # A frame that also holds another table's caption would pull that table into this crop
+            if any(_bbox_iou_or_overlap(oc, gb) >= 0.5 and _bbox_iou_or_overlap(oc, tb) < 0.5 for oc in other_caps):
+                continue
+            tb = _union_box(tb, gb)
         if cap:
             tb = _union_box(tb, cap["bbox"])
         parsed_tbl = _parse_table_chunk_rows(tc.get("content") or "")
@@ -408,133 +487,13 @@ def _extract_page_candidates(
     return candidates
 
 
-def extract_question_visuals(
-    question: dict[str, Any],
-    mappings: list[dict[str, Any]],
-    db: Database,
-    max_visuals: int = 6,
-) -> tuple[list[dict[str, Any]], dict[int, list[dict[str, Any]]]]:
-    """
-    Finds topic-relevant textbook diagrams, flowcharts, and tables on the question's matched pages
-    (and adjacent Rank #1 continuation page when helpful). Filters out off-topic neighboring tables.
-    """
-    valid_maps = [m for m in mappings if m.get("match_type") != "not_found" and m.get("book_id") and m.get("pdf_page")]
-    if not valid_maps:
-        return [], {}
-
-    stem = str(question.get("stem") or question.get("raw_text") or "")
-    subject_tokens = [s.lower() for s in extract_subject_tokens(stem)]
-    stem_tokens = [t.lower() for t in extract_content_tokens(stem)]
-    anchors = [a.lower() for a in extract_anchors(stem)]
-
-    # Explicitly cited Figure / Table / Box references inside the question stem or prose callouts
-    explicit_refs: set[str] = set()
-    bare_ref_re = re.compile(r"\b(?:Fig(?:ure)?|Table|Box|Algorithm|Flowchart)\s+\d+(?:[\.\-]\d+)*", re.IGNORECASE)
-    for rm in bare_ref_re.findall(stem):
-        explicit_refs.add(re.sub(r"\s+", " ", rm.lower()).replace("fig.", "figure"))
-    for m in valid_maps[:2]:
-        prose_src = f"{m.get('matched_quote', '')} {m.get('chunk_content', '')}"
-        for rm in REF_MENTION_RE.findall(prose_src):
-            explicit_refs.add(re.sub(r"\s+", " ", rm.lower()).replace("fig.", "figure"))
-
-    # Collect target (book_id, pdf_page, mapping_id_list) from strong matches + Rank 1 aspects
-    pages_order: list[tuple[int, int]] = []
-    map_ids_by_page: dict[tuple[int, int], list[int]] = {}
-    rank1 = valid_maps[0]
-    r1_conf = float(rank1.get("confidence") or 0.0)
-    for mi, m in enumerate(valid_maps[:3]):
-        # Only pull Rank 2/3 pages if reasonably close to Rank 1 confidence
-        if mi > 0 and float(m.get("confidence") or 0.0) < max(0.70, r1_conf - 0.12):
-            continue
-        key = (int(m["book_id"]), int(m["pdf_page"]))
-        if key not in map_ids_by_page:
-            pages_order.append(key)
-            map_ids_by_page[key] = []
-        if m.get("id"):
-            map_ids_by_page[key].append(int(m["id"]))
-
-    # Also include distinct aspect pages in part_breakdown + Rank 1's next page (tables/algorithms often land p+1)
-    r1_book = int(rank1["book_id"])
-    r1_page = int(rank1["pdf_page"])
-    for pb in (rank1.get("part_breakdown") or []):
-        if pb.get("book_id") and pb.get("pdf_page"):
-            k = (int(pb["book_id"]), int(pb["pdf_page"]))
-            if k not in map_ids_by_page:
-                pages_order.append(k)
-                map_ids_by_page[k] = []
-
-    next_key = (r1_book, r1_page + 1)
-    if next_key not in map_ids_by_page:
-        pages_order.append(next_key)
-        map_ids_by_page[next_key] = []
-
-    book_cache: dict[int, dict[str, Any]] = {}
-    all_visuals: list[dict[str, Any]] = []
-    by_mapping_id: dict[int, list[dict[str, Any]]] = {}
-    seen_keys: set[tuple[int, int, str]] = set()
-
-    for bid, pdf_p in pages_order[:5]:
-        if bid not in book_cache:
-            b = db.get_book(bid)
-            if not b:
-                continue
-            book_cache[bid] = b
-        book = book_cache[bid]
-        pr_page = str(int(pdf_p) + int(book.get("page_offset") or 0))
-        if int(pr_page) <= 0:
-            pr_page = str(pdf_p)
-
-        cands = db.get_precomputed_page_visuals(bid, pdf_p)
-        if cands is None:
-            chunks = db.get_chunks_in_page_range(bid, pdf_p, pdf_p)
-            cands = _extract_page_candidates(book, pdf_p, pr_page, chunks)
-        is_exact_mapped_page = bool(map_ids_by_page.get((bid, pdf_p)))
-
-        for c in cands:
-            stxt = (c["search_text"] or "").lower()
-            lbl_norm = c["label"].lower().replace("fig.", "figure")
-            is_explicit_ref = lbl_norm in explicit_refs or any(lbl_norm in er or er in lbl_norm for er in explicit_refs)
-            subj_hits = sum(1 for tok in subject_tokens if re.search(rf"\b{re.escape(tok)}", stxt))
-            anc_hits = sum(1 for anc in anchors if len(anc) >= 4 and anc in stxt)
-            tok_hits = sum(1 for tok in stem_tokens if re.search(rf"\b{re.escape(tok)}", stxt))
-
-            # Strict relevance filter:
-            # Keep if explicitly cited ("see Fig 5.1"), strongly matches question subject/anchor tokens,
-            # or matches multiple core stem tokens cleanly on an exact mapped page.
-            min_subj = 2 if len(subject_tokens) >= 2 and not is_exact_mapped_page else 1
-            if is_explicit_ref:
-                rel = 1.0
-            elif subj_hits >= min_subj or anc_hits >= 1:
-                rel = 0.85 if is_exact_mapped_page else 0.72
-            elif c["kind"] in {"diagram", "flowchart"} and is_exact_mapped_page and tok_hits >= 2:
-                rel = 0.65
-            elif tok_hits >= 2 and is_exact_mapped_page:
-                rel = 0.60
-            else:
-                continue
-
-            uniq = (bid, pdf_p, c["label"] + ":" + c["title"][:40])
-            if uniq in seen_keys:
-                continue
-            seen_keys.add(uniq)
-
-            vis_item = {
-                "book_id": bid,
-                "book_title": book["title"],
-                "pdf_page": pdf_p,
-                "printed_page": pr_page,
-                "kind": c["kind"],
-                "label": c["label"],
-                "title": c["title"],
-                "bbox": c["bbox"],
-                "image_url": c["image_url"],
-                "table_data": c["table_data"],
-                "relevance": rel,
-                "is_explicit_ref": is_explicit_ref,
-            }
-            all_visuals.append(vis_item)
-            for mid in map_ids_by_page.get((bid, pdf_p), []):
-                by_mapping_id.setdefault(mid, []).append(vis_item)
-
-    all_visuals.sort(key=lambda v: (v["relevance"], 1 if v["kind"] != "table" else 0), reverse=True)
-    return all_visuals[:max_visuals], by_mapping_id
+def page_visual_candidates(db: Database, book: dict[str, Any], pdf_page: int) -> list[dict[str, Any]]:
+    """Every real table/figure on one textbook page (precomputed in the cloud copy, detected locally)."""
+    book_id = int(book["id"])
+    cands = db.get_precomputed_page_visuals(book_id, pdf_page)
+    if cands is None:
+        printed = pdf_page + int(book.get("page_offset") or 0)
+        chunks = db.get_chunks_in_page_range(book_id, pdf_page, pdf_page)
+        cands = _extract_page_candidates(book, pdf_page, str(printed if printed > 0 else pdf_page), chunks)
+    # Precomputed rows may predate the caption check, so apply it here too
+    return [c for c in cands if not PROSE_CAPTION_RE.match(str(c.get("title") or ""))]

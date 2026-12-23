@@ -119,7 +119,8 @@ button.sm-page:hover{color:var(--accent);border-color:var(--accent)}
 .sm-box.key .sm-box-title{color:var(--accent);font-size:15px;margin-bottom:10px}
 
 /* ---------- Tables ---------- */
-.sm-table-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sm-table-wrap{border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.sm-swipe{display:none}
 .sm-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.52}
 .sm-table thead th{background:var(--bg-2);color:var(--ink-2);font-size:12.5px;font-weight:640;text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:bottom}
 .sm-table tbody th{font-weight:640;text-align:left;width:24%;min-width:120px}
@@ -234,7 +235,6 @@ button.sm-page:hover{color:var(--accent);border-color:var(--accent)}
 .fl-node.ok{background:var(--accent-soft);border-color:var(--green-line)}
 .fl-node.ok .fl-title{color:var(--accent)}
 .fl-node.note{border-style:dashed;background:transparent}
-.fl-links{display:none}
 .fl-foot{padding:10px 16px 12px;border-top:1px solid var(--line);font-size:12.8px;line-height:1.5;color:var(--ink-2)}
 .fl-legend{display:flex;flex-wrap:wrap;gap:4px 15px;color:var(--ink-3);font-size:12px}
 .fl-legend span{display:inline-flex;align-items:center;gap:6px}
@@ -244,26 +244,29 @@ button.sm-page:hover{color:var(--accent);border-color:var(--accent)}
 .fl-legend .ok::before{border-color:var(--green-line);background:var(--accent-soft)}
 .fl-foot p{margin-top:6px;max-width:none}
 
-/* On a phone the chart becomes steps, each naming where it leads. */
-.fl.steps .fl-scroll{padding:14px 13px 16px}
-.fl.steps .fl-grid{display:flex;flex-direction:column;gap:13px;padding:0}
-.fl.steps .fl-node{font-size:13.8px;align-self:stretch!important}
-.fl.steps .fl-node.ask{border-radius:16px;text-align:left}
-.fl.steps .fl-node.solo{text-align:left}
-.fl.steps .fl-title{font-size:14.5px}
-.fl.steps .fl-node.flows-on::after{content:"";position:absolute;left:24px;bottom:-14.5px;width:1.6px;height:13px;background:var(--ink-3)}
-.fl.steps .fl-links{display:flex;flex-direction:column;gap:5px;margin-top:9px}
-.fl-links button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line-2);color:var(--ink);font-size:13px;line-height:1.35;font-weight:560}
-.fl-links .ic{width:13px;height:13px;color:var(--ink-3)}
-.fl-links b{font-weight:690;color:var(--accent)}
-.fl-node.flash{animation:flFlash 1.5s ease}
-@keyframes flFlash{0%,55%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 4px transparent}}
+/* On a phone: the same chart, edge to edge, with smaller boxes and gaps. */
+.fl.phone .fl-scroll{overflow:hidden;padding:14px 0 16px}
+.fl.phone .fl-grid,.fl.phone .fl-grid.dense,.fl.phone .fl-grid.dense.beside{column-gap:12px;row-gap:42px;padding:0 13px;transform-origin:0 0}
+.fl.phone .fl-grid.gap{column-gap:24px}
+.fl.phone .measure .fl-node{overflow-wrap:normal}
+.fl.phone .fl-node{padding:7px 7px 8px;border-radius:9px;font-size:11.6px;line-height:1.36;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:9 4 3}
+.fl.phone .fl-node.ask{border-radius:15px;padding:8px 9px}
+.fl.phone .fl-title{font-size:12.2px;line-height:1.28}
+.fl.phone .fl-node li{padding-left:9px;margin-top:2px}
+.fl.phone .fl-node ul{margin-top:4px}
+.fl.phone .fl-labels span{font-size:10.8px;line-height:16px;padding:0 6px}
+.fl.phone .fl-lines>path{stroke-width:1.5}
 
 .fl-overlay{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex}
 .fl.full{flex:1;border:0;border-radius:0;display:flex;flex-direction:column;min-width:0}
 .fl.full figcaption{padding:11px 16px 11px 20px}
 .fl.full .fl-scroll{flex:1;padding:26px 14px}
 .fl.full .fl-grid{min-width:calc(var(--cols)*205px);max-width:calc(var(--cols)*330px);margin:0 auto}
+.fl-tip{display:none}
+.fl.full.fits .fl-tip{display:block;padding:8px 20px 0;font-size:12.5px;color:var(--ink-3)}
+.fl.full.fits .fl-scroll{padding:16px 6px;cursor:zoom-in}
+.fl.full.fits.zoomed .fl-scroll{cursor:zoom-out}
+.fl.full .fl-grid{transform-origin:0 0}
 .fl.full .fl-node{font-size:13.6px}
 .fl.full .fl-title{font-size:14.5px}
 
@@ -310,21 +313,41 @@ button.sm-page:hover{color:var(--accent);border-color:var(--accent)}
   .sm-steps{grid-template-columns:1fr}
   .sm-steps>span:empty{display:none}
   .fl figcaption .btn span{display:none}
-  /* Each table row becomes a card with its column names, so nothing scrolls sideways. */
-  .sm-table-wrap{border:0;border-radius:0;overflow:visible}
-  .sm-table,.sm-table tbody{display:block}
-  .sm-table thead{display:none}
-  .sm-table tbody tr{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:9px}
-  .sm-table tbody tr:last-child{margin-bottom:0}
-  .sm-table tbody th{display:block;width:auto;background:var(--bg-2);padding:9px 13px;border-bottom:1px solid var(--line)}
-  .sm-table tbody th+td,.sm-table td+td{border-left:0}
-  .sm-table tbody td{display:block;border-bottom:0;padding:8px 13px 3px}
-  .sm-table tbody td:last-child{padding-bottom:11px}
-  .sm-table tbody td.empty{display:none}
-  .sm-table tbody td::before{content:attr(data-label);display:block;font-size:12px;font-weight:620;color:var(--ink-3);line-height:1.4}
+  .sm-sheet>.fl,.vv-a>.fl{margin-left:-15px;margin-right:-15px;border-left:0;border-right:0;border-radius:0}
+  /* The same table as on a computer, set tighter. Five columns or more slide sideways under a fixed first column. */
+  .sm-sheet>.sm-table-wrap,.vv-a>.sm-table-wrap{margin-left:-15px;margin-right:-15px;border-left:0;border-right:0;border-radius:0}
+  .sm-table{font-size:13px;line-height:1.45;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:9 4 3;overflow-wrap:break-word}
+  .sm-table thead th{font-size:12px;padding:8px 9px}
+  .sm-table tbody th{width:auto;min-width:0}
+  .sm-table tbody th,.sm-table tbody td{padding:9px}
+  .sm-table tr>:first-child{padding-left:13px}
+  .sm-table.cols-2 tbody th{width:34%}
+  .sm-table.cols-3 tbody th{width:26%}
+  .sm-table.cols-4{font-size:12px;line-height:1.42}
+  .sm-table.cols-4 thead th{font-size:11.5px}
+  .sm-table.cols-4 tr>*{padding-left:7px;padding-right:6px}
+  .sm-table.cols-4 tr>:first-child{padding-left:12px}
+  .sm-table.cols-4 tbody th{width:22%}
+  .sm-table.cols-5 tbody th,.sm-table.cols-6 tbody th{width:104px}
+  .sm-table.cols-5{min-width:640px}
+  .sm-table.cols-6{min-width:740px}
+  .sm-table{border-collapse:separate;border-spacing:0}
+}
+/* On any screen: smFitTable marks a table tight when it nearly fits, and wide when it has to slide. */
+.wide .sm-table{border-collapse:separate;border-spacing:0}
+.tight .sm-table,.tight .sm-table.cols-4{font-size:11.5px}
+.tight .sm-table tr>*{padding-left:5px;padding-right:4px}
+.tight .sm-table tr>:first-child{padding-left:9px}
+.wide .sm-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--bg-2);border-right:1px solid var(--line)}
+.wide .sm-table tbody th+td{border-left:0}
+.wide .sm-swipe{display:flex;align-items:center;gap:6px;position:sticky;left:0;width:max-content;padding:7px 13px;font-size:12px;color:var(--ink-3)}
+/* A phone on its side: the legend scrolls with the chart, so the chart gets the height. */
+@media (max-height:500px){
+  .fl.full{display:block;overflow-y:auto}
+  .fl.full figcaption{position:sticky;top:0;z-index:2;background:var(--card);padding:5px 12px 5px 18px}
+  .fl.full .fl-scroll{padding:16px 6px}
 }
 @media (prefers-reduced-motion:reduce){
-  .fl-node.flash{animation:none;outline:3px solid var(--accent)}
 }
 @media print{
   .sm-toc,.sm-toc-mobile,.sm-back,.sm-end,.sm-steps,.fl figcaption .btn{display:none!important}

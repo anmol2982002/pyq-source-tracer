@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -16,6 +15,7 @@ from app.brain.tracer import SourceTracer  # noqa: E402
 from app.config import UserSettings  # noqa: E402
 from app.ingestion.pdf_scanner import scan_book_pdf  # noqa: E402
 from app.storage.db import Database  # noqa: E402
+from fake_ai import FakeAI, find  # noqa: E402
 
 
 def _make_pdf(path: Path, pages: list[str]) -> Path:
@@ -28,7 +28,7 @@ def _make_pdf(path: Path, pages: list[str]) -> Path:
     return path
 
 
-def test_v2_dual_book_answer_verification_and_topic_quiz(tmp_path: Path, monkeypatch) -> None:
+def test_grounded_answer_edit_and_topic_quiz(tmp_path: Path, monkeypatch) -> None:
     import app.brain.llm_verifier as llm_ver
     import app.main as app_main
 
@@ -75,129 +75,80 @@ def test_v2_dual_book_answer_verification_and_topic_quiz(tmp_path: Path, monkeyp
         classmethod(lambda cls: UserSettings(gemini_api_key="test-key", groq_api_key="")),
     )
 
-    calls: list[str] = []
-
-    def fake_invoke(provider: str, model: str, prompt: str, settings, max_tokens: int = 1800, json_mode: bool = False):
-        calls.append(prompt)
-        if "Audit the draft answer" in prompt:
-            assert json_mode is True
-            return json.dumps(
-                {
-                    "coverage_pct": 96,
-                    "checks_passed": ["All directives covered", "Drug doses verified"],
-                    "guideline_notes": ["AHA recommends early epi in non-shockable and after 2nd shock in shockable rhythms."],
-                    "missing_section": None,
-                    "bonus_pearl": "Minimize peri-shock pauses to < 10 seconds [Guideline].",
-                }
-            )
-        if "board-exam MCQ writer" in prompt:
-            assert json_mode is True
-            return json.dumps(
-                {
-                    "topic": "Refractory VF Arrest",
-                    "questions": [
-                        {
-                            "concept_tag": "Drug Dosing",
-                            "difficulty": "core",
-                            "question": "First IV dose of amiodarone in refractory VF?",
-                            "options": ["150 mg", "300 mg", "500 mg", "1 mg"],
-                            "correct_index": 1,
-                            "explanation": "Amiodarone 300 mg IV bolus is standard for shock-refractory VF.",
-                            "study_tip": "First dose 300 mg, second dose 150 mg.",
-                            "source_tag": "Rosen p. 2",
-                        },
-                        {
-                            "concept_tag": "Defibrillation",
-                            "difficulty": "tricky",
-                            "question": "Next strategy when standard shocks fail in VF?",
-                            "options": ["Stop CPR", "Double sequential defibrillation", "Atropine 1 mg", "Adenosine 6 mg"],
-                            "correct_index": 1,
-                            "explanation": "Vector change or DSED may terminate refractory VF.",
-                            "study_tip": "Ensure pad placement changes vector cleanly.",
-                            "source_tag": "Tintinalli p. 1",
-                        },
-                    ],
-                }
-            )
-        # Main v2 adaptive exam answer
-        assert json_mode is True
-        assert "Tintinalli" in prompt
-        assert "Comprehensive Long-Essay Script" in prompt
-        return json.dumps(
+    quiz = {
+        "topic": "Refractory VF Arrest",
+        "questions": [
             {
-                "answer_style": "Resuscitation Algorithm",
-                "summary": "Immediate **high-quality CPR** and **early defibrillation** drive survival [Rosen p. 1].",
-                "quick_revision": ["Shock **200 J** biphasic immediately", "**Epi 1 mg IV** q3–5min", "**Amiodarone 300 mg IV**"],
-                "sections": [
-                    {
-                        "heading": "Immediate Stabilization",
-                        "bullets": ["Defibrillate at **200 J biphasic** [Rosen p. 1]."],
-                        "citations": [{"book": "Rosen", "page": "1"}],
-                    }
-                ],
-                "decision_tree": {
-                    "title": "VF Arrest Pathway",
-                    "nodes": [
-                        {
-                            "id": "n1",
-                            "label": "Shockable rhythm?",
-                            "detail": "Check pulse & rhythm",
-                            "kind": "decision",
-                            "branches": [
-                                {"cond": "Yes (VF/pVT)", "to": "n2"},
-                                {"cond": "No", "to": "n3"},
-                            ],
-                        },
-                        {"id": "n2", "label": "Shock 200 J", "detail": "Resume CPR 2 min", "kind": "action", "branches": []},
-                        {"id": "n3", "label": "CPR + Epi 1 mg", "detail": "Non-shockable lane", "kind": "endpoint", "branches": []},
-                    ],
-                },
-                "timeline": {
-                    "title": "First 10 Minutes",
-                    "phases": [
-                        {"time": "0–2 min", "title": "CPR & Shock", "actions": ["Start compressions", "Shock VF"]},
-                        {"time": "2–6 min", "title": "Meds", "actions": ["Epi 1 mg IV", "Amiodarone 300 mg IV"]},
-                    ],
-                },
-                "drug_cards": [
-                    {
-                        "drug": "Amiodarone",
-                        "dose": "300 mg IV bolus",
-                        "route": "IV",
-                        "role": "Refractory VF",
-                        "caution": "Hypotension/QT prolongation",
-                        "source_tag": "Rosen p. 2",
-                    }
-                ],
-                "scoring_criteria": None,
-                "mnemonics": [{"title": "Reversible Causes", "hook": "5H & 5T", "breakdown": "Hypoxia, Hypovolemia…"}],
-                "traps": [{"trap": "Giving atropine routinely", "truth": "Removed from cardiac arrest algorithm"}],
-                "pearls": ["Check EtCO2 for ROSC."],
-                "citations": [{"book": "Rosen", "page": "1"}],
-            }
-        )
+                "concept_tag": "Drug Dosing",
+                "difficulty": "core",
+                "question": "First IV dose of amiodarone in refractory VF?",
+                "options": ["150 mg", "300 mg", "500 mg", "1 mg"],
+                "correct_index": 1,
+                "explanation": "Amiodarone 300 mg IV bolus is standard for shock-refractory VF.",
+                "study_tip": "First dose 300 mg, second dose 150 mg.",
+                "source_tag": "Rosen p. 2",
+            },
+            {
+                "concept_tag": "Defibrillation",
+                "difficulty": "tricky",
+                "question": "Next strategy when standard shocks fail in VF?",
+                "options": ["Stop CPR", "Double sequential defibrillation", "Atropine 1 mg", "Adenosine 6 mg"],
+                "correct_index": 1,
+                "explanation": "Vector change or DSED may terminate refractory VF.",
+                "study_tip": "Ensure pad placement changes vector cleanly.",
+                "source_tag": "Tintinalli p. 1",
+            },
+        ],
+    }
 
-    monkeypatch.setattr(llm_ver, "_invoke_single", fake_invoke)
+    def write(blocks: dict[str, str]) -> dict:
+        shock, drugs = find(blocks, "200 J biphasic"), find(blocks, "amiodarone 300")
+        return {
+            "opening": f"Immediate **high-quality CPR** and early defibrillation drive survival [{shock}].",
+            "sections": [
+                {
+                    "heading": "immediate management",
+                    "points": [
+                        f"**Defibrillate** at **200 J** biphasic [{shock}]",
+                        f"**Epinephrine** **1 mg** IV every 3 to 5 minutes [{drugs}]",
+                        f"**Amiodarone** **450 mg** IV [{drugs}]",
+                        "**Atropine** has no role",
+                        f"**History** of the drug amiodarone [{drugs}]",
+                    ],
+                    "figures": [],
+                }
+            ],
+            # Anything the AI draws up itself must never reach the student
+            "tables": [{"title": "AI table", "headers": ["A"], "rows": [["B"]]}],
+            "recall": ["Shock 200 J", "Give 999 mg"],
+            "not_in_books": ["Vector change"],
+        }
+
+    fake = FakeAI(["Management of refractory VF"], ["fibrillation", "amiodarone"], write, remove=["1.3"], quiz=quiz)
+    monkeypatch.setattr(llm_ver, "_invoke_single", fake)
     client = TestClient(app_main.app)
 
     traced = client.post(f"/api/questions/{qid}/trace")
     assert traced.status_code == 200
 
-    # 1. Generate v2 adaptive answer with Pass 2 verification
+    # 1. The answer holds only points tied to the books
     ans = client.post(f"/api/questions/{qid}/ai-answer?refresh=true")
     assert ans.status_code == 200
     data = ans.json()
-    assert data["schema_version"] == 2
-    assert data["answer_style"] == "Resuscitation Algorithm"
-    assert len(data["books_used"]) == 2
-    assert data["decision_tree"]["nodes"][0]["kind"] == "decision"
-    assert data["timeline"]["phases"][0]["time"] == "0–2 min"
-    assert data["drug_cards"][0]["drug"] == "Amiodarone"
-    assert data["verification"]["status"] == "verified"
-    assert data["verification"]["coverage_pct"] == 96
-    assert any("peri-shock" in p for p in data["pearls"])
+    assert data["schema_version"] == 3
+    assert data["summary"].endswith("[Rosen p. 1]")
+    assert [sec["heading"] for sec in data["sections"]] == ["Immediate management"]
+    points = " ".join(data["sections"][0]["bullets"])
+    assert "200 J" in points and "[Rosen p. 2]" in points
+    assert "450" not in points, "A dose that is not in the books must be removed"
+    assert "Atropine" not in points, "A point without a source must be removed"
+    assert "History" not in points, "A point the second reader marks as not asked must be removed"
+    assert data["verification"] == {"relevance_checked": True, "points_removed": 3}
+    assert data["quick_revision"] == ["Shock 200 J"]
+    assert data["not_in_books"] == ["Vector change"]
+    assert data["tables"] == [] and data["figures"] == []
 
-    # 2. Manual edit preserves v2 extras cleanly
+    # 2. An edit keeps the rest of the note
     edited = client.patch(
         f"/api/questions/{qid}/ai-answer",
         json={"summary": "Edited summary", "sections": [{"heading": "Core", "bullets": ["Keep CPR running."]}], "pearls": ["Edited pearl"]},
@@ -205,8 +156,8 @@ def test_v2_dual_book_answer_verification_and_topic_quiz(tmp_path: Path, monkeyp
     assert edited.status_code == 200
     ed = edited.json()
     assert ed["is_edited"] is True
-    assert ed["decision_tree"]["title"] == "VF Arrest Pathway"
-    assert ed["drug_cards"][0]["drug"] == "Amiodarone"
+    assert ed["schema_version"] == 3
+    assert ed["quick_revision"] == ["Shock 200 J"]
 
     # 3. Topic Quiz generate + persist + save attempt
     qz = client.post(f"/api/questions/{qid}/quiz", json={"count": 5, "difficulty": "mixed", "refresh": True})
@@ -234,4 +185,76 @@ def test_v2_dual_book_answer_verification_and_topic_quiz(tmp_path: Path, monkeyp
     det = client.get(f"/api/questions/{qid}")
     assert det.status_code == 200
     assert det.json()["quiz"]["last_attempt"]["pct"] == 50
-    assert det.json()["ai_note"]["answer_style"] == "Resuscitation Algorithm"
+    assert det.json()["ai_note"]["summary"] == "Edited summary"
+    assert "visuals" not in det.json()
+
+
+def test_only_the_passages_that_answer_the_question_reach_the_writer(tmp_path: Path, monkeypatch) -> None:
+    """The class III page shares every word with a class IV question; it must not get into the answer."""
+    import app.brain.llm_verifier as llm_ver
+    from app.brain.ai_tutor import generate_exam_answer
+
+    db = Database(tmp_path / "rel.db")
+    for name, text in (
+        ("Tintinallis_EM.pdf", "Class III anti-arrhythmics such as amiodarone block potassium channels and prolong repolarization."),
+        ("Rosens_EM.pdf", "Class IV anti-arrhythmics are the calcium channel blockers diltiazem and verapamil. They slow the AV node."),
+    ):
+        scan_book_pdf(_make_pdf(tmp_path / name, [text]), db, subject="Emergency Medicine")
+    question = {"stem": "Class IV anti-arrhythmics", "marks": 2.0, "options": {}}
+    settings = UserSettings(gemini_api_key="test-key", groq_api_key="")
+
+    def write(blocks: dict[str, str]) -> dict:
+        sid = find(blocks, "diltiazem")
+        return {"opening": "", "sections": [{"heading": "Drugs", "points": [f"**Diltiazem** and verapamil [{sid}]"]}]}
+
+    fake = FakeAI(["Class IV drugs"], ["diltiazem"], write)
+    monkeypatch.setattr(llm_ver, "_invoke_single", fake)
+    note = generate_exam_answer(question, [], db, settings)
+    assert "amiodarone" in fake.prompts["select"][0].lower(), "The word search does find the class III page"
+    assert "amiodarone" not in fake.prompts["write"][0].lower()
+    assert note["sections"][0]["bullets"] == ["**Diltiazem** and verapamil [Rosen p. 1]"]
+
+    # Far too long to write in the time: another model is asked, and the shortest draft is used if all overrun
+    lengths = iter([300, 200, 250])
+
+    def ramble(blocks: dict[str, str]) -> dict:
+        n = next(lengths, 400)
+        return {"sections": [{"heading": "Drugs", "points": [f"Diltiazem{' slows' * n} [{find(blocks, 'diltiazem')}]"]}]}
+
+    fake = FakeAI(["Class IV drugs"], ["diltiazem"], ramble)
+    monkeypatch.setattr(llm_ver, "_invoke_single", fake)
+    note = generate_exam_answer(question, [], db, settings)
+    assert len(fake.prompts["write"]) == 3
+    assert note["sections"][0]["bullets"][0].count("slows") == 200
+
+    # Nothing relevant in the books: say so instead of writing from memory
+    monkeypatch.setattr(llm_ver, "_invoke_single", FakeAI(["Class IV drugs"], ["nothing matches this"], write))
+    try:
+        generate_exam_answer(question, [], db, settings)
+        raise AssertionError("expected an error")
+    except ValueError as exc:
+        assert "do not cover" in str(exc)
+
+
+def test_sync_puts_answers_on_the_right_question(tmp_path: Path) -> None:
+    """Questions of one paper share an external_id, so synced answers must be matched by wording."""
+    def make(name: str, stems: list[str]) -> Database:
+        db = Database(tmp_path / name)
+        db.insert_questions(None, [
+            {"question_num": str(i), "stem": s, "raw_text": s, "external_id": "DNB Dec 2016 P-I", "question_type": "subjective"}
+            for i, s in enumerate(stems, 1)
+        ])
+        return db
+
+    src = make("src.db", ["CPR changes in 2015", "Targeted temperature management"])
+    dst = make("dst.db", ["LEMON airway assessment", "Targeted temperature management", "CPR changes in 2015"])
+    by_stem = {q["stem"]: q["id"] for q in src.list_questions()}
+    src.upsert_question_ai_note(by_stem["Targeted temperature management"], {
+        "schema_version": 3, "summary": "TTM answer", "sections": [{"heading": "A", "bullets": ["b"]}],
+        "figures": [{"title": "TABLE 26-3", "section": 0}], "is_edited": True,
+    })
+    dst.apply_edit_bundle(src.export_edit_bundle())
+    notes = {q["stem"]: dst.get_question_ai_note(q["id"]) for q in dst.list_questions()}
+    assert notes["Targeted temperature management"]["summary"] == "TTM answer"
+    assert notes["Targeted temperature management"]["figures"][0]["title"] == "TABLE 26-3"
+    assert not notes["CPR changes in 2015"] and not notes["LEMON airway assessment"]

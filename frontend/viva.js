@@ -60,6 +60,7 @@ const VV_HASH = /^#viva\/([a-z-]+)(?:\/(\d+))?$/;
 function vvOpen(id, opts = {}) {
   if (vv.list && !vvTopic(id)) return;
   const wasOpen = vv.openId;
+  if (!wasOpen && state.view === 'viva') vv.listTop = $('#viewRoot').scrollTop;
   if (wasOpen !== id) { vv.shown.clear(); vv.only = 'all'; }
   vv.openId = id;
   vv.target = opts.question || 0;
@@ -92,7 +93,7 @@ function vvClose(fromHistory = false) {
   vvClearHash();
   if (state.view === 'viva') {
     renderView();
-    $('#viewRoot').scrollTop = 0;
+    $('#viewRoot').scrollTop = vv.listTop || 0; // back to the same place in the list
   }
 }
 
@@ -188,7 +189,7 @@ function vvSourcesHTML(topic, text) {
    ------------------------------------------------------------------ */
 function vvTopbarCopy() {
   const t = vv.openId && vvTopic(vv.openId);
-  if (t) return { title: t.title, sub: t.questions.length ? `Viva · ${t.questions.length} question${t.questions.length === 1 ? '' : 's'}` : 'Viva · ED algorithm' };
+  if (t) return { title: t.title, sub: t.questions.length ? `Viva · ${t.questions.length} question${t.questions.length === 1 ? '' : 's'}` : 'Viva · ED algorithm', back: { action: 'vv-back', label: 'All topics' } };
   return { title: 'Viva', sub: 'ED algorithms and spoken answers, each fact with its book page' };
 }
 
@@ -299,7 +300,6 @@ function vvTopicHTML(id) {
 
   return `<section class="view sm-reader vv-page">
     <div class="sm-main">
-      <button class="btn btn-sm btn-ghost sm-back" data-action="vv-back">${icon('left')}All topics</button>
       <header class="sm-head">
         <h1>${esc(t.title)}</h1>
         <p>${smInline(t.blurb)}</p>

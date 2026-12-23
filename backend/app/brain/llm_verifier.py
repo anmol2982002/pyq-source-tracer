@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Optional
+import time
+from typing import Any, Callable, Optional
 
 import httpx
 
@@ -38,12 +39,26 @@ def _build_model_chain(settings: UserSettings) -> list[tuple[str, str]]:
     chain: list[tuple[str, str]] = []
     if settings.gemini_api_key:
         chain.append(("gemini", settings.primary_model or "gemini-2.5-flash"))
+        chain.append(("gemini", "gemini-3.5-flash"))
         chain.append(("gemini", "gemma-4-31b-it"))
     if settings.groq_api_key:
-        chain.append(("groq", "qwen/qwen3.8-27b"))
         chain.append(("groq", "openai/gpt-oss-120b"))
-        chain.append(("groq", "llama-3.3-70b-versatile"))
-    # Deduplicate preserving order
+        chain.append(("groq", "qwen/qwen3.8-27b"))
+    return _dedupe_chain(chain)
+
+
+def _build_light_chain(settings: UserSettings) -> list[tuple[str, str]]:
+    """Fast models for the small planning/checking steps, so the main model's quota goes to writing."""
+    chain: list[tuple[str, str]] = []
+    if settings.gemini_api_key:
+        chain.append(("gemini", "gemini-3.5-flash-lite"))
+    if settings.groq_api_key:
+        chain.append(("groq", "openai/gpt-oss-120b"))
+        chain.append(("groq", "qwen/qwen3.8-27b"))
+    return _dedupe_chain(chain + _build_model_chain(settings)[:2])
+
+
+def _dedupe_chain(chain: list[tuple[str, str]]) -> list[tuple[str, str]]:
     seen: set[tuple[str, str]] = set()
     out: list[tuple[str, str]] = []
     for pair in chain:
@@ -77,7 +92,11 @@ def _invoke_single(
 ) -> Optional[str]:
     if provider == "gemini" and settings.gemini_api_key:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        gen_cfg: dict[str, Any] = {"temperature": 0.2, "maxOutputTokens": max_tokens}
+        # Gemini counts hidden thinking tokens against this limit, so leave room for them;
+        # without it long answers were cut off mid-JSON.
+        headroom = 0 if "gemma" in model.lower() else 4096
+        gen_cfg: dict[str, Any] = {"temperature": 0.2, "maxOutputTokens": max_tokens + headroom}
+        headers = {"x-goog-api-key": settings.gemini_api_key}
         if json_mode and "gemma" not in model.lower():
             gen_cfg["responseMimeType"] = "application/json"
         payload = {
@@ -85,18 +104,20 @@ def _invoke_single(
             "generationConfig": gen_cfg,
         }
         with httpx.Client(timeout=65.0) as client:
-            resp = client.post(url, params={"key": settings.gemini_api_key}, json=payload)
+            resp = client.post(url, headers=headers, json=payload)
             if resp.status_code == 400 and json_mode and "responseMimeType" in gen_cfg:
                 gen_cfg.pop("responseMimeType", None)
-                resp = client.post(url, params={"key": settings.gemini_api_key}, json=payload)
+                resp = client.post(url, headers=headers, json=payload)
         if resp.status_code >= 400:
             raise RuntimeError(f"Gemini {model} HTTP {resp.status_code}: {resp.text[:220]}")
         data = resp.json()
         candidates = data.get("candidates") or []
         if not candidates:
             return None
+        if json_mode and candidates[0].get("finishReason") == "MAX_TOKENS":
+            raise RuntimeError(f"Gemini {model} reply was cut off at the token limit")
         parts = ((candidates[0].get("content") or {}).get("parts")) or []
-        return "".join(str(p.get("text") or "") for p in parts).strip() or None
+        return "".join(str(p.get("text") or "") for p in parts if not p.get("thought")).strip() or None
 
     if provider == "groq" and settings.groq_api_key:
         body: dict[str, Any] = {
@@ -169,6 +190,44 @@ def call_llm_with_meta(
     if last_err is not None:
         raise RuntimeError(f"All configured backend AI models failed: {last_err}")
     return None, "none", ""
+
+
+def call_llm_json(
+    prompt: str,
+    settings: UserSettings,
+    max_tokens: int = 1800,
+    validate: Optional[Callable[[dict[str, Any]], Optional[str]]] = None,
+    light: bool = False,
+) -> tuple[dict[str, Any], str, str]:
+    """
+    Calls the model chain until one returns usable JSON. `validate` returns a reason to reject a reply
+    (the next model is then tried) or None to accept it. Raises RuntimeError if no model succeeds.
+    """
+    chain = _build_light_chain(settings) if light else _build_model_chain(settings)
+    last_err = "no AI model is configured"
+    for provider, model in chain:
+        for attempt in range(2):
+            try:
+                try:
+                    raw = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens, json_mode=True)
+                except TypeError:
+                    raw = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens)
+            except Exception as exc:
+                last_err = str(exc)
+                if attempt == 0 and not light and " 503" in last_err:
+                    time.sleep(1.5)  # brief overload spike: one more try before a weaker model
+                    continue
+                break
+            parsed = extract_json_block(raw or "")
+            if not isinstance(parsed, dict):
+                last_err = f"{model} did not return valid JSON"
+                break
+            problem = validate(parsed) if validate else None
+            if problem:
+                last_err = f"{model}: {problem}"
+                break
+            return parsed, provider, model
+    raise RuntimeError(f"All configured backend AI models failed: {last_err}")
 
 
 def call_llm(prompt: str, settings: UserSettings, max_tokens: int = 1800) -> Optional[str]:

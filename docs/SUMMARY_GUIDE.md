@@ -76,5 +76,7 @@ c ~> b {lane=left}
 - Kinds: `start`, `ask` (decision), `do` (action), `danger` (emergency), `ok` (end point), `note`.
 - `->` is a solid arrow, `~>` a dashed one. Text after `:` is the label.
 - Arrows find their own way. To choose: `{out=bottomleft in=top}` or `{lane=left}`.
-- On narrow screens the chart becomes a list of steps with links, so every box title must make sense alone. Do not call a box just "Yes".
+- Write each chart once. On a phone the app folds the same boxes, arrows and labels into two or three columns by itself; nothing extra is written for phones. Short titles and labels fold best.
+- Every box title must make sense alone. Do not call a box just "Yes".
+- Tables stay tables on a phone. Up to four columns fit the screen; wider ones slide sideways under a fixed first column.
 - If an arrow cannot avoid a box, the browser console names it.

@@ -1007,6 +1007,22 @@ class Database:
                 return None
             return self._hydrate_question(dict(row))
 
+    def get_sibling_parts(self, question: dict[str, Any]) -> list[str]:
+        """Earlier lettered parts of the same exam question (4a before 4b), which 4b may refer to as "it"."""
+        m = re.match(r"^\s*(\d+)\s*([b-z])\s*$", str(question.get("question_num") or ""), re.IGNORECASE)
+        if not m or not question.get("paper_id") or not question.get("id"):
+            return []
+        with self.session() as conn:
+            rows = conn.execute(
+                "SELECT question_num, stem FROM questions WHERE paper_id = ? AND id < ? AND id >= ? ORDER BY id",
+                (int(question["paper_id"]), int(question["id"]), int(question["id"]) - 5),
+            ).fetchall()
+        return [
+            str(r["stem"])
+            for r in rows
+            if re.match(rf"^\s*{m.group(1)}\s*[a-z]\s*$", str(r["question_num"] or ""), re.IGNORECASE)
+        ]
+
     def list_questions(
         self,
         paper_id: Optional[int] = None,
@@ -1688,6 +1704,7 @@ class Database:
                 d["citations"] = json.loads(d.pop("citations_json") or "[]")
                 d["tables"] = json.loads(d.pop("tables_json", "[]") or "[]")
                 d["flowchart_steps"] = json.loads(d.pop("flowchart_json", "[]") or "[]")
+                d["extras"] = json.loads(d.pop("extras_json", "{}") or "{}")
                 d["is_edited"] = bool(d.get("is_edited", 0))
                 ai_notes.append(d)
 
@@ -1731,15 +1748,25 @@ class Database:
 
         with self.session() as conn:
             def _find_qid(ext_id: str, stem: str, raw_qid: Optional[int]) -> Optional[int]:
-                if ext_id:
-                    row = conn.execute("SELECT id FROM questions WHERE external_id = ? LIMIT 1", (ext_id,)).fetchone()
-                    if row:
-                        return int(row["id"])
+                """
+                external_id is often only the paper's label ("DNB Dec 2016 P-I"), shared by many questions,
+                so it identifies a question alone only when it is unique. The wording decides otherwise.
+                """
                 if stem:
-                    row = conn.execute("SELECT id FROM questions WHERE stem = ? LIMIT 1", (stem,)).fetchone()
-                    if row:
-                        return int(row["id"])
-                if raw_qid:
+                    rows = conn.execute(
+                        "SELECT id, external_id FROM questions WHERE stem = ? ORDER BY id", (stem,)
+                    ).fetchall()
+                    same_ext = [int(r["id"]) for r in rows if str(r["external_id"] or "") == ext_id]
+                    ids = same_ext or [int(r["id"]) for r in rows]
+                    if ids:
+                        return int(raw_qid) if raw_qid and int(raw_qid) in ids else ids[0]
+                if ext_id:
+                    rows = conn.execute(
+                        "SELECT id FROM questions WHERE external_id = ? LIMIT 2", (ext_id,)
+                    ).fetchall()
+                    if len(rows) == 1:
+                        return int(rows[0]["id"])
+                if raw_qid and not stem and not ext_id:
                     row = conn.execute("SELECT id FROM questions WHERE id = ? LIMIT 1", (int(raw_qid),)).fetchone()
                     if row:
                         return int(row["id"])
@@ -1812,8 +1839,8 @@ class Database:
                     """
                     INSERT INTO question_ai_notes (
                         question_id, summary, sections_json, pearls_json, citations_json,
-                        tables_json, flowchart_json, provider, model, is_edited, updated_at, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        tables_json, flowchart_json, extras_json, provider, model, is_edited, updated_at, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(question_id) DO UPDATE SET
                         summary = excluded.summary,
                         sections_json = excluded.sections_json,
@@ -1821,6 +1848,7 @@ class Database:
                         citations_json = excluded.citations_json,
                         tables_json = excluded.tables_json,
                         flowchart_json = excluded.flowchart_json,
+                        extras_json = excluded.extras_json,
                         provider = excluded.provider,
                         model = excluded.model,
                         is_edited = excluded.is_edited,
@@ -1834,6 +1862,7 @@ class Database:
                         json.dumps(note.get("citations") or []),
                         json.dumps(note.get("tables") or []),
                         json.dumps(note.get("flowchart_steps") or []),
+                        json.dumps(note.get("extras") or json.loads(note.get("extras_json") or "{}")),
                         str(note.get("provider") or ""),
                         str(note.get("model") or ""),
                         inc_edited,

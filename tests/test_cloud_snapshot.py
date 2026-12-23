@@ -344,7 +344,7 @@ def test_llm_rest_gemini_and_groq_without_sdks(monkeypatch) -> None:
     settings = UserSettings(gemini_api_key="g_key", groq_api_key="groq_key")
     txt, provider, model = llm_verifier.call_llm_with_meta("Explain MTP", settings)
     assert provider == "groq"
-    assert model == "qwen/qwen3.8-27b"
+    assert model == "openai/gpt-oss-120b"
     assert "summary" in (txt or "")
     assert any("generativelanguage.googleapis.com" in c for c in calls)
     assert any("api.groq.com" in c for c in calls)
