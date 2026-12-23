@@ -29,8 +29,10 @@ from app.brain.ssc_studio import (
     generate_ssc_cgl_notes,
     resolve_ssc_book_path,
 )
+from app.brain.summaries import get_summary, list_summaries
 from app.brain.tracer import SourceTracer
 from app.brain.visuals import extract_question_visuals
+from app.brain.viva import get_viva, list_viva
 from app.config import (
     BOOKS_DIR,
     CROPS_DIR,
@@ -925,6 +927,38 @@ def render_book_page_crop(
         media_type="image/jpeg",
         headers={"Cache-Control": "private, max-age=86400"},
     )
+
+
+@app.get("/api/summaries")
+def chapter_summaries() -> list[dict[str, Any]]:
+    return list_summaries()
+
+
+def _readable_book_id(name: str) -> Optional[int]:
+    """Page references open the book only where its PDF is on this computer."""
+    book = next((b for b in db.list_books() if name in str(b.get("title", "")).lower()), None)
+    return book["id"] if book and resolve_book_path(book).exists() else None
+
+
+@app.get("/api/summaries/{chapter_id}")
+def chapter_summary(chapter_id: str) -> dict[str, Any]:
+    found = get_summary(chapter_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="The notes for this chapter are not written yet")
+    return {**found, "book_id": _readable_book_id("rosen")}
+
+
+@app.get("/api/viva")
+def viva_topics() -> list[dict[str, Any]]:
+    return list_viva()
+
+
+@app.get("/api/viva/{topic_id}")
+def viva_topic(topic_id: str) -> dict[str, Any]:
+    found = get_viva(topic_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="This viva topic was not found")
+    return {**found, "books": {"R": _readable_book_id("rosen"), "T": _readable_book_id("tintinalli")}}
 
 
 @app.get("/api/books/{book_id}/heatmap")

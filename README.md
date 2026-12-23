@@ -21,4 +21,6 @@ Then open **http://127.0.0.1:8000** in your browser and click **↻ Sync Folders
 - **Hybrid Native + Scanned PDF Scanning**: Uses PyMuPDF for column-aware native extraction, tables, TOC/headings, printed page offset detection, and automatic OCR (Apple Vision on macOS or RapidOCR fallback) for scanned pages and embedded diagrams/charts.
 - **Deep Attribution Brain**: Strips exam boilerplate, decomposes multi-statement MCQs, runs hybrid FTS5 BM25 + local `BAAI/bge-base-en-v1.5` semantic search with Reciprocal Rank Fusion, reranks with `Xenova/ms-marco-MiniLM-L-12-v2`, and aligns exact highlight bounding boxes onto the PDF page.
 - **Repeat & Yield Intelligence**: Automatically detects how many times a question/concept has appeared across PYQs (`Asked N×`), ranks the most repeated concepts, and displays per-book / per-page PYQ heatmaps.
-- **Quick Lookup (Text or Screenshot)**: Paste question text or press `Cmd+V` with a question screenshot to trace its book source and repeat history immediately.
+- **Viva**: ED algorithms and spoken answers for the viva question sheets, each fact with its Rosen or Tintinalli page (`docs/VIVA_GUIDE.md`).
+- **Chapter Notes**: chapter-wise notes from Rosen, written in advance (`docs/SUMMARY_GUIDE.md`).
+- **Quick Lookup**: switched off for now; set `LOOKUP_ON` in `frontend/app.js` to bring it back.

@@ -49,6 +49,7 @@ const ICONS = {
   highlight: '<path d="m9 11-4 4a2.1 2.1 0 0 0 3 3l4-4"/><path d="m14 4 6 6-8 8-6-6z"/><path d="m12 6 6 6"/>',
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+  arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   bookOpen: '<path d="M2 5h7a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h7z"/>',
   scan: '<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/>',
@@ -363,9 +364,13 @@ function toast(msg, opts = {}) {
 /* ------------------------------------------------------------------
    Shell Navigation & Live Status
    ------------------------------------------------------------------ */
+// Quick Lookup is switched off for now. Set to true to bring it back.
+const LOOKUP_ON = false;
 const NAV = [
-  { id: 'bank', label: 'Question Bank', icon: 'grid', title: 'Question Bank', sub: 'Every exam question traced cleanly to its textbook passage' },
-  { id: 'lookup', label: 'Quick Lookup', icon: 'search', title: 'Quick Lookup', sub: 'Put your question or screenshot — find its book source and add to PYQs' },
+  { id: 'bank', label: 'PYQ Bank', icon: 'grid', title: 'PYQ Bank', sub: 'Every exam question traced cleanly to its textbook passage' },
+  { id: 'viva', label: 'Viva', icon: 'stethoscope', title: 'Viva', sub: '' },
+  { id: 'summaries', label: 'Chapter Notes', icon: 'bookOpen', title: 'Chapter Notes', sub: '' },
+  ...(LOOKUP_ON ? [{ id: 'lookup', label: 'Quick Lookup', icon: 'search', title: 'Quick Lookup', sub: 'Put your question or screenshot — find its book source and add to PYQs' }] : []),
 ];
 
 function activeNavItems() {
@@ -375,6 +380,8 @@ function activeNavItems() {
 function renderNav() {
   const counts = {
     bank: state.questions.length,
+    summaries: sm.list ? smReady().length : '',
+    viva: vv.list ? vvTotal() : '',
     lookup: '',
   };
   $('#mainNav').innerHTML = activeNavItems().map(
@@ -388,7 +395,7 @@ function renderNav() {
 
 function bankTopbarCopy() {
   if (state.booting || !state.questions.length) {
-    return { title: 'Question Bank', sub: 'Every exam question traced cleanly to its textbook passage' };
+    return { title: 'PYQ Bank', sub: 'Every exam question traced cleanly to its textbook passage' };
   }
   if (state.bankMode === 'chapters' && state.selectedChapterKey) {
     const ch = buildChapterGroups().find((g) => g.key === state.selectedChapterKey);
@@ -526,8 +533,9 @@ function closeFilterPopover() {
 function renderTopbar() {
   const items = activeNavItems();
   const n = items.find((x) => x.id === state.view) || items[0];
-  if (state.view === 'bank') {
-    const copy = bankTopbarCopy();
+  const topbarCopy = { bank: bankTopbarCopy, summaries: smTopbarCopy, viva: vvTopbarCopy }[state.view];
+  if (topbarCopy) {
+    const copy = topbarCopy();
     $('#topTitle').textContent = copy.title;
     $('#topSub').textContent = copy.sub;
   } else {
@@ -650,6 +658,8 @@ function stopJobPolling() {
 
 function setView(v) {
   if (!NAV.some((n) => n.id === v)) v = 'bank';
+  if (v !== 'summaries') smLeave();
+  if (v !== 'viva') vvLeave();
   state.view = v;
   renderNav();
   renderTopbar();
@@ -680,6 +690,14 @@ function renderView() {
   if (state.view === 'bank') {
     root.innerHTML = bankView();
     wireBankListScroll();
+  }
+  else if (state.view === 'summaries') {
+    root.innerHTML = summariesView();
+    smWire();
+  }
+  else if (state.view === 'viva') {
+    root.innerHTML = vivaView();
+    vvWire();
   }
   else root.innerHTML = quickLookupView();
 }
@@ -851,7 +869,7 @@ function buildQuestionSearchHay(q) {
 }
 
 /* ------------------------------------------------------------------
-   Question Bank View
+   PYQ Bank View
    ------------------------------------------------------------------ */
 function getFilteredQuestions() {
   const b = state.bank;
@@ -1036,7 +1054,7 @@ function chaptersGridHTML(chapters) {
 }
 
 function bankModeSwitchHTML(compact = false) {
-  return `<div class="mode-seg${compact ? ' compact' : ''}" role="tablist" aria-label="Question bank view mode">
+  return `<div class="mode-seg${compact ? ' compact' : ''}" role="tablist" aria-label="PYQ Bank view mode">
     <button class="mode-seg-btn${state.bankMode === 'chapters' ? ' on' : ''}" data-action="bank-mode" data-mode="chapters" role="tab" aria-selected="${state.bankMode === 'chapters'}">${icon('layers')}<span>Chapters</span></button>
     <button class="mode-seg-btn${state.bankMode === 'list' ? ' on' : ''}" data-action="bank-mode" data-mode="list" role="tab" aria-selected="${state.bankMode === 'list'}">${icon('grid')}<span class="lbl-full">All Questions</span><span class="lbl-short">All</span></button>
   </div>`;
@@ -3024,7 +3042,7 @@ function lookupResultHTML(r) {
           ${m.matched_quote ? `<div class="lr-excerpt">${esc(m.matched_quote)}</div>` : ''}
         </div>`).join('')}
       <div class="lr-save">
-        <button class="btn btn-primary btn-sm" data-action="save-lookup" ${state.lookup.saved ? 'disabled' : ''}>${icon('plus')}${state.lookup.saved ? 'Added to Question Bank' : 'Add to PYQs list'}</button>
+        <button class="btn btn-primary btn-sm" data-action="save-lookup" ${state.lookup.saved ? 'disabled' : ''}>${icon('plus')}${state.lookup.saved ? 'Added to PYQ Bank' : 'Add to PYQ Bank'}</button>
       </div>
     </div>`;
 }
@@ -3092,7 +3110,7 @@ async function saveLookupToBank() {
     await reloadLibraryData();
     const newId = res.question && res.question.id;
     if (newId) state.detailCache[newId] = res;
-    toast('Added to PYQs list.', {
+    toast('Added to PYQ Bank.', {
       icon: 'checkCircle',
       action: newId ? { label: 'View in Bank', fn: () => { state.selectedId = newId; setView('bank'); } } : null,
     });
@@ -3978,6 +3996,8 @@ document.addEventListener('click', (e) => {
 
   const navBtn = e.target.closest('[data-nav]');
   if (navBtn) {
+    if (navBtn.dataset.nav === 'summaries' && state.view === 'summaries' && sm.openId) { smClose(); return; }
+    if (navBtn.dataset.nav === 'viva' && state.view === 'viva' && vv.openId) { vvClose(); return; }
     setView(navBtn.dataset.nav);
     return;
   }
@@ -3985,6 +4005,8 @@ document.addEventListener('click', (e) => {
   const actionEl = e.target.closest('[data-action]');
   if (actionEl) {
     const a = actionEl.dataset.action;
+    if (a.startsWith('sm-') && smAction(a, actionEl)) return;
+    if (a.startsWith('vv-') && vvAction(a, actionEl)) return;
     if (a === 'nav') { setView(actionEl.dataset.nav); return; }
     if (a === 'toggle-rail') { state.railCollapsed = !state.railCollapsed; syncLayoutClasses(); return; }
     if (a === 'toggle-theme') { toggleTheme(); return; }
@@ -4596,7 +4618,7 @@ document.addEventListener('keydown', (e) => {
     if (state.taskPanelOpen) { state.taskPanelOpen = false; $('#taskPop').classList.remove('open'); return; }
     if (state.dock.open) { closeDock(); return; }
   }
-  if (e.key === '/' && !typing && !state.libraryOpen && !state.lightbox) {
+  if (LOOKUP_ON && e.key === '/' && !typing && !state.libraryOpen && !state.lightbox) {
     e.preventDefault();
     setView('lookup');
     return;
@@ -4743,6 +4765,8 @@ document.addEventListener('submit', (e) => {
 
 async function initApp() {
   renderTheme();
+  smBoot();
+  vvBoot();
   renderView();
   try {
     const auth = await api('/api/auth/status');
@@ -4771,6 +4795,8 @@ async function initApp() {
 window.addEventListener('popstate', () => {
   if (state.lightbox) { closeLightbox(); return; }
   if (state.dock.open) { closeDock(); return; }
+  if (smHandlePop()) return;
+  if (vvHandlePop()) return;
   if (window.innerWidth <= 860 && state.mobileDetailOpen) {
     closeMobileDetail(true);
     return;

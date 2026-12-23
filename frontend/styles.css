@@ -2895,3 +2895,26 @@ html[data-theme="night"] .overlay{background:rgba(0,0,0,.6)}
     height:28px;
   }
 }
+
+/* ==================================================================
+   Phones: thumb-sized controls and readable small print
+   ================================================================== */
+@media (max-width:760px),(max-height:500px) and (max-width:960px){
+  .btn-sm,.mode-seg.compact .mode-seg-btn,.mode-seg-btn,.book-seg-btn,.vbtn,.tool-toggle,.page-pyq,.page-jump input{min-height:38px}
+  .icon-btn,.vbtn,.chap-merged-bar .chap-step,.filter-pop-close{min-width:38px;min-height:38px}
+  .topbar .icon-btn,.topbar .sync-btn{width:38px;height:38px;padding:0;justify-content:center;flex:0 0 auto}
+  .topbar .sync-btn span{display:none}
+  .search input{min-height:36px}
+  /* Phones zoom the page when a field with smaller text is tapped. */
+  input,select,textarea,.search input,.field select,.page-jump input{font-size:16px}
+  .chip.ch-link{min-height:32px}
+  .sources-toggle{min-height:44px}
+  .modal .icon-btn{flex:0 0 auto}
+
+  .nav-item{font-size:11px}
+  .chip,.qpaper,.qmarks,.asked-pill,.unit-num,.pill,.rank,.src-crumb,.src-vis-label,.answer-foot,.inl-cite,.inl-ai,
+  .core .cl,.cites .cl,.ans-sec-head h4,.answer-body th,.fc-header,.fc-step,.fc-branch,.quiz-topic-lbl,.fp-label,
+  .folder-meta,.dz-sub,.modal-head p,.unit-num span,.task-state,.task-step,.dock-sub,.zoomval{font-size:11.5px}
+  button.cite{min-height:34px}
+  .answer-body summary,.visuals-body summary{min-height:38px;align-content:center}
+}
