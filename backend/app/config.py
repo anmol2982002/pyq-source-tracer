@@ -66,6 +66,7 @@ class UserSettings:
     gemini_api_key: str = ""
     groq_api_key: str = ""
     primary_model: str = "gemini-2.5-flash"
+    strong_models_only: bool = False  # bulk runs wait for quota instead of falling back to weaker writers
     enable_llm_verifier: bool = False
     enable_figure_ocr: bool = True
     share_passcode: str = ""

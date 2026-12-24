@@ -15,3 +15,9 @@ pyq_pdfs/*.html
 *.db
 *.db-wal
 *.db-shm
+
+# Personal study material, not part of the app
+/questions and sample/
+/Acute myocardial infarction*.md
+/Chest pain in the ED*.md
+/Rosen chapters*.md

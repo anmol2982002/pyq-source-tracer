@@ -16,6 +16,14 @@ Personal study intelligence tool that scans reference books/PDFs and Past Year Q
 
 Then open **http://127.0.0.1:8000** in your browser and click **↻ Sync Folders** (or drag-and-drop PDFs in the UI).
 
+## Write all PYQ answers in one go
+
+```bash
+.venv/bin/python scripts/generate_answers.py
+```
+
+Start it and leave it. It writes every missing answer, waits by itself when the AI limit is reached, and continues where it stopped if you run it again. `--status` shows how many are left; `--old` also rewrites older answers (never ones you edited).
+
 ## Key Capabilities
 
 - **Hybrid Native + Scanned PDF Scanning**: Uses PyMuPDF for column-aware native extraction, tables, TOC/headings, printed page offset detection, and automatic OCR (Apple Vision on macOS or RapidOCR fallback) for scanned pages and embedded diagrams/charts.

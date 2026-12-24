@@ -38,6 +38,9 @@ def _build_model_chain(settings: UserSettings) -> list[tuple[str, str]]:
     """
     chain: list[tuple[str, str]] = []
     if settings.gemini_api_key:
+        if settings.strong_models_only:
+            # Google now answers "gemini-2.5-flash" with the smaller flash-lite, so the full Flash goes first
+            return _dedupe_chain([("gemini", "gemini-3.5-flash"), ("gemini", settings.primary_model or "gemini-2.5-flash")])
         chain.append(("gemini", settings.primary_model or "gemini-2.5-flash"))
         chain.append(("gemini", "gemini-3.5-flash"))
         chain.append(("gemini", "gemma-4-31b-it"))
@@ -82,6 +85,16 @@ def get_active_ai_summary(settings: UserSettings) -> dict[str, Any]:
     }
 
 
+def _error_text(resp: httpx.Response) -> str:
+    """The provider's own message. Limit errors say which limit and how long to wait only at the end."""
+    try:
+        text = str(resp.json()["error"]["message"])
+    except Exception:
+        text = str(resp.text)
+    text = re.sub(r"\s+", " ", re.sub(r"https?://\S+", "", text))
+    return text if len(text) <= 420 else f"{text[:80]} ... {text[-330:]}"
+
+
 def _invoke_single(
     provider: str,
     model: str,
@@ -109,7 +122,7 @@ def _invoke_single(
                 gen_cfg.pop("responseMimeType", None)
                 resp = client.post(url, headers=headers, json=payload)
         if resp.status_code >= 400:
-            raise RuntimeError(f"Gemini {model} HTTP {resp.status_code}: {resp.text[:220]}")
+            raise RuntimeError(f"Gemini {model} HTTP {resp.status_code}: {_error_text(resp)}")
         data = resp.json()
         candidates = data.get("candidates") or []
         if not candidates:
@@ -192,6 +205,14 @@ def call_llm_with_meta(
     return None, "none", ""
 
 
+def _minute_limit_wait(error: str) -> Optional[float]:
+    """Seconds until a per-minute limit clears, or None if waiting would not help (e.g. a daily limit)."""
+    if " 429" not in error or re.search(r"per.?day", error, re.IGNORECASE):
+        return None
+    m = re.search(r"(?:retry|try again) in ([\d.]+)\s*s", error, re.IGNORECASE)
+    return float(m.group(1)) + 1 if m and float(m.group(1)) <= 65 else None
+
+
 def call_llm_json(
     prompt: str,
     settings: UserSettings,
@@ -206,7 +227,7 @@ def call_llm_json(
     chain = _build_light_chain(settings) if light else _build_model_chain(settings)
     last_err = "no AI model is configured"
     for provider, model in chain:
-        for attempt in range(2):
+        for attempt in range(4):
             try:
                 try:
                     raw = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens, json_mode=True)
@@ -214,6 +235,10 @@ def call_llm_json(
                     raw = _invoke_single(provider, model, prompt, settings, max_tokens=max_tokens)
             except Exception as exc:
                 last_err = str(exc)
+                pause = _minute_limit_wait(last_err) if settings.strong_models_only else None
+                if pause and attempt < 3:
+                    time.sleep(pause)
+                    continue
                 if attempt == 0 and not light and " 503" in last_err:
                     time.sleep(1.5)  # brief overload spike: one more try before a weaker model
                     continue
