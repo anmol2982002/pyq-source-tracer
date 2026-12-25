@@ -10,7 +10,8 @@ Ctrl+C (or restart the laptop) and run it again to continue. The app may be open
 Usage:
   .venv/bin/python scripts/generate_answers.py              all questions without an answer
   .venv/bin/python scripts/generate_answers.py --limit 20   only the next 20
-  .venv/bin/python scripts/generate_answers.py --old        also rewrite answers in the older style
+  .venv/bin/python scripts/generate_answers.py --extend     only answers already written: add the book tables and
+                                                            flowcharts and bring them to full length, keeping their text
   .venv/bin/python scripts/generate_answers.py --status     only show how many are left
 """
 from __future__ import annotations
@@ -30,11 +31,12 @@ from typing import Any, Optional
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "backend"))
 
-from app.brain.ai_tutor import ANSWER_SCHEMA_VERSION, generate_exam_answer  # noqa: E402
+from app.brain.ai_tutor import extend_exam_answer, generate_exam_answer, is_garbled, needs_extension  # noqa: E402
 from app.brain.frequency import compute_repeat_clusters  # noqa: E402
 from app.brain.llm_verifier import is_llm_configured  # noqa: E402
 from app.brain.tracer import SourceTracer  # noqa: E402
 from app.config import DATA_DIR, DB_PATH, UserSettings  # noqa: E402
+from app.storage.cloud_backup import restore_hf_edits_snapshot  # noqa: E402
 from app.storage.db import Database  # noqa: E402
 
 LOG_PATH = DATA_DIR / "generate_answers.log"
@@ -48,14 +50,18 @@ MAX_TRIES = 3  # per question, not counting times when nothing was getting throu
 NOTE_FIELDS_NOT_COPIED = {"question_id", "created_at", "updated_at"}
 
 
-def note_state(note: Optional[dict[str, Any]]) -> str:
-    """missing | old | recheck | done"""
+def note_state(note: Optional[dict[str, Any]], question: dict[str, Any]) -> str:
+    """missing | short | recheck | done"""
     if not note:
         return "missing"
     if note.get("is_edited"):
         return "done"
-    if int(note.get("schema_version") or 0) < ANSWER_SCHEMA_VERSION:
-        return "old"
+    if is_garbled(note):
+        return "recheck"
+    if needs_extension(question, note):
+        return "short"
+    if int(note.get("schema_version") or 0) < 3:
+        return "done"  # written before the relevance check existed
     # Written while the relevance check was unavailable, so it may hold extra content
     return "done" if (note.get("verification") or {}).get("relevance_checked") else "recheck"
 
@@ -91,10 +97,16 @@ class Runner:
             if self.stop.wait(pause):
                 return "stopped", error
             # Written or edited in the app while this script was running
-            if note_state(self.db.get_question_ai_note(qid)) == "done":
+            stored = self.db.get_question_ai_note(qid)
+            state = note_state(stored, question)
+            if state == "done":
                 return "written", "already there"
+            maps = self.db.get_question_mappings(qid)
             try:
-                note = generate_exam_answer(question, self.db.get_question_mappings(qid), self.db, self.settings, tracer=self.tracer)
+                if state == "short":
+                    note = extend_exam_answer(question, maps, stored, self.db, self.settings, tracer=self.tracer)
+                else:
+                    note = generate_exam_answer(question, maps, self.db, self.settings, tracer=self.tracer)
             except ValueError as exc:
                 return "not_covered", str(exc)
             except Exception as exc:
@@ -104,7 +116,7 @@ class Runner:
                 if DAY_LIMIT_RE.search(error):
                     return "limit", error  # used up for today; waiting minutes will not help
                 continue
-            if note_state(note) == "done":
+            if note_state(note, question) in {"done", "short"}:  # short: the books had no more, or --extend comes next
                 return "written", str(note.get("model") or "")
             error = "relevance check unavailable"
         return ("limit" if LIMIT_RE.search(error) else "failed"), error
@@ -113,17 +125,21 @@ class Runner:
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Write the exam answer for every PYQ Bank question that has none.")
     ap.add_argument("--limit", type=int, default=0, help="stop after this many questions")
-    ap.add_argument("--old", action="store_true", help="also rewrite answers in the older style (never edited ones)")
+    ap.add_argument("--extend", action="store_true",
+                    help="only add to answers already written that are too short or lack the book table (never edited ones)")
     ap.add_argument("--workers", type=int, default=2, help="questions written at the same time (default 2)")
     ap.add_argument("--status", action="store_true", help="only show how many are left")
     args = ap.parse_args(argv)
 
     db = Database(DB_PATH)
+    if not args.status:
+        restore_hf_edits_snapshot(db)  # answers written or edited on the live site come first
     questions = db.list_questions(limit=1_000_000)
-    states = {int(q["id"]): note_state(db.get_question_ai_note(int(q["id"]))) for q in questions}
+    by_id = {int(q["id"]): q for q in questions}
+    states = {qid: note_state(db.get_question_ai_note(qid), q) for qid, q in by_id.items()}
     count = Counter(states.values())
     print(f"{len(questions)} questions: {count['done']} answered, {count['missing']} without an answer, "
-          f"{count['old']} in the older style, {count['recheck']} to check again")
+          f"{count['short']} to extend, {count['recheck']} to check again")
     if args.status:
         return 0
 
@@ -133,13 +149,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("No AI key found in .env.")
         return 1
 
-    wanted = {"missing", "recheck"} | ({"old"} if args.old else set())
+    wanted = {"short", "recheck"} if args.extend else {"missing", "recheck"}
+    if args.extend:  # 5-mark questions first, they are the most common
+        questions = sorted(questions, key=lambda q: abs(float(q.get("marks") or 5) - 5))
     # Same question, same marks: written once, then copied
     groups: dict[Any, list[int]] = {}
     ready: dict[Any, int] = {}
     for q in questions:
         qid = int(q["id"])
-        key = same_question_key(q, db) or qid
+        key = (None if args.extend else same_question_key(q, db)) or qid
         if states[qid] in wanted:
             groups.setdefault(key, []).append(qid)
         elif states[qid] == "done" and not (db.get_question_ai_note(qid) or {}).get("is_edited"):
@@ -149,7 +167,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         note = {k: v for k, v in (db.get_question_ai_note(source) or {}).items() if k not in NOTE_FIELDS_NOT_COPIED}
         copied = 0
         for t in targets:
-            if note and note_state(db.get_question_ai_note(t)) != "done":
+            if note and note_state(db.get_question_ai_note(t), by_id[t]) != "done":
                 db.upsert_question_ai_note(t, dict(note))
                 copied += 1
         return copied

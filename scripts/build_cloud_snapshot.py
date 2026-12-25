@@ -16,6 +16,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -37,7 +38,10 @@ from app.storage.cloud_backup import EDITS_SNAPSHOT_PATH  # noqa: E402
 from app.storage.db import SCHEMA_SQL, Database  # noqa: E402
 
 
-def _collect_target_pages(src_conn: sqlite3.Connection) -> list[tuple[int, int, int]]:
+ALGORITHM_RE = re.compile(r"algorithm|flow\s?chart|flow diagram|guideline|protocol|pathway|approach to|management of", re.IGNORECASE)
+
+
+def _collect_target_pages(src_conn: sqlite3.Connection, src_db_path: Path) -> list[tuple[int, int, int]]:
     """
     Returns cited textbook pages (book_id, pdf_page, hit_count) ordered by
     highest PYQ frequency first, followed by next-page visual continuations.
@@ -90,6 +94,13 @@ def _collect_target_pages(src_conn: sqlite3.Connection) -> list[tuple[int, int, 
             if all(key) and key not in seen:
                 seen.add(key)
                 ordered.append((key[0], key[1], 0))
+
+    # Pages with a printed algorithm or guideline chart, so answers written on the live site can show it too
+    for book_id, pdf_page, caption in Database(db_path=src_db_path).list_captions():
+        key = (book_id, pdf_page)
+        if key not in seen and not caption.lower().startswith("table") and ALGORITHM_RE.search(caption):
+            seen.add(key)
+            ordered.append((book_id, pdf_page, 0))
 
     return ordered
 
@@ -222,7 +233,7 @@ def build_cloud_snapshot(
     src = sqlite3.connect(f"file:{src_db_path}?mode=ro", uri=True)
     src.row_factory = sqlite3.Row
 
-    target_pages = _collect_target_pages(src) if (precompute_visuals or include_packs) else []
+    target_pages = _collect_target_pages(src, src_db_path) if (precompute_visuals or include_packs) else []
     visuals_map: dict[tuple[int, int], list[dict[str, Any]]] = {}
     pack_index: list[tuple[int, int, str, int, int, str]] = []
     pack_files: list[Path] = []

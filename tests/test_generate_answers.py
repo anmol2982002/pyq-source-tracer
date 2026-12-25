@@ -17,8 +17,9 @@ from app.storage.db import Database  # noqa: E402
 
 
 def _note(summary: str, checked: bool = True, **extra) -> dict:
-    return {"schema_version": 3, "summary": summary, "sections": [{"heading": "A", "bullets": ["b"]}],
-            "figures": [{"title": "TABLE 1", "section": 0}], "verification": {"relevance_checked": checked}, "model": "m", **extra}
+    return {"schema_version": 4, "summary": summary, "sections": [{"heading": "A", "bullets": ["b"]}],
+            "figures": [{"title": "TABLE 1", "section": 0}], "verification": {"relevance_checked": checked}, "model": "m",
+            "times_extended": 2, **extra}
 
 
 @pytest.fixture
@@ -33,6 +34,7 @@ def bank(tmp_path: Path, monkeypatch):
     db.upsert_question_ai_note(ids[4], _note("old", schema_version=2))
     monkeypatch.setattr(script, "DB_PATH", tmp_path / "bank.db")
     monkeypatch.setattr(script, "LOG_PATH", tmp_path / "log.txt")
+    monkeypatch.setattr(script, "restore_hf_edits_snapshot", lambda db: {})
     monkeypatch.setattr(script, "RETRY_WAITS", (0, 0))
     monkeypatch.setattr(script.Runner.__init__, "__defaults__", ((0, 0),))
     monkeypatch.setattr(script.subprocess, "Popen", lambda *a, **k: None)
@@ -60,13 +62,15 @@ def test_fills_missing_answers_and_leaves_the_rest(bank, monkeypatch) -> None:
     assert ids[1] not in calls, "The same question with the same marks is copied, not written again"
     assert "do not cover" in script.LOG_PATH.read_text()
 
-    # A second run has nothing to do except the question the books lack; --old rewrites the older one only
+    # A second run has nothing to do except the question the books lack; --extend adds to the short one only
     calls.clear()
     script.main([])
     assert calls == [ids[5]]
     calls.clear()
-    script.main(["--old"])
-    assert set(calls) == {ids[4], ids[5]}
+    monkeypatch.setattr(script, "extend_exam_answer", lambda q, maps, note, database, settings, tracer=None: (
+        calls.append(q["id"]), database.upsert_question_ai_note(q["id"], _note(note["summary"] + " and more")))[1])
+    script.main(["--extend"])
+    assert calls == [ids[4]] and db.get_question_ai_note(ids[4])["summary"] == "old and more"
     assert db.get_question_ai_note(ids[3])["summary"] == "mine"
 
 

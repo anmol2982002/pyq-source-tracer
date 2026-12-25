@@ -26,6 +26,8 @@ from app.config import (
 EDITS_SNAPSHOT_PATH = "edits_snapshot.json"
 
 _BACKUP_LOCK = threading.Lock()
+_PUSH_LOCK = threading.Lock()
+_RETRY_SECONDS = 60.0
 _BACKUP_TIMER: Optional[threading.Timer] = None
 _LAST_PUSHED_REV = -1
 
@@ -238,38 +240,51 @@ def bootstrap_from_hf_dataset() -> bool:
     return ok
 
 
+def _read_hf_snapshot(repo_id: str, token: str, api_client: Optional[Any] = None) -> Optional[dict[str, Any]]:
+    """The shared backup file, None if there is none yet. Raises if it exists but cannot be read."""
+    if api_client is not None and hasattr(api_client, "hf_hub_download"):
+        snap_file = Path(api_client.hf_hub_download(repo_id=repo_id, filename=EDITS_SNAPSHOT_PATH, repo_type="dataset"))
+        return json.loads(snap_file.read_text(encoding="utf-8")) if snap_file.exists() else None
+    client = _get_http_client()
+    url, headers = _resolve_hf_download_url(client, repo_id, token, EDITS_SNAPSHOT_PATH)
+    resp = client.get(url, headers=headers)
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    return json.loads(resp.text)
+
+
 def restore_hf_edits_snapshot(db: Any, api_client: Optional[Any] = None) -> dict[str, int]:
-    """Pulls the shared cloud edits snapshot JSON cleanly via HTTP GET without disk caching."""
+    """Brings answers and edits saved anywhere (live site or this Mac) into this copy. Edits made by hand win."""
     repo_id, token = _hf_config()
     if not repo_id or not token:
         return {}
 
     try:
-        if api_client is not None and hasattr(api_client, "hf_hub_download"):
-            snap_file = api_client.hf_hub_download(
-                repo_id=repo_id,
-                filename=EDITS_SNAPSHOT_PATH,
-                repo_type="dataset",
-            )
-            bundle = json.loads(Path(snap_file).read_text(encoding="utf-8"))
-        else:
-            client = _get_http_client()
-            url, headers = _resolve_hf_download_url(client, repo_id, token, EDITS_SNAPSHOT_PATH)
-            resp = client.get(url, headers=headers)
-            if resp.status_code != 200:
-                return {}
-            bundle = json.loads(resp.text)
+        bundle = _read_hf_snapshot(repo_id, token, api_client)
+        if bundle is None:
+            return {}
         res = db.apply_edit_bundle(bundle)
         rev = int(bundle.get("latest_revision") or 0)
         global _LAST_PUSHED_REV
         _LAST_PUSHED_REV = max(_LAST_PUSHED_REV, int(db.get_revision_state().get("revision") or 0), rev)
         return res
-    except Exception:
+    except Exception as exc:
+        print(f"[hf_backup] Could not read the saved edits: {exc}")
         return {}
 
 
 def push_hf_edits_snapshot(db: Any, api_client: Optional[Any] = None) -> bool:
-    """Uploads current AI notes, mapping edits, verifications, and ad-hoc questions to HF Dataset."""
+    """
+    Uploads current AI notes, mapping edits, verifications, and ad-hoc questions to HF Dataset.
+    The live site and the local app share this one file, so what the other has saved is merged in first; without
+    that merge, whoever saved last would wipe the other's edits. If it cannot be read, nothing is overwritten.
+    """
+    with _PUSH_LOCK:
+        return _merge_and_push(db, api_client)
+
+
+def _merge_and_push(db: Any, api_client: Optional[Any]) -> bool:
     global _LAST_PUSHED_REV
     repo_id, token = _hf_config()
     if not repo_id or not token:
@@ -277,9 +292,21 @@ def push_hf_edits_snapshot(db: Any, api_client: Optional[Any] = None) -> bool:
 
     tmp_path: Optional[Path] = None
     try:
+        shared = _read_hf_snapshot(repo_id, token, api_client)
+        if shared:
+            db.apply_edit_bundle(shared)
+    except Exception as exc:
+        print(f"[hf_backup] Backup not readable, will try again: {exc}")
+        if api_client is None:
+            schedule_hf_edit_backup(db, delay_seconds=_RETRY_SECONDS)
+        return False
+    try:
         state = db.get_revision_state()
         rev = int(state.get("revision") or 0)
         bundle = db.export_edit_bundle(since_revision=0)
+        for part in ("ai_notes", "edited_mappings"):  # kept even if this copy does not have the question
+            here = {(m.get("q_external_id"), m.get("q_stem")) for m in bundle[part]}
+            bundle[part] += [m for m in (shared or {}).get(part) or [] if (m.get("q_external_id"), m.get("q_stem")) not in here]
         payload = json.dumps(bundle, ensure_ascii=False, indent=2)
 
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as tf:

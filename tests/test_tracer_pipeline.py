@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import os
 import sys
 from pathlib import Path
@@ -558,7 +560,7 @@ def test_multi_aspect_highlighting_and_complete_answer(tmp_path: Path, monkeypat
     prompt = fake.prompts["write"][0]
     assert all(p in prompt for p in parts)
     assert "glucagon" in prompt.lower()
-    assert "About 200 words" in prompt
+    assert "About 300 words" in prompt
     assert [sec["heading"] for sec in note["sections"]] == parts
 
 
@@ -1030,6 +1032,30 @@ def test_hf_cloud_backup_snapshot_restore(tmp_path: Path, monkeypatch) -> None:
     assert db_b.get_question_ai_note(1)["summary"] == "Saved before HF container rebuild."
     assert db_b.get_question_mappings(1)[0]["user_edited"] is True
     assert db_b.get_question_mappings(1)[0]["explanation"] == "Verified by friend"
+
+    # The live site and the Mac share the file: a save from a copy that lacks the friend's edit must not wipe it
+    db_c = Database(tmp_path / "c.db")
+    ids = db_c.insert_questions(None, [
+        {"question_num": n, "stem": s, "raw_text": s, "external_id": e, "question_type": "subjective"}
+        for n, s, e in (("8", "Explain Article 32 writs.", "q_hf_art32"), ("9", "Another question.", "q_other"))
+    ])
+    db_c.upsert_question_ai_note(ids[0], {"summary": "AI version", "sections": []})
+    db_c.upsert_question_ai_note(ids[1], {"summary": "Written on the Mac", "sections": []})
+    assert push_hf_edits_snapshot(db_c, api_client=fake_hf) is True
+    saved = {n["q_stem"]: n["summary"] for n in json.loads(snap_store.read_text())["ai_notes"]}
+    assert saved == {"Explain Article 32 writs.": "Saved before HF container rebuild.", "Another question.": "Written on the Mac"}
+    assert db_c.get_question_ai_note(ids[0])["is_edited"] is True
+
+    # Nor may a copy that does not even have the question
+    db_d = Database(tmp_path / "d.db")
+    assert push_hf_edits_snapshot(db_d, api_client=fake_hf) is True
+    assert len(json.loads(snap_store.read_text())["ai_notes"]) == 2
+
+    # A backup that cannot be read is left alone
+    before = snap_store.read_text()
+    monkeypatch.setattr(fake_hf, "hf_hub_download", lambda **k: (_ for _ in ()).throw(OSError("offline")), raising=False)
+    assert push_hf_edits_snapshot(db_c, api_client=fake_hf) is False
+    assert snap_store.read_text() == before
 
 
 def test_low_memory_cloud_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

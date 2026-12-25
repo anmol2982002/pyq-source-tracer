@@ -135,7 +135,7 @@ def test_grounded_answer_edit_and_topic_quiz(tmp_path: Path, monkeypatch) -> Non
     ans = client.post(f"/api/questions/{qid}/ai-answer?refresh=true")
     assert ans.status_code == 200
     data = ans.json()
-    assert data["schema_version"] == 3
+    assert data["schema_version"] == 4
     assert data["summary"].endswith("[Rosen p. 1]")
     assert [sec["heading"] for sec in data["sections"]] == ["Immediate management"]
     points = " ".join(data["sections"][0]["bullets"])
@@ -156,7 +156,7 @@ def test_grounded_answer_edit_and_topic_quiz(tmp_path: Path, monkeypatch) -> Non
     assert edited.status_code == 200
     ed = edited.json()
     assert ed["is_edited"] is True
-    assert ed["schema_version"] == 3
+    assert ed["schema_version"] == 4
     assert ed["quick_revision"] == ["Shock 200 J"]
 
     # 3. Topic Quiz generate + persist + save attempt
@@ -258,3 +258,97 @@ def test_sync_puts_answers_on_the_right_question(tmp_path: Path) -> None:
     assert notes["Targeted temperature management"]["summary"] == "TTM answer"
     assert notes["Targeted temperature management"]["figures"][0]["title"] == "TABLE 26-3"
     assert not notes["CPR changes in 2015"] and not notes["LEMON airway assessment"]
+
+
+def test_extending_keeps_the_stored_text_and_shows_every_named_table(monkeypatch) -> None:
+    from app.brain import ai_tutor as tutor
+
+    old = {
+        "schema_version": 3, "summary": "ICDs prevent sudden cardiac death. [Rosen p. 9]",
+        "sections": [
+            {"heading": "Indications", "citations": [{"book_id": 2, "pdf_page": 9}],
+             "bullets": ["**Guidelines:** Class I indications are in Box 66.3. [Rosen p. 9]", "**Syncope** with VT (see Table 99.9). [Rosen p. 9]",
+                         "Further causes are given in Table 99.9."]},
+            {"heading": "Complications", "citations": [], "bullets": ["**Infection** of the pocket. [Rosen p. 9]"]},
+        ],
+        "figures": [], "citations": [],
+    }
+    box = {"book_id": 2, "book": "Rosen", "pdf_page": 9, "printed_page": "9", "kind": "table", "label": "BOX 66.3",
+           "title": "BOX 66.3 Class I Indications", "bbox": [0, 0, 1, 1], "image_url": "/x", "text": "inner"}
+    monkeypatch.setattr(tutor, "named_figure", lambda kind, number, *a: dict(box) if number == "66.3" else None)
+    assert tutor.needs_extension({"marks": 5}, old)
+
+    shown = tutor.show_named_visuals(old, None)
+    assert [f["label"] for f in shown["figures"]] == ["BOX 66.3"] and shown["figures"][0]["heading"] == "Indications"
+    assert shown["sections"][0]["bullets"] == [old["sections"][0]["bullets"][0], "**Syncope** with VT. [Rosen p. 9]"], (
+        "A table that cannot be found must not be mentioned")
+
+    added = {
+        "summary": "", "quick_revision": [], "citations": [], "books_used": ["Rosen"], "verification": {}, "figures": [],
+        "sections": [
+            {"heading": "Device types", "bullets": ["**Leads:** transvenous. [Rosen p. 9]"], "citations": []},
+            {"heading": "indications", "bullets": ["**Syncope** with VT. [Rosen p. 9]", "**EF** below 35%. [Rosen p. 9]"], "citations": []},
+        ],
+    }
+    done = tutor._merge_additions(shown, added)
+    assert [s["heading"] for s in done["sections"]] == ["Device types", "Indications", "Complications"]
+    assert done["sections"][1]["bullets"] == [*shown["sections"][0]["bullets"], "**EF** below 35%. [Rosen p. 9]"]
+    assert done["sections"][2] == old["sections"][1] and done["figures"][0]["section"] == 1
+    # Still short: one more try, then the books have no more to give
+    assert tutor.needs_extension({"marks": 5}, done)
+    assert not tutor.needs_extension({"marks": 5}, {**done, "times_extended": tutor.MAX_EXTENSIONS})
+
+
+def test_added_points_are_checked_against_the_whole_answer(monkeypatch) -> None:
+    from app.brain import ai_tutor as tutor
+
+    base = {"summary": "", "sections": [{"heading": "Management of thyroid storm", "citations": [], "bullets": ["**Beta blocker** first."]}]}
+    note = {
+        "summary": "", "sections": [
+            {"heading": "Management of thyroid storm", "citations": [], "bullets": ["**Beta blocker** first.", "**These agents** are important."]},
+            {"heading": "Management", "citations": [], "bullets": ["**Steroid** next."]},
+            {"heading": f"{tutor.BACKGROUND_PART} thyroid storm, in brief", "citations": [],
+             "bullets": ["**Definition:** severe thyrotoxicosis.", "**Causes** include infection."]},
+        ],
+        "figures": [{"label": "TABLE 1", "section": 1, "heading": "Management"}],
+    }
+    seen: list[str] = []
+
+    def reader(prompt, *a, **k):
+        seen.append(prompt)
+        return {"remove": ["2.2", "2.1"]}, "", ""
+
+    monkeypatch.setattr(tutor, "call_llm_json", reader)
+    done = tutor.tidy_extension({"stem": "Management of thyroid storm"}, base, note, None)
+    assert [(s["heading"], s["bullets"]) for s in done["sections"]] == [
+        ("Definition and causes", ["**Definition:** severe thyrotoxicosis.", "**Causes** include infection."]),
+        ("Management of thyroid storm", ["**Beta blocker** first.", "**Steroid** next."]),
+    ], "Only an added point can be removed, and twin headings are joined"
+    assert done["figures"][0]["section"] == 1 and "NEW 2.1" not in seen[0]
+    assert tutor._clean_point("- **Cast:** avoid it,. [Rosen p. 1]") == "**Cast:** avoid it. [Rosen p. 1]"
+
+
+def test_rosen_captions_count_as_captions() -> None:
+    from app.brain.visuals import CAPTION_RE, PROSE_CAPTION_RE
+
+    assert CAPTION_RE.search("Fig. 26.1 Diagnostic and management algorithm").group(2) == "26.1"
+    assert PROSE_CAPTION_RE.match("Fig. 20.2 outlines the management algorithm")
+    assert PROSE_CAPTION_RE.match("Table 5-2, which lists")
+    for real in ("Fig. 26.1 Diagnostic and management algorithm", "FIGURE 24-11. Management of ventricular fibrillation",
+                 "BOX 66.3 Class I Indications", "Fig. 20.1 The Emergency Department Diagnostic Approach"):
+        assert not PROSE_CAPTION_RE.match(real)
+
+
+def test_text_pasted_from_the_pdf_becomes_whole_points() -> None:
+    from app.brain.ai_tutor import join_wrapped_lines
+
+    pasted = ["**Primary prevention:** at-risk patients. [Rosen p. 9]",
+              "3. Patients with depressed left ventricular function at least 40 days post myo-",
+              "cardial infarction and persistent heart failure symptoms if survival is expected to be greater",
+              "than 1 year", "4. Long QT syndrome failing beta-", "blocker therapy"]
+    assert join_wrapped_lines(pasted) == [
+        pasted[0],
+        "3. Patients with depressed left ventricular function at least 40 days post myocardial infarction and persistent "
+        "heart failure symptoms if survival is expected to be greater than 1 year",
+        "4. Long QT syndrome failing beta-blocker therapy"]
+    assert join_wrapped_lines(["Fever", "cough", "Rash"]) == ["Fever", "cough", "Rash"], "A short list stays a list"

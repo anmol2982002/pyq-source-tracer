@@ -14,18 +14,24 @@ from app.storage.cloud_backup import ensure_book_pdf_from_hf
 from app.storage.db import Database
 
 CAPTION_RE = re.compile(
-    r"(?:^|\b)(Fig(?:ure)?|Table|Box|Algorithm|Flowchart|Panel)\s+(\d+(?:[\.\-]\d+)*(?:[A-Za-z])?)\b([^\n]{0,200})",
+    r"(?:^|\b)(Fig(?:ure|\.)?|Table|Box|Algorithm|Flowchart|Panel)\s+(\d+(?:[\.\-]\d+)*(?:[A-Za-z])?)\b([^\n]{0,200})",
     re.IGNORECASE,
 )
 FLOWCHART_CUE_RE = re.compile(
-    r"\b(?:algorithm|flowchart|flow\s+diagram|pathway|resuscitation|decision\s+tree|management\s+protocol|stepwise)\b",
+    r"\b(?:algorithm|flow\s?chart|flow\s+diagram|pathway|resuscitation|decision\s+tree|management|guidelines?|protocol|stepwise|"
+    r"approach\s+to)\b",
     re.IGNORECASE,
 )
 TOC_DOTS_RE = re.compile(r"\.{5,}")
 # "Figure 7-3), making detection..." is a sentence that mentions a figure, not the figure's caption
-PROSE_CAPTION_RE = re.compile(r"^(?:Fig(?:ure|\.)?|Table|Box|Algorithm|Flowchart)\s*[\d.\-A-Za-z]*\s*[),;\]]", re.IGNORECASE)
+PROSE_CAPTION_RE = re.compile(
+    r"^(?:Fig(?:ure|\.)?|Table|Box|Algorithm|Flowchart)\s*[\d.\-]*[A-Za-z]?\s*(?:[),;\]]|(?:and|or|to|is|are|was|can|may|"
+    r"outlines|shows|provides|describes|summarizes|illustrates|lists|presents|depicts|demonstrates|details|contains|"
+    r"includes|gives|displays|compares|offers|reviews|highlights|represents|defines|suggests)\b(?-i:\s+[a-z(]))",
+    re.IGNORECASE,
+)
 
-FOOTNOTE_RE = re.compile(r"^(?:[*†‡§¶]|[a-e]\s?[A-Z]|Abbreviations?\b|Data from|Adapted|Modified|Note|Source|Reproduced|From )")
+FOOTNOTE_RE = re.compile(r"^(?:[*†‡§¶]|[A-Z][A-Za-z]*[A-Z0-9][\w\-]*,\s+[A-Za-z][^.]{3,90}[;.]|[a-e]\s?[A-Z]|Abbreviations?\b|Data from|Adapted|Modified|Note|Source|Reproduced|From )")
 
 _VIS_DOC_LOCK = threading.Lock()
 _VIS_DOCS: dict[str, pymupdf.Document] = {}
@@ -192,6 +198,45 @@ def _table_panel_box(cap: list[float], panels: list[list[float]], blocks: list[A
     return box
 
 
+def _figure_frame(
+    cap: list[float],
+    drawings: list[list[float]],
+    texts: list[list[float]],
+    barriers: list[list[float]],
+) -> list[float] | None:
+    """
+    Whole figure printed above a Rosen caption. Its charts are many separate shapes and loose labels, so taking
+    only the nearest shape would cut the chart; this takes everything from the caption up to the next caption or table.
+    """
+    if cap[3] - cap[1] > 2.5 * (cap[2] - cap[0]):  # printed sideways: the chart fills the page
+        box = list(cap)
+        for d in drawings:
+            if d[1] > 0.05:  # not the tab with the page number
+                box = _union_box(box, d)
+        return box
+    wide = cap[0] < 0.42 and cap[2] > 0.58
+    lo, hi = (0.0, 1.0) if wide else (0.0, 0.515) if cap[2] <= 0.58 else (0.485, 1.0)
+
+    def _in_column(b: list[float]) -> bool:
+        return b[0] >= lo and b[2] <= hi
+
+    top = max([0.045] + [b[3] for b in barriers if b[3] <= cap[1] + 0.005 and min(b[2], hi) - max(b[0], lo) > 0.05])
+    shapes = [d for d in drawings if _in_column(d) and d[1] >= top - 0.004 and d[3] <= cap[1] + 0.012]
+    if not shapes:
+        return None
+    box = list(cap)
+    # Upwards from the caption, stopping at a gap: anything beyond it belongs to the text above
+    for d in sorted(shapes, key=lambda b: b[3], reverse=True):
+        if box[1] - d[3] <= (0.13 if box[1] == cap[1] else 0.06):
+            box = _union_box(box, d)
+    if cap[1] - box[1] < 0.045:
+        return None
+    for t in texts:
+        if _in_column(t) and t[1] >= box[1] - 0.012 and t[3] <= cap[1] + 0.005:
+            box = _union_box(box, t)
+    return box
+
+
 def _build_crop_url(book_id: int, pdf_page: int, bbox: list[float]) -> str:
     pad_box = [
         round(max(0.0, bbox[0] - 0.012), 4),
@@ -240,6 +285,7 @@ def _extract_page_candidates(
     graphic_boxes: list[list[float]] = []
     inner_text_cache: dict[tuple[float, float, float, float], str] = {}
     framed_tables: list[tuple[dict[str, Any], list[float], str]] = []
+    framed_figures: list[tuple[dict[str, Any], list[float], str]] = []
 
     with _VIS_DOC_LOCK:
         doc = _open_doc_locked(file_path)
@@ -291,6 +337,27 @@ def _extract_page_candidates(
                     if box and not any(_bbox_iou_or_overlap(box, fb) >= 0.9 for _, fb, _ in framed_tables):
                         clip = pymupdf.Rect(box[0] * pw, box[1] * ph, box[2] * pw, box[3] * ph)
                         framed_tables.append((cap, box, re.sub(r"\s+", " ", pg.get_text("text", clip=clip)).strip()))
+
+            # Rosen ("Fig. 66.1") always prints the caption under the figure
+            fig_caps = [c for c in page_captions if re.match(r"Fig\.?\s", c["caption"])]
+            if fig_caps:
+                shapes: list[list[float]] = []
+                try:
+                    rects = [tuple(i["bbox"]) for i in pg.get_image_info()] + [tuple(r) for r in pg.cluster_drawings()]
+                    rects += [tuple(d["rect"]) for d in pg.get_drawings()]
+                    for x0, y0, x1, y1 in rects:
+                        page_rule = y1 - y0 < 3 and x1 - x0 > 0.4 * pw and (y0 < 0.09 * ph or y1 > 0.94 * ph)
+                        if not page_rule and (x1 - x0) * (y1 - y0) <= 0.93 * page_area and max(x1 - x0, y1 - y0) >= 6:
+                            shapes.append([max(0.0, x0 / pw), max(0.0, y0 / ph), min(1.0, x1 / pw), min(1.0, y1 / ph)])
+                except Exception:
+                    pass
+                texts = [[b[0] / pw, b[1] / ph, b[2] / pw, b[3] / ph] for b in pg.get_text("blocks") if b[6] == 0]
+                for cap in fig_caps:
+                    barriers = [c["bbox"] for c in page_captions if c is not cap] + [b for _, b, _ in framed_tables]
+                    box = _figure_frame(cap["bbox"], shapes, texts, barriers)
+                    if box:
+                        clip = pymupdf.Rect(box[0] * pw, box[1] * ph, box[2] * pw, cap["bbox"][1] * ph)
+                        framed_figures.append((cap, box, re.sub(r"\s+", " ", pg.get_text("text", clip=clip)).strip()))
 
             raw_rects: list[list[float]] = []
             # Raster figures/images (~1-4 ms)
@@ -376,9 +443,29 @@ def _extract_page_candidates(
             }
         )
 
+    for cap, box, txt in framed_figures:
+        used_caps.add(page_captions.index(cap))
+        candidates.append(
+            {
+                "book_id": book_id,
+                "book_title": book.get("title") or "Textbook",
+                "pdf_page": pdf_page,
+                "printed_page": printed_page or str(pdf_page),
+                "kind": "flowchart" if FLOWCHART_CUE_RE.search(cap["caption"]) else "diagram",
+                "label": cap["label"],
+                "title": cap["caption"][:200],
+                "bbox": box,
+                "image_url": _build_crop_url(book_id, pdf_page, box),
+                "search_text": f"{cap['caption']} {txt[:2400]}",
+                "table_data": None,
+            }
+        )
+
     # Tables found at indexing time that have no such panel
     for tc in table_chunks:
         tb = list(tc.get("bbox") or [0.05, 0.05, 0.95, 0.5])
+        if any(_bbox_iou_or_overlap(tb, box) >= 0.3 for _, box, _ in framed_figures):
+            continue  # boxes of a flowchart read as a table
         if any(_bbox_iou_or_overlap(tb, box) >= 0.3 for _, box, _ in framed_tables):
             continue
         if (tb[2] - tb[0]) * (tb[3] - tb[1]) < 0.015:
@@ -416,6 +503,8 @@ def _extract_page_candidates(
     # Emit visuals for OCR figures and vector graphic drawing clusters (flowcharts / diagrams / boxes)
     for fc in ocr_fig_chunks:
         fb = list(fc.get("bbox") or [0.1, 0.1, 0.9, 0.6])
+        if any(_bbox_iou_or_overlap(fb, box) >= 0.3 for _, box, _ in framed_figures):
+            continue
         cap = _nearest_caption(fb, prefer_table=False)
         for gb in graphic_boxes:
             if _bbox_iou_or_overlap(fb, gb) >= 0.35:
@@ -485,6 +574,35 @@ def _extract_page_candidates(
         if len(_PAGE_CANDIDATES_CACHE) > _MAX_CANDIDATE_CACHE:
             _PAGE_CANDIDATES_CACHE.popitem(last=False)
     return candidates
+
+
+_CAPTIONS: dict[str, list[tuple[int, int, str]]] = {}
+
+
+def book_captions(db: Database) -> list[tuple[int, int, str]]:
+    """Every printed table, box and figure caption, read once per run. Sentences that only mention one are left out."""
+    key = str(db.db_path)
+    if key not in _CAPTIONS:
+        _CAPTIONS[key] = [c for c in db.list_captions() if not PROSE_CAPTION_RE.match(c[2])]
+    return _CAPTIONS[key]
+
+
+VISUAL_REF_RE = re.compile(r"\b(Box|Table|Fig(?:ure|s?\.)?)\s*(\d+[.\-]\d+)", re.IGNORECASE)
+
+
+def find_visual(db: Database, book: dict[str, Any], kind: str, number: str, near: int) -> dict[str, Any] | None:
+    """The printed item a passage calls "Box 66.3", looked for in the chapter around the page that names it."""
+    word, number = kind.lower()[:3], number.replace("\u2011", "-").rstrip(".")
+    pages = {
+        p for b, p, cap in book_captions(db)
+        if b == int(book["id"]) and abs(p - near) <= 30 and re.match(rf"{word}\w*\.?\s+{re.escape(number)}(?![\d])", cap, re.IGNORECASE)
+    }
+    for p in sorted(pages, key=lambda x: abs(x - near)):
+        for c in page_visual_candidates(db, book, p):
+            label = str(c["label"]).lower()
+            if label.startswith(word) and label.split()[-1].rstrip(".") == number.lower():
+                return c
+    return None
 
 
 def page_visual_candidates(db: Database, book: dict[str, Any], pdf_page: int) -> list[dict[str, Any]]:

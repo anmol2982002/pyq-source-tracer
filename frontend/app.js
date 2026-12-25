@@ -923,6 +923,19 @@ function getFilteredQuestions() {
   return list;
 }
 
+/* Serial number of each question in the open chapter (or in the whole bank under All Questions).
+   Searching, filtering and sorting do not change it, so "question 22" is always the same question. */
+function questionSerials() {
+  const scope = state.bankMode === 'chapters' && state.selectedChapterKey ? state.selectedChapterKey : '';
+  const key = `${state.qVersion}|${scope}`;
+  if (state._serialCache?.key !== key) {
+    const list = scope ? state.questions.filter((q) => resolveUnitForQuestion(q) === scope) : state.questions.slice();
+    list.sort((a, z) => (a.paper_id || 99999) - (z.paper_id || 99999) || a.id - z.id);
+    state._serialCache = { key, map: new Map(list.map((q, i) => [Number(q.id), i + 1])) };
+  }
+  return state._serialCache.map;
+}
+
 function paperFilterOptions() {
   const seen = new Map();
   state.questions.forEach((q) => {
@@ -943,6 +956,7 @@ function domainOptions() {
 function qitemHTML(q) {
   const active = Number(q.id) === Number(state.selectedId) ? 'active' : '';
   const rc = Number(q.repeat_count || 1);
+  const serial = questionSerials().get(Number(q.id));
   const srcPage = q.top_printed_page || q.top_pdf_page;
   const inChapter = state.bankMode === 'chapters' && Boolean(state.selectedChapterKey);
   const bookLine = inChapter
@@ -958,7 +972,7 @@ function qitemHTML(q) {
       <span class="qpaper">${esc(qPaperLabel(q))}${q.question_num ? ` · Q${esc(q.question_num)}` : ''}</span>
       <span class="qmarks">${esc(qMarksDisplay(q))}</span>
     </div>
-    <div class="qtitle-sm">${esc(q.stem)}</div>
+    <div class="qtitle-sm">${serial ? `<span class="qserial">${serial}.</span> ` : ''}${esc(q.stem)}</div>
     <div class="qitem-foot">
       ${askedBadgeHTML(rc)}
       <span class="qbook">${icon('book')}${esc(bookLine)}</span>
@@ -1202,6 +1216,8 @@ function detailHTML(summary, detail) {
   const ansBusy = Boolean(state.answerLoading[q.id]);
   const filteredList = getFilteredQuestions();
   const listPos = filteredList.findIndex((item) => Number(item.id) === Number(q.id));
+  const serials = questionSerials();
+  const serial = serials.get(Number(q.id));
   const hasPrev = listPos > 0;
   const hasNext = listPos >= 0 && listPos < filteredList.length - 1;
 
@@ -1210,7 +1226,7 @@ function detailHTML(summary, detail) {
   return `<div class="detail-grid">
     <div class="mobile-detail-bar">
       <button class="btn btn-sm btn-ghost" data-action="mobile-back">${icon('left')}${state.bankMode === 'chapters' && state.selectedChapterKey ? 'Chapter' : 'Questions'}</button>
-      <span class="mdb-pos">${listPos >= 0 ? `${listPos + 1} of ${filteredList.length}` : 'Question'}</span>
+      <span class="mdb-pos">${serial ? `${serial} of ${serials.size}` : 'Question'}</span>
       <div class="mdb-nav">
         <button class="icon-btn" data-action="mobile-step" data-dir="-1" ${!hasPrev ? 'disabled' : ''} aria-label="Previous question">${icon('left')}</button>
         <button class="icon-btn" data-action="mobile-step" data-dir="1" ${!hasNext ? 'disabled' : ''} aria-label="Next question">${icon('right')}</button>
@@ -1229,7 +1245,7 @@ function detailHTML(summary, detail) {
         })()}
       </div>
       ${intel.vignette ? `<div class="vignette"><div class="lab">${icon('file')}Clinical vignette</div><p>${esc(intel.vignette)}</p></div>` : ''}
-      <h1 class="qtitle">${esc(intel.prompt || q.stem)}</h1>
+      <h1 class="qtitle">${serial ? `<span class="qserial">${serial}.</span> ` : ''}${esc(intel.prompt || q.stem)}</h1>
       ${q.question_type === 'mcq' && optEntries.length
         ? `<div class="opts">
             ${optEntries.map(([k, v]) => {
@@ -1281,13 +1297,16 @@ function aiTableHTML(tbl) {
   </div>`;
 }
 
-/* A table or figure exactly as printed in Rosen or Tintinalli. Wide tables slide sideways on a phone. */
+/* A table or figure exactly as printed in Rosen or Tintinalli. Wide tables and flowcharts slide sideways on a phone, so their print stays readable. */
+const CHART_TITLE_RE = /algorithm|flow\s?chart|flow diagram|management|treatment|approach|protocol|guideline|pathway|evaluation of|timeline/i;
 function bookFigureHTML(f, idx, qid) {
   const [x0, , x1] = f.bbox || [0, 0, 1, 1];
-  const wide = f.kind === 'table' && x1 - x0 > 0.6;
-  return `<figure class="book-fig${f.kind === 'table' ? ' is-table' : ''}${wide ? ' is-wide' : ''}">
+  const chart = f.kind === 'flowchart' || CHART_TITLE_RE.test(f.title || '');
+  const wide = (f.kind === 'table' || chart) && x1 - x0 > 0.6;
+  return `<figure class="book-fig${f.kind === 'table' ? ' is-table' : chart ? ' is-chart' : ''}${wide ? ' is-wide' : ''}">
     <div class="bf-img" data-action="open-lightbox" data-qid="${qid}" data-vidx="${idx}" role="button" tabindex="0" title="Tap to enlarge">
-      <img loading="lazy" src="${esc(f.image_url)}" alt="${esc(f.title)}">
+      <img loading="lazy" src="${esc(f.image_url)}" alt="${esc(f.title)}"${
+        chart && wide ? ' onload="const b=this.parentElement; b.scrollLeft=(b.scrollWidth-b.clientWidth)/2"' : '' /* a flowchart starts in the middle */}>
     </div>
     <figcaption><span class="inl-cite">${esc(f.book)} p. ${esc(f.printed_page)}</span><span>Tap to enlarge</span></figcaption>
   </figure>`;
@@ -2590,6 +2609,8 @@ function closeMobileDetail(fromPopState = false) {
   const bankBody = $('.bank-body');
   if (bankViewEl) bankViewEl.classList.remove('mobile-detail-mode');
   if (bankBody) bankBody.classList.remove('mobile-detail-active');
+  // Back to the list at the question just read, also after stepping on with the arrows
+  $('.qitem.active')?.scrollIntoView({ block: 'center', behavior: 'instant' });
   if (!fromPopState && window.innerWidth <= 860 && window.history.state && window.history.state.mobileDetail) {
     try { window.history.back(); } catch (_) {}
   }
@@ -3539,6 +3560,8 @@ document.addEventListener('click', (e) => {
       return;
     }
     if (a === 'generate-answer') {
+      const edited = actionEl.dataset.refresh === '1' && state.detailCache[Number(actionEl.dataset.qid)]?.ai_note?.is_edited;
+      if (edited && !confirm('This answer was edited by hand. Write a new one and lose those edits?')) return;
       generateExamAnswer(Number(actionEl.dataset.qid), actionEl.dataset.refresh === '1');
       return;
     }

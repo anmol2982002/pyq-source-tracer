@@ -50,14 +50,19 @@ def _build_model_chain(settings: UserSettings) -> list[tuple[str, str]]:
     return _dedupe_chain(chain)
 
 
-def _build_light_chain(settings: UserSettings) -> list[tuple[str, str]]:
-    """Fast models for the small planning/checking steps, so the main model's quota goes to writing."""
+def _build_light_chain(settings: UserSettings, small: bool = False) -> list[tuple[str, str]]:
+    """
+    Fast models for the small planning/checking steps, so the main model's quota goes to writing.
+    In a bulk run the `small` prompts go to Groq first, because Gemini's daily limit is what holds the run up.
+    """
     chain: list[tuple[str, str]] = []
     if settings.gemini_api_key:
         chain.append(("gemini", "gemini-3.5-flash-lite"))
     if settings.groq_api_key:
         chain.append(("groq", "openai/gpt-oss-120b"))
         chain.append(("groq", "qwen/qwen3.8-27b"))
+    if small and settings.strong_models_only:
+        chain.sort(key=lambda pm: pm[0] != "groq")
     return _dedupe_chain(chain + _build_model_chain(settings)[:2])
 
 
@@ -219,12 +224,13 @@ def call_llm_json(
     max_tokens: int = 1800,
     validate: Optional[Callable[[dict[str, Any]], Optional[str]]] = None,
     light: bool = False,
+    small: bool = False,
 ) -> tuple[dict[str, Any], str, str]:
     """
     Calls the model chain until one returns usable JSON. `validate` returns a reason to reject a reply
     (the next model is then tried) or None to accept it. Raises RuntimeError if no model succeeds.
     """
-    chain = _build_light_chain(settings) if light else _build_model_chain(settings)
+    chain = _build_light_chain(settings, small) if light else _build_model_chain(settings)
     last_err = "no AI model is configured"
     for provider, model in chain:
         for attempt in range(4):

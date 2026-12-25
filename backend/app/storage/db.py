@@ -562,6 +562,20 @@ class Database:
             except Exception:
                 return None
 
+    def list_captions(self) -> list[tuple[int, int, str]]:
+        """(book_id, pdf_page, caption) of every numbered table, box and figure printed in the books."""
+        cap = re.compile(r"(?:^|\n)\s*((?:Fig(?:ure|\.)?|Table|Box)\s+\d+[.\-]\d+[^\n]{4,160})", re.IGNORECASE)
+        out: list[tuple[int, int, str]] = []
+        with self.session() as conn:
+            for r in conn.execute("SELECT book_id, pdf_page, candidates_json FROM page_visuals"):
+                for c in json.loads(r["candidates_json"] or "[]"):
+                    out.append((int(r["book_id"]), int(r["pdf_page"]), str(c.get("title") or "")))
+            if not out:  # the full local copy detects visuals on demand, so read the captions from the text
+                for r in conn.execute("SELECT book_id, pdf_page, raw_text FROM pages"):
+                    for m in cap.finditer(r["raw_text"] or ""):
+                        out.append((int(r["book_id"]), int(r["pdf_page"]), m.group(1).strip()))
+        return out
+
     def get_page_image_entry(self, book_id: int, pdf_page: int) -> Optional[dict[str, Any]]:
         """Returns HF pack slice location for a pre-rendered page image if available."""
         with self.session() as conn:
@@ -1579,7 +1593,7 @@ class Database:
                     note.get("provider", ""),
                     note.get("model", ""),
                     1 if note.get("is_edited") else 0,
-                    now if note.get("is_edited") else note.get("updated_at", ""),
+                    now,  # also for AI answers: syncing keeps the newer of two versions
                     now,
                 ),
             )
@@ -1823,7 +1837,7 @@ class Database:
                 if not target_qid:
                     continue
                 existing = conn.execute(
-                    "SELECT is_edited, updated_at, created_at FROM question_ai_notes WHERE question_id = ?",
+                    "SELECT is_edited, updated_at, created_at, extras_json FROM question_ai_notes WHERE question_id = ?",
                     (target_qid,),
                 ).fetchone()
                 inc_edited = 1 if note.get("is_edited") else 0
@@ -1831,7 +1845,12 @@ class Database:
                 if existing:
                     ex_edited = int(existing["is_edited"] or 0)
                     ex_ts = str(existing["updated_at"] or existing["created_at"] or "")
-                    if ex_edited > inc_edited:
+                    # A hand edit wins over an AI answer, unless someone later chose to rewrite that very edit
+                    ex_dropped = str((json.loads(existing["extras_json"] or "{}") or {}).get("replaced_edit_at") or "")
+                    inc_dropped = str((note.get("extras") or {}).get("replaced_edit_at") or "")
+                    if ex_edited > inc_edited and inc_dropped < ex_ts:
+                        continue
+                    if inc_edited > ex_edited and ex_dropped >= inc_ts:
                         continue
                     if ex_edited == inc_edited and ex_ts >= inc_ts:
                         continue

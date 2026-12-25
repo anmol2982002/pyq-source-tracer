@@ -22,7 +22,7 @@ Then open **http://127.0.0.1:8000** in your browser and click **↻ Sync Folders
 .venv/bin/python scripts/generate_answers.py
 ```
 
-Start it and leave it. It writes every missing answer, waits by itself when the AI limit is reached, and continues where it stopped if you run it again. `--status` shows how many are left; `--old` also rewrites older answers (never ones you edited).
+Start it and leave it. It writes every missing answer, waits by itself when the AI limit is reached, and continues where it stopped if you run it again. `--status` shows how many are left; `--extend` instead works on the answers already written: it adds the book tables and flowcharts and brings them to full length (5 marks = about two handwritten pages) without changing their text, and never touches ones you edited.
 
 ## Key Capabilities
 

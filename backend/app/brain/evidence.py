@@ -20,7 +20,7 @@ from app.brain.embeddings import get_model_hub
 from app.brain.llm_verifier import call_llm_json
 from app.brain.question_intel import extract_subtasks
 from app.brain.tracer import SourceTracer
-from app.brain.visuals import page_visual_candidates
+from app.brain.visuals import VISUAL_REF_RE, book_captions, find_visual, page_visual_candidates
 from app.config import UserSettings
 from app.storage.db import Database
 
@@ -28,7 +28,8 @@ log = logging.getLogger(__name__)
 
 MAX_PARTS = 6
 MAX_CANDIDATE_PASSAGES = 22
-MAX_CANDIDATE_FIGURES = 20
+MAX_CANDIDATE_FIGURES = 24
+MAX_CAPTION_PAGES = 12
 PASSAGES_PER_PART = 16
 RERANK_CHARS = 1100
 MAX_EVIDENCE_PASSAGES = 14
@@ -113,7 +114,7 @@ def plan_question(question: dict[str, Any], db: Database, settings: UserSettings
         return "parts of the question were merged" if n < min_parts else None
 
     try:
-        data, _, _ = call_llm_json(prompt, settings, max_tokens=900, validate=_check, light=True)
+        data, _, _ = call_llm_json(prompt, settings, max_tokens=900, validate=_check, light=True, small=True)
     except Exception:
         return _fallback_plan(question, context)
     parts = [
@@ -207,6 +208,49 @@ def _fts_all_words(phrase: str) -> Optional[str]:
     return " AND ".join(toks) if toks else None
 
 
+def _caption_pages(plan: QuestionPlan, db: Database) -> list[tuple[int, int]]:
+    """Pages whose table or figure is captioned with the subject asked: the standard algorithm, criteria or guideline box."""
+    generic = {"acute", "emergen", "managem", "treatme", "patient", "diagnos", "evaluat", "approac", "departm"}
+    wanted = {t[:7].lower() for t in extract_content_tokens(plan.subject)}
+    wanted = wanted - generic or wanted
+    if not wanted:
+        return []
+    extra = {t[:7].lower() for p in plan.parts for t in extract_content_tokens(p["ask"])} - wanted
+    scored: list[tuple[float, int, int]] = []
+    for book_id, page, caption in book_captions(db):
+        words = {w[:7] for w in re.findall(r"[a-z0-9]+", clean_text(caption).lower())}
+        share = len(wanted & words) / len(wanted)
+        if share >= 0.5:
+            chart = bool(re.search(r"algorithm|approach|management|treatment|guideline|criteria|flow ?chart", caption, re.IGNORECASE))
+            scored.append((share + 0.25 * chart + 0.1 * len(extra & words), book_id, page))
+    scored.sort(key=lambda s: s[0], reverse=True)
+    return list(dict.fromkeys((b, p) for _, b, p in scored))[:MAX_CAPTION_PAGES]
+
+
+def _to_figure(c: dict[str, Any], book: dict[str, Any]) -> dict[str, Any]:
+    pdf_page = int(c["pdf_page"])
+    return {
+        "book_id": int(book["id"]),
+        "book_title": str(book["title"]),
+        "book": short_book_label(book["title"]),
+        "pdf_page": pdf_page,
+        "printed_page": str(c.get("printed_page") or pdf_page),
+        "kind": c["kind"],
+        "label": c["label"],
+        "title": clean_text(c["title"]),
+        "bbox": c["bbox"],
+        "image_url": c["image_url"],
+        "text": clean_text(str(c.get("search_text") or "")).replace(clean_text(c["title"]), "").strip(),
+    }
+
+
+def named_figure(kind: str, number: str, book_id: int, near: int, db: Database) -> Optional[dict[str, Any]]:
+    """The book's own "Box 66.3", ready to place in an answer."""
+    book = db.get_book(book_id)
+    found = book and find_visual(db, book, kind, number, near)
+    return _to_figure(found, book) if found else None
+
+
 def retrieve_candidates(
     question: dict[str, Any],
     plan: QuestionPlan,
@@ -239,7 +283,14 @@ def retrieve_candidates(
     pages: list[tuple[int, int]] = [(p["book_id"], p["pdf_page"]) for p in passages]
     for p in passages[:8]:
         pages += [(p["book_id"], p["pdf_page"] + 1), (p["book_id"], p["pdf_page"] - 1)]
+    pages += _caption_pages(plan, db)
     books = {int(b["id"]): b for b in db.list_books()}
+    # ... and the ones those passages send the reader to ("listed in Box 66.3"), wherever they are printed
+    for p in passages[:12]:
+        for kind, number in dict.fromkeys(VISUAL_REF_RE.findall(p["text"])):
+            found = find_visual(db, books[p["book_id"]], kind, number, p["pdf_page"]) if p["book_id"] in books else None
+            if found:
+                pages.append((p["book_id"], int(found["pdf_page"])))
     figures: list[dict[str, Any]] = []
     seen: set[tuple[int, str, str]] = set()
     for book_id, pdf_page in dict.fromkeys(pages):
@@ -252,22 +303,7 @@ def retrieve_candidates(
             if key in seen or not re.search(r"\d", str(c["label"])):
                 continue
             seen.add(key)
-            inner = clean_text(str(c.get("search_text") or "")).replace(clean_text(c["title"]), "").strip()
-            figures.append(
-                {
-                    "book_id": book_id,
-                    "book_title": str(book["title"]),
-                    "book": short_book_label(book["title"]),
-                    "pdf_page": pdf_page,
-                    "printed_page": str(c.get("printed_page") or pdf_page),
-                    "kind": c["kind"],
-                    "label": c["label"],
-                    "title": clean_text(c["title"]),
-                    "bbox": c["bbox"],
-                    "image_url": c["image_url"],
-                    "text": inner,
-                }
-            )
+            figures.append(_to_figure({**c, "pdf_page": pdf_page}, book))
     if figures:
         docs = [f"{f['title']}. {f['text'][:300]}" for f in figures]
         figures = _interleave(
@@ -318,6 +354,8 @@ def _select(
         "- Its title must be about the subject asked, not a wider or neighbouring topic that mentions it in a row.\n"
         "- Drop X-rays, scans, ECG strips and clinical photos unless that finding is asked for.\n"
         "- Two on the same thing: keep the more complete one (a full table of causes beats a short list).\n"
+        "- The standard algorithm or flowchart, or a guideline or criteria box, for the very condition asked must be kept "
+        "when the question asks for its diagnosis, approach or management, or only names the condition or device.\n"
         "- A table that is exactly what a part asks for (its causes, criteria, doses, values, comparison) must be kept. "
         "For differentiate/versus, that is the table setting the two side by side by feature. "
         "If there is none, keeping none is correct.\n\n"
@@ -331,7 +369,7 @@ def _select(
     def _check(data: dict[str, Any]) -> Optional[str]:
         return None if isinstance(data.get("parts"), list) else "no parts in selection"
 
-    data, _, _ = call_llm_json(prompt, settings, max_tokens=900, validate=_check, light=True)
+    data, _, _ = call_llm_json(prompt, settings, max_tokens=1200, validate=_check, light=True)
     per_part: list[list[str]] = []
     fig_ids: list[str] = []
     for i, row in enumerate(data["parts"]):
@@ -407,14 +445,25 @@ def _split_by_page(passage: dict[str, Any], db: Database) -> None:
         ]
 
 
+# Asked for only when the parts of the question do not fill its marks
+BACKGROUND_PART = "Definition, causes or types, and complications of"
+
+
 def gather_evidence(
     question: dict[str, Any],
     mappings: list[dict[str, Any]],
     db: Database,
     settings: UserSettings,
     tracer: Optional[SourceTracer] = None,
+    broader: bool = False,
 ) -> Evidence:
     plan = plan_question(question, db, settings)
+    if broader:  # the parts asked did not fill the marks, so also look for what opens and closes such an answer
+        subject = plan.subject or str(question.get("stem") or "")[:120]
+        plan.parts = [*plan.parts[: MAX_PARTS - 1], {
+            "ask": f"{BACKGROUND_PART} {subject}, in brief",
+            "search": [f"{subject} definition", f"{subject} causes risk factors", f"{subject} complications"],
+        }]
     passages, figures = retrieve_candidates(question, plan, mappings, db, tracer)
     if not passages:
         return Evidence(plan=plan)

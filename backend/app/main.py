@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.brain.ai_tutor import generate_exam_answer, generate_topic_quiz
+from app.brain.ai_tutor import generate_exam_answer, generate_topic_quiz, join_wrapped_lines
 from app.brain.bbox_aligner import align_quote_to_page_words
 from app.brain.frequency import compute_repeat_clusters, ensure_question_embeddings, find_similar_pyqs
 from app.brain.llm_verifier import get_active_ai_summary, is_llm_configured
@@ -1141,8 +1141,11 @@ def generate_question_ai_answer(question_id: int, refresh: bool = False) -> dict
             return existing
     settings = UserSettings.load()
     mappings = db.get_question_mappings(question_id)
+    before = db.get_question_ai_note(question_id) or {}
     try:
         res = generate_exam_answer(q, mappings, db, settings, tracer=tracer)
+        if before.get("is_edited"):  # rewritten on purpose, so syncing must not bring the edit back
+            res = db.upsert_question_ai_note(question_id, {**res, "replaced_edit_at": before.get("updated_at") or ""})
         schedule_hf_edit_backup(db)
         return res
     except ValueError as exc:
@@ -1161,7 +1164,7 @@ def edit_question_ai_answer(question_id: int, req: EditAiAnswerRequest) -> dict[
     fallback_cites = existing.get("citations") or []
     cleaned_sections: list[dict[str, Any]] = []
     for idx, sec in enumerate(req.sections):
-        bullets = [str(b).strip() for b in sec.bullets if str(b).strip()]
+        bullets = join_wrapped_lines(sec.bullets)
         if not bullets and not sec.heading.strip():
             continue
         sec_cites = sec.citations
