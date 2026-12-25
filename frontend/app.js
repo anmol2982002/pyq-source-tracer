@@ -397,26 +397,23 @@ function bankTopbarCopy() {
     const ch = buildChapterGroups().find((g) => g.key === state.selectedChapterKey);
     if (ch) {
       const parts = [`${ch.total} question${ch.total === 1 ? '' : 's'}`];
-      if (ch.repeatQuestions) parts.push(`${ch.repeatQuestions} repeated`);
       if (ch.subtopicCount) parts.push(`${ch.subtopicCount} topics`);
       return { title: ch.chapterName, sub: parts.join(' · ') };
     }
   }
   if (state.bankMode === 'list') {
     const filtered = getFilteredQuestions();
-    const repCnt = filtered.filter((q) => Number(q.repeat_count || 1) >= 2).length;
     return {
       title: 'All Questions',
-      sub: `${filtered.length} question${filtered.length === 1 ? '' : 's'}${repCnt ? ` · ${repCnt} repeated` : ''}`,
+      sub: `${filtered.length} question${filtered.length === 1 ? '' : 's'}`,
     };
   }
   const chapters = getFilteredChapters();
   const totalQs = chapters.reduce((acc, g) => acc + g.total, 0);
-  const totalRep = chapters.reduce((acc, g) => acc + g.repeatQuestions, 0);
   const unitCnt = chapters.filter((g) => !g.isUnmapped).length;
   return {
     title: 'Study by Chapter',
-    sub: `${unitCnt} chapter${unitCnt === 1 ? '' : 's'} · ${totalQs} question${totalQs === 1 ? '' : 's'}${totalRep ? ` · ${totalRep} repeated` : ''}`,
+    sub: `${unitCnt} chapter${unitCnt === 1 ? '' : 's'} · ${totalQs} question${totalQs === 1 ? '' : 's'}`,
   };
 }
 
@@ -1048,7 +1045,6 @@ function unitCardHTML(g, maxTotal) {
   const pct = maxTotal > 0 ? Math.max(5, Math.round((g.total / maxTotal) * 100)) : 0;
   const metaParts = [];
   if (g.subtopicCount > 0) metaParts.push(`${g.subtopicCount} topics`);
-  if (g.repeatQuestions > 0) metaParts.push(`${g.repeatQuestions} repeated`);
   const metaLine = metaParts.join(' · ') || (g.isUnmapped ? 'Awaiting textbook match' : 'Single topic');
 
   return `<button class="unit-card${g.isUnmapped ? ' unmapped' : ''}" data-action="open-chapter" data-chkey="${esc(g.key)}">
@@ -1274,6 +1270,42 @@ function formatRichInline(raw) {
   return s;
 }
 
+/* Answers mention their pages once per section, not after every sentence. The stored text keeps each page beside its
+   point; here the page tags are lifted out of the sentences and gathered into one line. */
+const PAGE_TAG_RE = /\s*\[(?=[^\[\]]*\bpp?\.?\s*\d)[^\[\]]{2,70}\]|\s*\[(?:Updated )?Guideline\]/gi;
+function liftSources(text, src, known = []) {
+  const clean = String(text || '').replace(PAGE_TAG_RE, (tag) => {
+    if (/guideline/i.test(tag)) { src.guideline = true; return ''; }
+    let book = '';
+    for (const m of tag.matchAll(/(rosen|tintinalli)|(\d+)(?:\s*[-–]\s*(\d+))?/gi)) {
+      if (m[1]) { book = /^r/i.test(m[1]) ? 'Rosen' : 'Tintinalli'; continue; }
+      const from = Number(m[2]);
+      const to = m[3] ? Number(m[3]) : from;
+      const hit = known.find((c) => Number(c.printed_page) === from);
+      const name = book || (hit && hit.book) || '';
+      const pages = src.pages[name] || (src.pages[name] = new Set());
+      if (to >= from && to - from < 12) for (let n = from; n <= to; n += 1) pages.add(n);
+      else pages.add(from);
+    }
+    return '';
+  });
+  return clean.replace(/\s+([.,;:])/g, '$1').replace(/([.;,:])(?:\s*[;,])+/g, '$1').replace(/ {2,}/g, ' ').trim();
+}
+
+function sourcesHTML(src) {
+  const parts = Object.keys(src.pages).sort().map((book) => {
+    const runs = [];
+    [...src.pages[book]].sort((a, b) => a - b).forEach((n) => {
+      const last = runs[runs.length - 1];
+      if (last && n === last[1] + 1) last[1] = n;
+      else runs.push([n, n]);
+    });
+    return `${book} p. ${runs.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(', ')}`.trim();
+  });
+  if (src.guideline) parts.push('Guidelines');
+  return parts.length ? `<p class="ans-src">${parts.map(esc).join(' · ')}</p>` : '';
+}
+
 function aiTableHTML(tbl) {
   if (!tbl || !Array.isArray(tbl.headers) || !tbl.headers.length || !Array.isArray(tbl.rows) || !tbl.rows.length) {
     return '';
@@ -1405,7 +1437,20 @@ function answerCardHTML(q, aiNote, busy, quiz = null) {
 
   const sections = aiNote.sections || [];
   const figures = aiNote.figures || [];
-  const gaps = aiNote.not_in_books || [];
+  const openSrc = { pages: {} };
+  const opening = liftSources(aiNote.summary, openSrc, aiNote.citations || []);
+  const drawn = sections.map((sec) => {
+    const src = { pages: {} };
+    const points = (sec.bullets || []).map((b) => liftSources(b, src, [...(sec.citations || []), ...(aiNote.citations || [])])).filter(Boolean);
+    return { points, src };
+  });
+  // The opening line needs no mention of its own when a section below already names the same pages.
+  Object.keys(openSrc.pages).forEach((book) => {
+    const left = [...openSrc.pages[book]].filter((n) => !drawn.some((d) => d.src.pages[book] && d.src.pages[book].has(n)));
+    if (left.length) openSrc.pages[book] = new Set(left);
+    else delete openSrc.pages[book];
+  });
+  if (drawn.some((d) => d.src.guideline)) openSrc.guideline = false;
   // Older answers carried tables and charts made up by the AI; only book ones are shown now.
   const outdated = !(Number(aiNote.schema_version) >= 3) && !aiNote.is_edited;
   const ownPoints = aiNote.is_edited ? aiNote.pearls || [] : [];
@@ -1425,17 +1470,17 @@ function answerCardHTML(q, aiNote, busy, quiz = null) {
           <ul class="qr-list">${quickRev.map((pt) => `<li>${formatRichInline(pt)}</li>`).join('')}</ul>
         </div>
       ` : `
-        ${aiNote.summary ? `<p class="ans-open">${formatRichInline(aiNote.summary)}</p>` : ''}
+        ${opening ? `<p class="ans-open">${formatRichInline(opening)}</p>${sourcesHTML(openSrc)}` : ''}
         ${sections.map((sec, sIdx) => `
           <div class="ans-sec">
             <div class="ans-sec-head"><h4>${esc(sec.heading)}</h4></div>
-            ${(sec.bullets || []).length ? `<ul>${sec.bullets.map((b) => `<li>${formatRichInline(b)}</li>`).join('')}</ul>` : ''}
+            ${drawn[sIdx].points.length ? `<ul>${drawn[sIdx].points.map((b) => `<li>${formatRichInline(b)}</li>`).join('')}</ul>` : ''}
+            ${sourcesHTML(drawn[sIdx].src)}
             ${figsHTML(slots[sIdx])}
           </div>`).join('')}
         ${figsHTML(rest)}
         ${ownPoints.length ? `<div class="ans-sec"><div class="ans-sec-head"><h4>Notes</h4></div>
           <ul>${ownPoints.map((p) => `<li>${formatRichInline(p)}</li>`).join('')}</ul></div>` : ''}
-        ${gaps.length ? `<p class="ans-gap">${icon('info')}<span>Not found in Rosen or Tintinalli: ${gaps.map(esc).join('; ')}</span></p>` : ''}
       `}
     </div>
   </section>`;

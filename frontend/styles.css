@@ -2568,8 +2568,8 @@ html[data-theme="night"] .overlay{background:rgba(0,0,0,.6)}
 .book-fig figcaption{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;color:var(--ink-3)}
 .book-fig figcaption .inl-cite{margin-left:0}
 .ans-open{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--ink)}
-.ans-gap{display:flex;align-items:flex-start;gap:7px;margin:14px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)}
-.ans-gap .ic{width:14px;height:14px;flex:0 0 auto;margin-top:2px}
+.ans-src{margin:5px 0 0;padding-left:17px;font-size:11.5px;line-height:1.5;color:var(--ink-3)}
+.ans-open + .ans-src{padding-left:0}
 .ans-old{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink-2)}
 .ans-old .btn{flex:0 0 auto}
 @media (max-width:760px){
