@@ -547,6 +547,10 @@ def upload_cloud_snapshot(build_info: dict[str, Any]) -> None:
     from huggingface_hub import HfApi
 
     api = HfApi(token=token)
+    # Answers and edits first: small, and what readers are waiting for. Merged with what the live site has saved.
+    if not push_hf_edits_snapshot(Database(DB_PATH)):
+        raise RuntimeError("The answers were not uploaded. Run the same command again.")
+    print("Answers uploaded.")
     remote = _hf_remote_sizes(api, repo_id)
     meta_dir = DB_PATH.parent
     receipts = _load_upload_receipts(meta_dir)
@@ -561,9 +565,6 @@ def upload_cloud_snapshot(build_info: dict[str, Any]) -> None:
         _upload_one(build_info["gz_path"], "data/index/cloud_tracer.db.gz", repo_id, token, remote, receipts)
         _save_upload_receipts(meta_dir, receipts)
 
-    # Answers and edits: merged with what the live site has saved, never written over it
-    if not push_hf_edits_snapshot(Database(DB_PATH)):
-        raise RuntimeError("The answers were not uploaded. Run the same command again.")
     print("\n=== Cloud Snapshot Uploaded! Next: redeploy/restart Render service once. ===")
 
 

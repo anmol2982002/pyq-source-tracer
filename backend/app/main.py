@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import io
 import json
+import re
 import shutil
 import textwrap
 import threading
@@ -123,8 +124,21 @@ class JobTracker:
 jobs = JobTracker()
 
 app = FastAPI(title="PYQ Source Tracer", version="1.0.0")
+
+
+class SiteFiles(StaticFiles):
+    """On the live site a browser keeps each file for good: its address changes whenever the file does (see index)."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        resp = super().file_response(*args, **kwargs)
+        scope = kwargs["scope"] if "scope" in kwargs else args[2]
+        if LOW_MEMORY_MODE and b"v=" in scope.get("query_string", b""):
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return resp
+
+
 if FRONTEND_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+    app.mount("/static", SiteFiles(directory=str(FRONTEND_DIR)), name="static")
 
 
 # ---------------- Share Auth, Roles & GZip ----------------
@@ -464,7 +478,13 @@ def index() -> HTMLResponse:
     html_path = FRONTEND_DIR / "index.html"
     if not html_path.exists():
         return HTMLResponse("<h1>Frontend not found</h1>", status_code=404)
-    return HTMLResponse(html_path.read_text(encoding="utf-8"))
+
+    def stamped(m: re.Match[str]) -> str:
+        path = FRONTEND_DIR / m.group(1)
+        return f"/static/{m.group(1)}?v={hashlib.sha256(path.read_bytes()).hexdigest()[:10]}" if path.is_file() else m.group(0)
+
+    html = re.sub(r"/static/([\w.-]+)\?v=\w+", stamped, html_path.read_text(encoding="utf-8"))
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/health")

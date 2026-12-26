@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import os
@@ -25,7 +26,8 @@ from app.config import (
     resolve_book_path,
 )
 
-EDITS_SNAPSHOT_PATH = "edits_snapshot.json"
+EDITS_SNAPSHOT_PATH = "edits_snapshot.json.gz"
+OLD_EDITS_SNAPSHOT_PATH = "edits_snapshot.json"  # as saved until 26 Dec 2026, seven times larger; still read, never written
 ADDED_PAGES_NAME = "added_pages.json"  # book pages packed after the last full build, kept beside the packs
 
 _BACKUP_LOCK = threading.Lock()
@@ -271,18 +273,28 @@ def _restore_added_pages(repo_id: str, token: str) -> None:
         print(f"[hf_backup] Could not read the added book pages: {exc}")
 
 
-def _read_hf_snapshot(repo_id: str, token: str, api_client: Optional[Any] = None) -> Optional[dict[str, Any]]:
-    """The shared backup file, None if there is none yet. Raises if it exists but cannot be read."""
+def _read_hf_file(repo_id: str, token: str, path_in_repo: str, api_client: Optional[Any]) -> Optional[bytes]:
+    """None if the file is not there. Raises if it exists but cannot be read."""
     if api_client is not None and hasattr(api_client, "hf_hub_download"):
-        snap_file = Path(api_client.hf_hub_download(repo_id=repo_id, filename=EDITS_SNAPSHOT_PATH, repo_type="dataset"))
-        return json.loads(snap_file.read_text(encoding="utf-8")) if snap_file.exists() else None
+        found = Path(api_client.hf_hub_download(repo_id=repo_id, filename=path_in_repo, repo_type="dataset"))
+        return found.read_bytes() if found.exists() else None
     client = _get_http_client()
-    url, headers = _resolve_hf_download_url(client, repo_id, token, EDITS_SNAPSHOT_PATH)
+    url, headers = _resolve_hf_download_url(client, repo_id, token, path_in_repo)
     resp = client.get(url, headers=headers)
     if resp.status_code == 404:
         return None
     resp.raise_for_status()
-    return json.loads(resp.text)
+    return resp.content
+
+
+def _read_hf_snapshots(repo_id: str, token: str, api_client: Optional[Any] = None) -> list[dict[str, Any]]:
+    """The shared backup, old file first. Applying both is safe: the newest answer and hand edits win whatever the order."""
+    bundles = []
+    for path in (OLD_EDITS_SNAPSHOT_PATH, EDITS_SNAPSHOT_PATH):
+        data = _read_hf_file(repo_id, token, path, api_client)
+        if data is not None:  # told apart by the first bytes, as a download may already have been unpacked on the way
+            bundles.append(json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data))
+    return bundles
 
 
 def restore_hf_edits_snapshot(db: Any, api_client: Optional[Any] = None) -> dict[str, int]:
@@ -292,13 +304,13 @@ def restore_hf_edits_snapshot(db: Any, api_client: Optional[Any] = None) -> dict
         return {}
 
     try:
-        bundle = _read_hf_snapshot(repo_id, token, api_client)
-        if bundle is None:
-            return {}
-        res = db.apply_edit_bundle(bundle)
-        rev = int(bundle.get("latest_revision") or 0)
+        res: dict[str, int] = {}
         global _LAST_PUSHED_REV
-        _LAST_PUSHED_REV = max(_LAST_PUSHED_REV, int(db.get_revision_state().get("revision") or 0), rev)
+        for bundle in _read_hf_snapshots(repo_id, token, api_client):
+            for part, count in db.apply_edit_bundle(bundle).items():
+                res[part] = res.get(part, 0) + count
+            _LAST_PUSHED_REV = max(_LAST_PUSHED_REV, int(bundle.get("latest_revision") or 0))
+        _LAST_PUSHED_REV = max(_LAST_PUSHED_REV, int(db.get_revision_state().get("revision") or 0))
         return res
     except Exception as exc:
         print(f"[hf_backup] Could not read the saved edits: {exc}")
@@ -323,9 +335,9 @@ def _merge_and_push(db: Any, api_client: Optional[Any]) -> bool:
 
     tmp_path: Optional[Path] = None
     try:
-        shared = _read_hf_snapshot(repo_id, token, api_client)
-        if shared:
-            db.apply_edit_bundle(shared)
+        shared = _read_hf_snapshots(repo_id, token, api_client)
+        for saved in shared:
+            db.apply_edit_bundle(saved)
     except Exception as exc:
         print(f"[hf_backup] Backup not readable, will try again: {exc}")
         if api_client is None:
@@ -336,11 +348,12 @@ def _merge_and_push(db: Any, api_client: Optional[Any]) -> bool:
         rev = int(state.get("revision") or 0)
         bundle = db.export_edit_bundle(since_revision=0)
         for part in ("ai_notes", "edited_mappings"):  # kept even if this copy does not have the question
-            here = {(m.get("q_external_id"), m.get("q_stem")) for m in bundle[part]}
-            bundle[part] += [m for m in (shared or {}).get(part) or [] if (m.get("q_external_id"), m.get("q_stem")) not in here]
-        payload = json.dumps(bundle, ensure_ascii=False, indent=2)
+            for saved in reversed(shared):
+                here = {(m.get("q_external_id"), m.get("q_stem")) for m in bundle[part]}
+                bundle[part] += [m for m in saved.get(part) or [] if (m.get("q_external_id"), m.get("q_stem")) not in here]
+        payload = gzip.compress(json.dumps(bundle, ensure_ascii=False).encode("utf-8"))
 
-        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as tf:
+        with tempfile.NamedTemporaryFile("wb", suffix=".json.gz", delete=False) as tf:
             tf.write(payload)
             tmp_path = Path(tf.name)
 

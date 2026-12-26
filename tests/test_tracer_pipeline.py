@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 
 import os
@@ -339,7 +341,17 @@ def test_fastapi_endpoints_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
     client = TestClient(app_main.app)
     assert client.get("/api/health").json()["ok"] is True
-    assert "Golden Hour" in client.get("/").text
+    page = client.get("/").text
+    assert "Golden Hour" in page
+    assert 'id="bootNote"' in page, "the loader writes its messages here"
+    # Browsers keep these files on the live site, so each address must carry a mark of the file's content
+    for name in ("app.js", "summaries.js", "viva.js", "styles.css", "summaries.css", "viva.css"):
+        mark = hashlib.sha256((app_main.FRONTEND_DIR / name).read_bytes()).hexdigest()[:10]
+        assert f"/static/{name}?v={mark}" in page
+    assert "cache-control" not in client.get("/static/app.js?v=1").headers
+    monkeypatch.setattr(app_main, "LOW_MEMORY_MODE", True)
+    assert "immutable" in client.get("/static/app.js?v=1").headers["cache-control"]
+    monkeypatch.setattr(app_main, "LOW_MEMORY_MODE", False)
 
     # Trace all via endpoint / direct
     qs = client.get("/api/questions").json()
@@ -1036,16 +1048,18 @@ def test_hf_cloud_backup_snapshot_restore(tmp_path: Path, monkeypatch) -> None:
     mid_a = db_a.get_question_mappings(1)[0]["id"]
     db_a.update_question_mapping(mid_a, {"explanation": "Verified by friend", "user_edited": 1, "verified_status": "confirmed"})
 
-    snap_store = tmp_path / "remote_edits_snapshot.json"
+    snap_store = tmp_path / "remote_edits_snapshot.json.gz"
+    old_store = tmp_path / "remote_edits_snapshot.json"
+    saved_notes = lambda: json.loads(gzip.decompress(snap_store.read_bytes()))["ai_notes"]  # noqa: E731
 
     class FakeHfApi:
         def upload_file(self, path_or_fileobj: str, path_in_repo: str, repo_id: str, repo_type: str, **kwargs) -> None:
-            assert repo_type == "dataset" and path_in_repo == "edits_snapshot.json"
-            snap_store.write_text(Path(path_or_fileobj).read_text(encoding="utf-8"), encoding="utf-8")
+            assert repo_type == "dataset" and path_in_repo == "edits_snapshot.json.gz"
+            snap_store.write_bytes(Path(path_or_fileobj).read_bytes())
 
         def hf_hub_download(self, repo_id: str, filename: str, repo_type: str, **kwargs) -> str:
-            assert repo_type == "dataset" and filename == "edits_snapshot.json"
-            return str(snap_store)
+            assert repo_type == "dataset"
+            return str({"edits_snapshot.json": old_store, "edits_snapshot.json.gz": snap_store}[filename])
 
     monkeypatch.setenv("HF_DATASET_REPO", "user/pyq-source-tracer-store")
     monkeypatch.setenv("HF_TOKEN", "hf_fake_token")
@@ -1071,20 +1085,26 @@ def test_hf_cloud_backup_snapshot_restore(tmp_path: Path, monkeypatch) -> None:
     db_c.upsert_question_ai_note(ids[0], {"summary": "AI version", "sections": []})
     db_c.upsert_question_ai_note(ids[1], {"summary": "Written on the Mac", "sections": []})
     assert push_hf_edits_snapshot(db_c, api_client=fake_hf) is True
-    saved = {n["q_stem"]: n["summary"] for n in json.loads(snap_store.read_text())["ai_notes"]}
+    saved = {n["q_stem"]: n["summary"] for n in saved_notes()}
     assert saved == {"Explain Article 32 writs.": "Saved before HF container rebuild.", "Another question.": "Written on the Mac"}
     assert db_c.get_question_ai_note(ids[0])["is_edited"] is True
 
     # Nor may a copy that does not even have the question
     db_d = Database(tmp_path / "d.db")
     assert push_hf_edits_snapshot(db_d, api_client=fake_hf) is True
-    assert len(json.loads(snap_store.read_text())["ai_notes"]) == 2
+    assert len(saved_notes()) == 2
+
+    # Edits still in the file of the earlier version are brought along
+    late = {"q_external_id": "q_late", "q_stem": "Only in the old file.", "summary": "Kept", "is_edited": True}
+    old_store.write_text(json.dumps({"latest_revision": 1, "ai_notes": [late]}))
+    assert push_hf_edits_snapshot(db_d, api_client=fake_hf) is True
+    assert {n["q_stem"] for n in saved_notes()} == {"Explain Article 32 writs.", "Another question.", "Only in the old file."}
 
     # A backup that cannot be read is left alone
-    before = snap_store.read_text()
+    before = snap_store.read_bytes()
     monkeypatch.setattr(fake_hf, "hf_hub_download", lambda **k: (_ for _ in ()).throw(OSError("offline")), raising=False)
     assert push_hf_edits_snapshot(db_c, api_client=fake_hf) is False
-    assert snap_store.read_text() == before
+    assert snap_store.read_bytes() == before
 
 
 def test_low_memory_cloud_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

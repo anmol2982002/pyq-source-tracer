@@ -49,7 +49,7 @@ git push -u origin main
 ---
 
 ## Step 3 — Sync Edits Back to Your Mac Anytime
-Every friend edit online backs up to your Hugging Face Dataset automatically (`edits_snapshot.json`), so even if Render restarts on idle, zero edits are lost.
+Every friend edit online backs up to your Hugging Face Dataset automatically (`edits_snapshot.json.gz`), so even if Render restarts on idle, zero edits are lost.
 
 To pull friend edits straight into your Mac's local `tracer.db`, set `CLOUD_SYNC_URL=https://pyq-source-tracer.onrender.com` in `.env` and run:
 ```bash

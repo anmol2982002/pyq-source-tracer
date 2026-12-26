@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Golden Hour — Emergency medicine exam prep</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7C6B'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/styles.css?v=71">
-  <link rel="stylesheet" href="/static/summaries.css?v=65">
-  <link rel="stylesheet" href="/static/viva.css?v=65">
+  <script>
+    function styleAgain(link) {
+      var tries = Number(link.dataset.tries || 0) + 1;
+      if (tries > 6) return;
+      setTimeout(function () {
+        var fresh = link.cloneNode();
+        fresh.dataset.tries = tries;
+        link.replaceWith(fresh);
+      }, 700 * tries);
+    }
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=71" onerror="styleAgain(this)">
+  <link rel="stylesheet" href="/static/summaries.css?v=65" onerror="styleAgain(this)">
+  <link rel="stylesheet" href="/static/viva.css?v=65" onerror="styleAgain(this)">
 </head>
 <body>
   <div class="app" id="appRoot">
@@ -80,7 +91,7 @@
         </div>
       </header>
 
-      <main class="view-root" id="viewRoot"></main>
+      <main class="view-root" id="viewRoot"><p id="bootNote" role="status" style="padding:48px 20px;text-align:center">Loading…</p></main>
     </div>
   </div>
 
@@ -128,8 +139,38 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <div class="tooltip" id="tooltip" role="tooltip"></div>
 
-  <script src="/static/summaries.js?v=65" defer></script>
-  <script src="/static/viva.js?v=65" defer></script>
-  <script src="/static/app.js?v=72" defer></script>
+  <script>
+    /* On a weak connection a single lost file used to leave the page blank. Every file is asked for again until it
+       arrives whole, and the page says so meanwhile. The files run in this order once all are here. */
+    (function () {
+      var files = ['/static/summaries.js?v=65', '/static/viva.js?v=65', '/static/app.js?v=72'];
+      var waits = [500, 1000, 2000, 4000, 8000];
+      var note = document.getElementById('bootNote');
+      function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
+      function get(url, attempt) {
+        var stop = new AbortController();
+        var timer = setTimeout(function () { stop.abort(); }, 20000);
+        return fetch(url, { signal: stop.signal }).then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          return res.text();
+        }).then(function (code) { clearTimeout(timer); return code; }, function (err) {
+          clearTimeout(timer);
+          if (attempt >= waits.length) throw err;
+          note.textContent = 'The connection is weak. Still loading…';
+          return wait(waits[attempt]).then(function () { return get(url, attempt + 1); });
+        });
+      }
+      Promise.all(files.map(function (url) { return get(url, 0); })).then(function (codes) {
+        codes.forEach(function (code, i) {
+          var tag = document.createElement('script');
+          tag.textContent = code + '\n//# sourceURL=' + files[i];
+          document.body.appendChild(tag);
+        });
+      }, function () {
+        note.innerHTML = 'The site could not be loaded. Check your internet connection. ' +
+          '<button class="btn" onclick="location.reload()">Try again</button>';
+      });
+    })();
+  </script>
 </body>
 </html>

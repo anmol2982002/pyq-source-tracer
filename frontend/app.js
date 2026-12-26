@@ -4173,4 +4173,5 @@ window.addEventListener('resize', () => {
   _resizeTimer = setTimeout(() => { renderDock(); }, 140);
 });
 
-document.addEventListener('DOMContentLoaded', initApp);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
