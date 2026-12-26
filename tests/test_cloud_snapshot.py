@@ -13,7 +13,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.brain.tracer import SourceTracer  # noqa: E402
 from app.storage.db import Database  # noqa: E402
-from scripts.build_cloud_snapshot import build_cloud_snapshot  # noqa: E402
+from scripts.build_cloud_snapshot import add_missing_figure_pages, build_cloud_snapshot  # noqa: E402
 
 
 def _seed_sample_db(db_path: Path) -> Database:
@@ -348,3 +348,27 @@ def test_llm_rest_gemini_and_groq_without_sdks(monkeypatch) -> None:
     assert "summary" in (txt or "")
     assert any("generativelanguage.googleapis.com" in c for c in calls)
     assert any("api.groq.com" in c for c in calls)
+
+
+def test_only_the_pages_new_answers_need_are_added(tmp_path: Path) -> None:
+    import pymupdf
+
+    pdf = pymupdf.open()
+    for n in range(1, 21):
+        pdf.new_page().insert_text((72, 72), f"Page {n}")
+    db = _seed_sample_db(tmp_path / "src.db")
+    pdf.save(str(tmp_path / "missing_SampleEM.pdf"))
+    out, packs = tmp_path / "cloud.db", tmp_path / "packs"
+    build_cloud_snapshot(src_db_path=db.db_path, out_db_path=out, packs_dir=packs)
+    first = (packs / "pages_00.pack").read_bytes()
+    cloud = Database(out)
+    assert cloud.get_page_image_entry(1, 12) and not cloud.get_page_image_entry(1, 15)
+
+    qid = db.list_questions()[0]["id"]
+    db.upsert_question_ai_note(qid, {"summary": "New", "sections": [], "figures": [{"book_id": 1, "pdf_page": 15}]})
+    info = add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)
+    assert [p.name for p in info["pack_files"]] == ["pages_01.pack"]
+    assert (packs / "pages_00.pack").read_bytes() == first
+    entry = Database(out).get_page_image_entry(1, 15)
+    assert entry["pack_path"] == "packs/pages_01.pack" and entry["length"] == (packs / "pages_01.pack").stat().st_size
+    assert add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)["pack_files"] == []

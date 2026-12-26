@@ -197,8 +197,30 @@ function isAdmin() {
 /* ------------------------------------------------------------------
    API Helpers
    ------------------------------------------------------------------ */
+const RETRY_WAITS = [1000, 3000, 6000];
+/* Loading survives a dropped connection or a server that is just waking up. Only reading is tried again: saving twice
+   could do harm. */
+async function fetchPatiently(url, opts) {
+  const repeatsAnyway = url.startsWith('/api/events/') || url.startsWith('/api/jobs/');
+  if (repeatsAnyway || (opts.method && opts.method !== 'GET')) return fetch(url, opts);
+  for (let attempt = 0; ; attempt += 1) {
+    const last = attempt >= RETRY_WAITS.length;
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 45000);
+    try {
+      const res = await fetch(url, { ...opts, signal: stop.signal });
+      if (last || ![502, 503, 504].includes(res.status)) return res;
+    } catch (err) {
+      if (last) throw new Error('The site could not be reached. Check your internet connection and reload.');
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise((done) => { setTimeout(done, RETRY_WAITS[attempt]); });
+  }
+}
+
 async function api(url, opts = {}) {
-  const res = await fetch(url, opts);
+  const res = await fetchPatiently(url, opts);
   const ct = res.headers.get('content-type') || '';
   const data = ct.includes('application/json') ? await res.json() : await res.text();
   if (res.status === 401 && !url.startsWith('/api/auth/')) {

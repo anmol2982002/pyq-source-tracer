@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+import gzip
 import hashlib
 import hmac
 import io
@@ -1059,8 +1060,53 @@ def _hydrate_question_response(
     }
 
 
-@app.get("/api/questions")
+def _with_repeats_and_domains(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rep_map = compute_repeat_clusters(db)["repeat_counts"] if items else {}
+    for item in items:
+        item["repeat_count"] = rep_map.get(int(item["id"]), 1)
+        item["domains"] = classify_domains(str(item.get("raw_text") or item.get("stem") or ""))
+    return items
+
+
+_FULL_LIST_LIMIT = 5000
+_FULL_LIST_LOCK = threading.Lock()
+_FULL_LIST: dict[str, Any] = {"stamp": None, "raw": b"", "gz": b"", "etag": ""}
+
+
+def _full_question_list() -> dict[str, Any]:
+    """
+    The whole question bank as the page loads it. Comparing every question with every other is slow on the small
+    live server, so the finished reply is kept and only made again after something in the database has changed.
+    """
+    with _FULL_LIST_LOCK:
+        ensure_question_embeddings(db)  # this saves to the database, so it has to come before the stamp
+        stamp = (db, db.change_stamp())
+        if _FULL_LIST["stamp"] != stamp:
+            items = _with_repeats_and_domains(db.list_questions(limit=_FULL_LIST_LIMIT))
+            raw = json.dumps(items, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            _FULL_LIST.update(
+                stamp=stamp, raw=raw, gz=gzip.compress(raw, 6), etag=f'"{hashlib.sha256(raw).hexdigest()[:24]}"'
+            )
+        return dict(_FULL_LIST)
+
+
+def _full_question_list_response(request: Request) -> Response:
+    kept = _full_question_list()
+    headers = {"ETag": kept["etag"], "Cache-Control": "private, no-cache", "Vary": "Accept-Encoding"}
+    if kept["etag"] in request.headers.get("if-none-match", ""):
+        return Response(status_code=304, headers=headers)
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        return Response(kept["gz"], media_type="application/json", headers={**headers, "Content-Encoding": "gzip"})
+    return Response(kept["raw"], media_type="application/json", headers=headers)
+
+
+if LOW_MEMORY_MODE:  # ready before the first visitor asks
+    _full_question_list()
+
+
+@app.get("/api/questions", response_model=None)
 def list_questions(
+    request: Request,
     paper_id: Optional[int] = None,
     paper_name: Optional[str] = None,
     domain: Optional[str] = None,
@@ -1069,16 +1115,15 @@ def list_questions(
     uncertain_only: bool = False,
     sort_by: str = Query("paper_order", description="paper_order|most_repeated|highest_marks"),
     search: Optional[str] = None,
-    limit: int = 5000,
-) -> list[dict[str, Any]]:
+    limit: int = _FULL_LIST_LIMIT,
+) -> Response | list[dict[str, Any]]:
+    filtered = paper_id is not None or paper_name or domain or status or repeated_only or uncertain_only or search
+    if not filtered and sort_by == "paper_order" and limit == _FULL_LIST_LIMIT:
+        return _full_question_list_response(request)
     items = db.list_questions(paper_id=paper_id, status_filter=status, search=search, limit=limit)
     if paper_name:
         items = [x for x in items if (x.get("paper_name") or "").lower() == paper_name.lower()]
-    clusters = compute_repeat_clusters(db) if items else {"repeat_counts": {}}
-    rep_map = clusters["repeat_counts"]
-    for item in items:
-        item["repeat_count"] = rep_map.get(int(item["id"]), 1)
-        item["domains"] = classify_domains(str(item.get("raw_text") or item.get("stem") or ""))
+    items = _with_repeats_and_domains(items)
     if domain:
         items = [x for x in items if domain in x["domains"]]
     if repeated_only:

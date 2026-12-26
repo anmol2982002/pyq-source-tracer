@@ -7,6 +7,8 @@ the local database or downloading large PDFs on Render Free (512 MB cgroup).
 Usage:
   .venv/bin/python scripts/build_cloud_snapshot.py --upload
   .venv/bin/python scripts/build_cloud_snapshot.py --db-only --upload
+  .venv/bin/python scripts/build_cloud_snapshot.py --add-pages --upload   (after new answers: only the book pages
+                                                                           their pictures need, in about a minute)
 """
 from __future__ import annotations
 
@@ -34,7 +36,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.brain.visuals import _extract_page_candidates  # noqa: E402
 from app.config import DB_PATH, _load_dotenv_file  # noqa: E402
-from app.storage.cloud_backup import EDITS_SNAPSHOT_PATH  # noqa: E402
+from app.storage.cloud_backup import push_hf_edits_snapshot  # noqa: E402
 from app.storage.db import SCHEMA_SQL, Database  # noqa: E402
 
 
@@ -410,6 +412,62 @@ def build_cloud_snapshot(
     }
 
 
+def add_missing_figure_pages(src_db_path: Path, out_db_path: Path, packs_dir: Path, dpi: int, quality: int) -> dict[str, Any]:
+    """
+    Adds the book pages that stored answers take pictures from but the last build does not hold, as one more pack.
+    Starts from the last built .gz, which is what the live site runs on. The packs already built are not touched.
+    """
+    gz_path = Path(f"{out_db_path}.gz")
+    work = out_db_path.with_name(f".{out_db_path.name}.adding")
+    with gzip.open(gz_path, "rb") as f_in, open(work, "wb") as f_out:
+        shutil.copyfileobj(f_in, f_out, length=1024 * 1024)
+    dst = sqlite3.connect(str(work))
+    src = sqlite3.connect(f"file:{src_db_path}?mode=ro", uri=True)
+    tmp_packs = packs_dir / ".adding"
+    try:
+        have = {(int(b), int(p)) for b, p in dst.execute("SELECT book_id, pdf_page FROM page_image_index")}
+        need: set[tuple[int, int]] = set()
+        for (extras,) in src.execute("SELECT extras_json FROM question_ai_notes WHERE extras_json LIKE '%figures%'"):
+            for f in (json.loads(extras) or {}).get("figures") or []:
+                need.add((int(f.get("book_id") or 0), int(f.get("pdf_page") or 0)))
+        missing = sorted(k for k in need - have if all(k))
+        if not missing:
+            print("The live site already has every page the answers need.")
+            return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": []}
+
+        visuals, index, files = _build_visuals_and_packs(
+            src_db_path, [(b, p, 1) for b, p in missing], tmp_packs, dpi, quality, pack_mb=1024
+        )
+        if len(index) != len(missing):
+            raise RuntimeError(f"Only {len(index)} of {len(missing)} pages could be drawn. Are the book PDFs in books_pdfs?")
+        number = 1 + max((int(re.sub(r"\D", "", p.stem)) for p in packs_dir.glob("pages_*.pack")), default=-1)
+        pack = packs_dir / f"pages_{number:02d}.pack"
+        os.replace(files[0], pack)
+        dst.executemany(
+            "INSERT OR REPLACE INTO page_visuals (book_id, pdf_page, candidates_json) VALUES (?, ?, ?)",
+            [(b, p, json.dumps(cands, ensure_ascii=False)) for (b, p), cands in visuals.items()],
+        )
+        dst.executemany(
+            "INSERT OR REPLACE INTO page_image_index (book_id, pdf_page, pack_path, offset, length, mime_type) VALUES (?, ?, ?, ?, ?, ?)",
+            [(b, p, f"packs/{pack.name}", off, size, mime) for b, p, _, off, size, mime in index],
+        )
+        dst.commit()
+        dst.close()
+        tmp_gz = gz_path.with_name(f".{gz_path.name}.tmp")
+        with open(work, "rb") as f_in, gzip.open(tmp_gz, "wb", compresslevel=6) as f_out:
+            shutil.copyfileobj(f_in, f_out, length=1024 * 1024)
+        os.replace(work, out_db_path)
+        os.replace(tmp_gz, gz_path)
+        print(f"Added {len(index)} book pages as {pack.name} ({pack.stat().st_size / 1e6:.1f} MB)")
+        return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": [pack]}
+    finally:
+        dst.close()
+        src.close()
+        work.unlink(missing_ok=True)
+        if tmp_packs.exists():
+            shutil.rmtree(tmp_packs)
+
+
 def _hf_remote_sizes(api: Any, repo_id: str) -> dict[str, int]:
     remote: dict[str, int] = {}
     try:
@@ -499,30 +557,18 @@ def upload_cloud_snapshot(build_info: dict[str, Any]) -> None:
     meta_dir = Path(build_info["gz_path"]).parent
     receipts = _load_upload_receipts(meta_dir)
 
+    # Page packs first: the database says where in them each page is
     print(f"\n[3/3] Uploading compact cloud package to Hugging Face Dataset: {repo_id}")
-    _upload_one(build_info["gz_path"], "data/index/cloud_tracer.db.gz", repo_id, token, remote, receipts)
-    _save_upload_receipts(meta_dir, receipts)
-    print(
-        "\n  [READY] Core cloud database uploaded! Render can now load all questions, quotes, visuals & AI notes.\n"
-        "  Now uploading textbook page packs (~28 MB each) for crisp scanned pages & crops...\n"
-    )
-
     for pf in build_info["pack_files"]:
         rel = f"packs/{pf.name}"
         _upload_one(pf, rel, repo_id, token, remote, receipts)
         _save_upload_receipts(meta_dir, receipts)
+    _upload_one(build_info["gz_path"], "data/index/cloud_tracer.db.gz", repo_id, token, remote, receipts)
+    _save_upload_receipts(meta_dir, receipts)
 
-    # Also upload latest local edits snapshot if present
-    db = Database(DB_PATH)
-    bundle = db.export_edit_bundle(since_revision=0)
-    payload = json.dumps(bundle, ensure_ascii=False, indent=2).encode("utf-8")
-    api.upload_file(
-        path_or_fileobj=io.BytesIO(payload),
-        path_in_repo=EDITS_SNAPSHOT_PATH,
-        repo_id=repo_id,
-        repo_type="dataset",
-        commit_message="Sync snapshot with cloud build",
-    )
+    # Answers and edits: merged with what the live site has saved, never written over it
+    if not push_hf_edits_snapshot(Database(DB_PATH)):
+        raise RuntimeError("The answers were not uploaded. Run the same command again.")
     print("\n=== Cloud Snapshot Uploaded! Next: redeploy/restart Render service once. ===")
 
 
@@ -535,9 +581,16 @@ def main() -> None:
     parser.add_argument("--quality", type=int, default=54)
     parser.add_argument("--pack-mb", type=int, default=28)
     parser.add_argument("--db-only", action="store_true", help="Build cloud_tracer.db.gz without WebP page packs")
+    parser.add_argument("--add-pages", action="store_true", help="Only add book pages that newer answers need")
     parser.add_argument("--rebuild", action="store_true", help="Force fresh snapshot build instead of reusing cached build")
     parser.add_argument("--upload", action="store_true", help="Upload built artifacts to HF_DATASET_REPO")
     args = parser.parse_args()
+
+    if args.add_pages:
+        info = add_missing_figure_pages(args.src, args.out_db, args.packs_dir, args.dpi, args.quality)
+        if args.upload:
+            upload_cloud_snapshot(info)
+        return
 
     meta_file = args.out_db.parent / ".snapshot_meta.json"
     gz_path = Path(f"{args.out_db}.gz")

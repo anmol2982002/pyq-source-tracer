@@ -289,6 +289,35 @@ b) Discuss liquidity cooling by the Monetary Policy Committee. [5]
             assert m[0]["pdf_page"] == 4
 
 
+def test_question_list_is_kept_until_something_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import app.main as app_main
+
+    test_db = Database(tmp_path / "list.db")
+    monkeypatch.setattr(app_main, "db", test_db)
+    made = []
+    real = app_main.compute_repeat_clusters
+    monkeypatch.setattr(app_main, "compute_repeat_clusters", lambda d: made.append(1) or real(d))
+    ask = lambda text: {"question_num": "1", "raw_text": text, "stem": text}  # noqa: E731
+    qid = test_db.insert_questions(None, [ask("Management of cardiogenic shock")])[0]
+    client = TestClient(app_main.app)
+
+    first = client.get("/api/questions?limit=5000")
+    again = client.get("/api/questions")
+    assert first.json() == again.json() and first.json()[0]["id"] == qid
+    assert first.json()[0]["repeat_count"] == 1 and first.json()[0]["domains"]
+    assert len(made) == 1, "the comparison must not be repeated for every visit"
+    assert client.get("/api/questions", headers={"accept-encoding": "identity"}).json() == first.json()
+    assert first.json() == client.get("/api/questions?limit=4999").json(), "kept and fresh lists must agree"
+    same = client.get("/api/questions", headers={"if-none-match": first.headers["etag"]})
+    assert same.status_code == 304 and not same.content
+
+    test_db.upsert_question_ai_note(qid, {"summary": "Written", "sections": []})
+    assert client.get("/api/questions").json()[0]["has_ai_note"] == 1
+    test_db.insert_questions(None, [ask("Causes of hypoglycaemia")])
+    changed = client.get("/api/questions", headers={"if-none-match": first.headers["etag"]})
+    assert changed.status_code == 200 and len(changed.json()) == 2
+
+
 def test_fastapi_endpoints_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     import app.main as app_main
 

@@ -218,6 +218,7 @@ CREATE TABLE IF NOT EXISTS page_image_index (
 CREATE INDEX IF NOT EXISTS idx_mappings_question ON question_mappings(question_id, rank);
 CREATE INDEX IF NOT EXISTS idx_mappings_book_page ON question_mappings(book_id, pdf_page);
 CREATE INDEX IF NOT EXISTS idx_edit_events_qid ON edit_events(question_id);
+CREATE INDEX IF NOT EXISTS idx_questions_stem ON questions(stem);
 
 -- Local-only SSC CGL Study Studio tables (never synced to public cloud snapshots)
 CREATE TABLE IF NOT EXISTS ssc_books (
@@ -278,6 +279,7 @@ class Database:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._watch_conn: Optional[sqlite3.Connection] = None
         self.init_schema()
 
     def _connect(self) -> sqlite3.Connection:
@@ -300,6 +302,13 @@ class Database:
             finally:
                 conn.close()
 
+    def change_stamp(self) -> int:
+        """A number that differs whenever anything in the database was saved since the last call, by any program."""
+        with self._lock:
+            if self._watch_conn is None:  # SQLite only reports changes made through other connections, so keep one aside
+                self._watch_conn = self._connect()
+            return int(self._watch_conn.execute("PRAGMA data_version").fetchone()[0])
+
     def init_schema(self) -> None:
         with self.session() as conn:
             conn.executescript(SCHEMA_SQL)
@@ -313,6 +322,7 @@ class Database:
                 conn.execute("ALTER TABLE questions ADD COLUMN marks_label TEXT DEFAULT ''")
             if "external_id" not in q_cols:
                 conn.execute("ALTER TABLE questions ADD COLUMN external_id TEXT DEFAULT ''")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_questions_external ON questions(external_id)")
             m_cols = {r["name"] for r in conn.execute("PRAGMA table_info(question_mappings)").fetchall()}
             if "ai_enhanced" not in m_cols:
                 conn.execute("ALTER TABLE question_mappings ADD COLUMN ai_enhanced INTEGER NOT NULL DEFAULT 0")

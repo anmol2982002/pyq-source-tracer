@@ -24,6 +24,14 @@ Then open **http://127.0.0.1:8000** in your browser and click **↻ Sync Folders
 
 Start it and leave it. It writes every missing answer, waits by itself when the AI limit is reached, and continues where it stopped if you run it again. `--status` shows how many are left; `--extend` instead works on the answers already written: it adds the book tables and flowcharts and brings them to full length (5 marks = about two handwritten pages) without changing their text, and never touches ones you edited.
 
+## Put new answers on the live site
+
+```bash
+.venv/bin/python scripts/build_cloud_snapshot.py --add-pages --upload
+```
+
+It adds the book pages the new pictures need and merges the answers with the edits made on the site. Then restart the service on Render, or push to `main`, so the site loads them.
+
 ## Key Capabilities
 
 - **Hybrid Native + Scanned PDF Scanning**: Uses PyMuPDF for column-aware native extraction, tables, TOC/headings, printed page offset detection, and automatic OCR (Apple Vision on macOS or RapidOCR fallback) for scanned pages and embedded diagrams/charts.
