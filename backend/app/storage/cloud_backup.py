@@ -4,11 +4,13 @@ import io
 import json
 import os
 import shutil
+import sqlite3
 import tempfile
 import threading
 import time
 import zlib
 from collections import OrderedDict
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote, urlparse
@@ -24,6 +26,7 @@ from app.config import (
 )
 
 EDITS_SNAPSHOT_PATH = "edits_snapshot.json"
+ADDED_PAGES_NAME = "added_pages.json"  # book pages packed after the last full build, kept beside the packs
 
 _BACKUP_LOCK = threading.Lock()
 _PUSH_LOCK = threading.Lock()
@@ -230,6 +233,8 @@ def bootstrap_from_hf_dataset() -> bool:
             ok = _stream_download_hf(repo_id, token, "data/index/cloud_tracer.db", DB_PATH, gunzip=False)
         if not ok:
             ok = _stream_download_hf(repo_id, token, "data/index/tracer.db", DB_PATH, gunzip=False)
+        if ok:
+            _restore_added_pages(repo_id, token)
     else:
         ok = _stream_download_hf(repo_id, token, "data/index/tracer.db", DB_PATH, gunzip=False)
 
@@ -238,6 +243,32 @@ def bootstrap_from_hf_dataset() -> bool:
     if LOW_MEMORY_MODE and hf_cache.exists():
         shutil.rmtree(hf_cache, ignore_errors=True)
     return ok
+
+
+def apply_added_pages(db_path: Path, pages: list[dict[str, Any]]) -> int:
+    with closing(sqlite3.connect(str(db_path))) as conn, conn:
+        conn.executemany(
+            "INSERT OR REPLACE INTO page_image_index (book_id, pdf_page, pack_path, offset, length, mime_type) VALUES (?, ?, ?, ?, ?, ?)",
+            [(p["book_id"], p["pdf_page"], p["pack_path"], p["offset"], p["length"], p["mime_type"]) for p in pages],
+        )
+        conn.executemany(
+            "INSERT OR REPLACE INTO page_visuals (book_id, pdf_page, candidates_json) VALUES (?, ?, ?)",
+            [(p["book_id"], p["pdf_page"], json.dumps(p["candidates"], ensure_ascii=False)) for p in pages],
+        )
+    return len(pages)
+
+
+def _restore_added_pages(repo_id: str, token: str) -> None:
+    """The site still works without these pages, so a failure here must not stop it from starting."""
+    try:
+        client = _get_http_client()
+        url, headers = _resolve_hf_download_url(client, repo_id, token, f"packs/{ADDED_PAGES_NAME}")
+        resp = client.get(url, headers=headers)
+        if resp.status_code != 404:
+            resp.raise_for_status()
+            print(f"[hf_backup] Added book pages: {apply_added_pages(DB_PATH, json.loads(resp.text))}")
+    except Exception as exc:
+        print(f"[hf_backup] Could not read the added book pages: {exc}")
 
 
 def _read_hf_snapshot(repo_id: str, token: str, api_client: Optional[Any] = None) -> Optional[dict[str, Any]]:

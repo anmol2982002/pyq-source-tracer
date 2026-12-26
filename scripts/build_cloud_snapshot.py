@@ -8,7 +8,7 @@ Usage:
   .venv/bin/python scripts/build_cloud_snapshot.py --upload
   .venv/bin/python scripts/build_cloud_snapshot.py --db-only --upload
   .venv/bin/python scripts/build_cloud_snapshot.py --add-pages --upload   (after new answers: only the book pages
-                                                                           their pictures need, in about a minute)
+                                                                           their pictures need; a small upload)
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.brain.visuals import _extract_page_candidates  # noqa: E402
 from app.config import DB_PATH, _load_dotenv_file  # noqa: E402
-from app.storage.cloud_backup import push_hf_edits_snapshot  # noqa: E402
+from app.storage.cloud_backup import ADDED_PAGES_NAME, push_hf_edits_snapshot  # noqa: E402
 from app.storage.db import SCHEMA_SQL, Database  # noqa: E402
 
 
@@ -154,6 +154,7 @@ def _build_visuals_and_packs(
         packs_dir.mkdir(parents=True, exist_ok=True)
         for old in packs_dir.glob("pages_*.pack"):
             old.unlink()
+        (packs_dir / ADDED_PAGES_NAME).write_text("[]", encoding="utf-8")  # a full build holds these pages itself
 
     def _ensure_pack_open() -> None:
         nonlocal pack_idx, cur_pack_f, cur_pack_rel, cur_offset
@@ -403,7 +404,7 @@ def build_cloud_snapshot(
     return {
         "db_path": out_db_path,
         "gz_path": gz_path,
-        "pack_files": pack_files,
+        "pack_files": [*pack_files, packs_dir / ADDED_PAGES_NAME] if pack_files else [],
         "db_mb": db_mb,
         "gz_mb": gz_mb,
         "packs_mb": packs_mb,
@@ -414,59 +415,51 @@ def build_cloud_snapshot(
 
 def add_missing_figure_pages(src_db_path: Path, out_db_path: Path, packs_dir: Path, dpi: int, quality: int) -> dict[str, Any]:
     """
-    Adds the book pages that stored answers take pictures from but the last build does not hold, as one more pack.
-    Starts from the last built .gz, which is what the live site runs on. The packs already built are not touched.
-    All packs are returned, so an upload that broke off is finished next time; those already online are skipped.
+    Packs the book pages that stored answers take pictures from but the last build does not hold, and lists them in a
+    small file the live site reads when it starts. Nothing already built is touched or sent again, so this works on a
+    slow connection. All packs are returned: an upload that broke off is finished next time, those online are skipped.
     """
-    gz_path = Path(f"{out_db_path}.gz")
-    work = out_db_path.with_name(f".{out_db_path.name}.adding")
-    with gzip.open(gz_path, "rb") as f_in, open(work, "wb") as f_out:
-        shutil.copyfileobj(f_in, f_out, length=1024 * 1024)
-    dst = sqlite3.connect(str(work))
+    list_path = packs_dir / ADDED_PAGES_NAME
+    added = json.loads(list_path.read_text(encoding="utf-8")) if list_path.exists() else []
+    cloud = sqlite3.connect(f"file:{out_db_path}?mode=ro", uri=True)
     src = sqlite3.connect(f"file:{src_db_path}?mode=ro", uri=True)
-    tmp_packs = packs_dir / ".adding"
     try:
-        have = {(int(b), int(p)) for b, p in dst.execute("SELECT book_id, pdf_page FROM page_image_index")}
+        have = {(int(b), int(p)) for b, p in cloud.execute("SELECT book_id, pdf_page FROM page_image_index")}
+        have |= {(row["book_id"], row["pdf_page"]) for row in added}
         need: set[tuple[int, int]] = set()
         for (extras,) in src.execute("SELECT extras_json FROM question_ai_notes WHERE extras_json LIKE '%figures%'"):
             for f in (json.loads(extras) or {}).get("figures") or []:
                 need.add((int(f.get("book_id") or 0), int(f.get("pdf_page") or 0)))
-        missing = sorted(k for k in need - have if all(k))
-        if not missing:
-            print("The last build already has every page the answers need.")
-            return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": sorted(packs_dir.glob("pages_*.pack"))}
-
-        visuals, index, files = _build_visuals_and_packs(
-            src_db_path, [(b, p, 1) for b, p in missing], tmp_packs, dpi, quality, pack_mb=1024
-        )
-        if len(index) != len(missing):
-            raise RuntimeError(f"Only {len(index)} of {len(missing)} pages could be drawn. Are the book PDFs in books_pdfs?")
-        number = 1 + max((int(re.sub(r"\D", "", p.stem)) for p in packs_dir.glob("pages_*.pack")), default=-1)
-        pack = packs_dir / f"pages_{number:02d}.pack"
-        os.replace(files[0], pack)
-        dst.executemany(
-            "INSERT OR REPLACE INTO page_visuals (book_id, pdf_page, candidates_json) VALUES (?, ?, ?)",
-            [(b, p, json.dumps(cands, ensure_ascii=False)) for (b, p), cands in visuals.items()],
-        )
-        dst.executemany(
-            "INSERT OR REPLACE INTO page_image_index (book_id, pdf_page, pack_path, offset, length, mime_type) VALUES (?, ?, ?, ?, ?, ?)",
-            [(b, p, f"packs/{pack.name}", off, size, mime) for b, p, _, off, size, mime in index],
-        )
-        dst.commit()
-        dst.close()
-        tmp_gz = gz_path.with_name(f".{gz_path.name}.tmp")
-        with open(work, "rb") as f_in, gzip.open(tmp_gz, "wb", compresslevel=6) as f_out:
-            shutil.copyfileobj(f_in, f_out, length=1024 * 1024)
-        os.replace(work, out_db_path)
-        os.replace(tmp_gz, gz_path)
-        print(f"Added {len(index)} book pages as {pack.name} ({pack.stat().st_size / 1e6:.1f} MB)")
-        return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": sorted(packs_dir.glob("pages_*.pack"))}
     finally:
-        dst.close()
+        cloud.close()
         src.close()
-        work.unlink(missing_ok=True)
-        if tmp_packs.exists():
-            shutil.rmtree(tmp_packs)
+
+    missing = sorted(k for k in need - have if all(k))
+    if missing:
+        tmp_packs = packs_dir / ".adding"
+        try:
+            visuals, index, files = _build_visuals_and_packs(
+                src_db_path, [(b, p, 1) for b, p in missing], tmp_packs, dpi, quality, pack_mb=1024
+            )
+            if len(index) != len(missing):
+                raise RuntimeError(f"Only {len(index)} of {len(missing)} pages could be drawn. Are the PDFs in books_pdfs?")
+            number = 1 + max((int(p.stem.split("_")[1]) for p in packs_dir.glob("pages_*.pack")), default=-1)
+            pack = packs_dir / f"pages_{number:02d}.pack"
+            os.replace(files[0], pack)
+        finally:
+            shutil.rmtree(tmp_packs, ignore_errors=True)
+        added += [
+            {
+                "book_id": b, "pdf_page": p, "pack_path": f"packs/{pack.name}", "offset": off, "length": size,
+                "mime_type": mime, "candidates": visuals[(b, p)],
+            }
+            for b, p, _, off, size, mime in index
+        ]
+        list_path.write_text(json.dumps(added, ensure_ascii=False), encoding="utf-8")
+        print(f"Added {len(index)} book pages as {pack.name} ({pack.stat().st_size / 1e6:.1f} MB)")
+    else:
+        print("The last build already has every page the answers need.")
+    return {"pack_files": [*sorted(packs_dir.glob("pages_*.pack")), list_path] if added else []}
 
 
 def _hf_remote_sizes(api: Any, repo_id: str) -> dict[str, int]:
@@ -555,7 +548,7 @@ def upload_cloud_snapshot(build_info: dict[str, Any]) -> None:
 
     api = HfApi(token=token)
     remote = _hf_remote_sizes(api, repo_id)
-    meta_dir = Path(build_info["gz_path"]).parent
+    meta_dir = DB_PATH.parent
     receipts = _load_upload_receipts(meta_dir)
 
     # Page packs first: the database says where in them each page is
@@ -564,8 +557,9 @@ def upload_cloud_snapshot(build_info: dict[str, Any]) -> None:
         rel = f"packs/{pf.name}"
         _upload_one(pf, rel, repo_id, token, remote, receipts)
         _save_upload_receipts(meta_dir, receipts)
-    _upload_one(build_info["gz_path"], "data/index/cloud_tracer.db.gz", repo_id, token, remote, receipts)
-    _save_upload_receipts(meta_dir, receipts)
+    if build_info.get("gz_path"):
+        _upload_one(build_info["gz_path"], "data/index/cloud_tracer.db.gz", repo_id, token, remote, receipts)
+        _save_upload_receipts(meta_dir, receipts)
 
     # Answers and edits: merged with what the live site has saved, never written over it
     if not push_hf_edits_snapshot(Database(DB_PATH)):
@@ -608,6 +602,7 @@ def main() -> None:
             old_sig = json.loads(meta_file.read_text(encoding="utf-8"))
             if old_sig == sig:
                 packs = sorted(args.packs_dir.glob("pages_*.pack")) if (not args.db_only and args.packs_dir.exists()) else []
+                packs += [p for p in [args.packs_dir / ADDED_PAGES_NAME] if packs and p.exists()]
                 if args.db_only or packs:
                     can_reuse = True
                     print(f"Reusing up-to-date cloud snapshot ({gz_path.name}, {len(packs)} packs). Pass --rebuild to regenerate.")

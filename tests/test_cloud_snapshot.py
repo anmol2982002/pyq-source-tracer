@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -12,6 +13,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.brain.tracer import SourceTracer  # noqa: E402
+from app.storage.cloud_backup import apply_added_pages  # noqa: E402
 from app.storage.db import Database  # noqa: E402
 from scripts.build_cloud_snapshot import add_missing_figure_pages, build_cloud_snapshot  # noqa: E402
 
@@ -367,8 +369,15 @@ def test_only_the_pages_new_answers_need_are_added(tmp_path: Path) -> None:
     qid = db.list_questions()[0]["id"]
     db.upsert_question_ai_note(qid, {"summary": "New", "sections": [], "figures": [{"book_id": 1, "pdf_page": 15}]})
     info = add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)
-    assert [p.name for p in info["pack_files"]] == ["pages_00.pack", "pages_01.pack"]
+    assert [p.name for p in info["pack_files"]] == ["pages_00.pack", "pages_01.pack", "added_pages.json"]
     assert (packs / "pages_00.pack").read_bytes() == first
+    assert add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54) == info, "a second run adds nothing"
+
+    # What the live site does with that list when it starts
+    assert apply_added_pages(out, json.loads((packs / "added_pages.json").read_text())) == 1
     entry = Database(out).get_page_image_entry(1, 15)
     assert entry["pack_path"] == "packs/pages_01.pack" and entry["length"] == (packs / "pages_01.pack").stat().st_size
-    assert add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)["pack_files"] == info["pack_files"]
+    assert cloud.get_page_image_entry(1, 12)["pack_path"] == "packs/pages_00.pack"
+
+    build_cloud_snapshot(src_db_path=db.db_path, out_db_path=out, packs_dir=packs)
+    assert json.loads((packs / "added_pages.json").read_text()) == [], "a full build holds every page itself"
