@@ -121,7 +121,7 @@ def _build_visuals_and_packs(
     packs_dir: Optional[Path],
     dpi: int,
     quality: int,
-    pack_mb: int,
+    pack_mb: float,
 ) -> tuple[dict[tuple[int, int], list[dict[str, Any]]], list[tuple[int, int, str, int, int, str]], list[Path]]:
     """
     Precomputes `page_visuals` JSON for all target pages and optionally writes
@@ -144,7 +144,7 @@ def _build_visuals_and_packs(
     pack_index: list[tuple[int, int, str, int, int, str]] = []
     pack_files: list[Path] = []
 
-    max_pack_bytes = max(5, pack_mb) * 1024 * 1024
+    max_pack_bytes = int(pack_mb * 1024 * 1024)
     pack_idx = 0
     cur_pack_f = None
     cur_pack_rel = ""
@@ -439,24 +439,25 @@ def add_missing_figure_pages(src_db_path: Path, out_db_path: Path, packs_dir: Pa
         tmp_packs = packs_dir / ".adding"
         try:
             visuals, index, files = _build_visuals_and_packs(
-                src_db_path, [(b, p, 1) for b, p in missing], tmp_packs, dpi, quality, pack_mb=1024
+                src_db_path, [(b, p, 1) for b, p in missing], tmp_packs, dpi, quality, pack_mb=0.35
             )
             if len(index) != len(missing):
                 raise RuntimeError(f"Only {len(index)} of {len(missing)} pages could be drawn. Are the PDFs in books_pdfs?")
             number = 1 + max((int(p.stem.split("_")[1]) for p in packs_dir.glob("pages_*.pack")), default=-1)
-            pack = packs_dir / f"pages_{number:02d}.pack"
-            os.replace(files[0], pack)
+            names = {f"packs/{f.name}": f"pages_{number + i:02d}.pack" for i, f in enumerate(files)}
+            for f in files:  # small files: on a weak connection a large one never gets through in one piece
+                os.replace(f, packs_dir / names[f"packs/{f.name}"])
         finally:
             shutil.rmtree(tmp_packs, ignore_errors=True)
         added += [
             {
-                "book_id": b, "pdf_page": p, "pack_path": f"packs/{pack.name}", "offset": off, "length": size,
+                "book_id": b, "pdf_page": p, "pack_path": f"packs/{names[rel]}", "offset": off, "length": size,
                 "mime_type": mime, "candidates": visuals[(b, p)],
             }
-            for b, p, _, off, size, mime in index
+            for b, p, rel, off, size, mime in index
         ]
         list_path.write_text(json.dumps(added, ensure_ascii=False), encoding="utf-8")
-        print(f"Added {len(index)} book pages as {pack.name} ({pack.stat().st_size / 1e6:.1f} MB)")
+        print(f"Added {len(index)} book pages in {len(files)} small packs")
     else:
         print("The last build already has every page the answers need.")
     return {"pack_files": [*sorted(packs_dir.glob("pages_*.pack")), list_path] if added else []}
@@ -518,22 +519,17 @@ def _upload_one(
 
     api = HfApi(token=token)
     print(f"  Uploading {path_in_repo} ({sz / 1024 / 1024:.1f} MB)...")
-    try:
-        api.upload_file(
-            path_or_fileobj=str(local_path),
-            path_in_repo=path_in_repo,
-            repo_id=repo_id,
-            repo_type="dataset",
-        )
-    except Exception as exc:
-        print(f"  Standard Xet upload paused ({exc}); retrying via HTTPS S3...")
-        os.environ["HF_HUB_DISABLE_XET"] = "1"
-        HfApi(token=token).upload_file(
-            path_or_fileobj=str(local_path),
-            path_in_repo=path_in_repo,
-            repo_id=repo_id,
-            repo_type="dataset",
-        )
+    for wait in (5, 15, 30, None):
+        try:
+            api.upload_file(
+                path_or_fileobj=str(local_path), path_in_repo=path_in_repo, repo_id=repo_id, repo_type="dataset"
+            )
+            break
+        except Exception as exc:
+            if wait is None:
+                raise
+            print(f"  Connection lost ({type(exc).__name__}). Trying again in {wait} seconds...")
+            time.sleep(wait)
     receipts[path_in_repo] = digest
 
 

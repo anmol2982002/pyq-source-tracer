@@ -141,7 +141,7 @@
 
   <script>
     /* On a weak connection a single lost file used to leave the page blank. Every file is asked for again until it
-       arrives whole, and the page says so meanwhile. The files run in this order once all are here. */
+       arrives whole, and the page says so meanwhile. A slow file is left alone; only 20 silent seconds count as lost. The files run in this order once all are here. */
     (function () {
       var files = ['/static/summaries.js?v=65', '/static/viva.js?v=65', '/static/app.js?v=72'];
       var waits = [500, 1000, 2000, 4000, 8000];
@@ -149,10 +149,22 @@
       function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
       function get(url, attempt) {
         var stop = new AbortController();
-        var timer = setTimeout(function () { stop.abort(); }, 20000);
+        var timer;
+        function alive() { clearTimeout(timer); timer = setTimeout(function () { stop.abort(); }, 20000); }
+        alive();
         return fetch(url, { signal: stop.signal }).then(function (res) {
           if (!res.ok) throw new Error(res.status);
-          return res.text();
+          var reader = res.body.getReader();
+          var decoder = new TextDecoder();
+          var code = '';
+          return (function next() {
+            return reader.read().then(function (part) {
+              alive();
+              if (part.done) return code + decoder.decode();
+              code += decoder.decode(part.value, { stream: true });
+              return next();
+            });
+          })();
         }).then(function (code) { clearTimeout(timer); return code; }, function (err) {
           clearTimeout(timer);
           if (attempt >= waits.length) throw err;
