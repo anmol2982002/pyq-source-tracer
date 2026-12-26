@@ -367,8 +367,8 @@ def test_only_the_pages_new_answers_need_are_added(tmp_path: Path) -> None:
     qid = db.list_questions()[0]["id"]
     db.upsert_question_ai_note(qid, {"summary": "New", "sections": [], "figures": [{"book_id": 1, "pdf_page": 15}]})
     info = add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)
-    assert [p.name for p in info["pack_files"]] == ["pages_01.pack"]
+    assert [p.name for p in info["pack_files"]] == ["pages_00.pack", "pages_01.pack"]
     assert (packs / "pages_00.pack").read_bytes() == first
     entry = Database(out).get_page_image_entry(1, 15)
     assert entry["pack_path"] == "packs/pages_01.pack" and entry["length"] == (packs / "pages_01.pack").stat().st_size
-    assert add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)["pack_files"] == []
+    assert add_missing_figure_pages(db.db_path, out, packs, dpi=104, quality=54)["pack_files"] == info["pack_files"]

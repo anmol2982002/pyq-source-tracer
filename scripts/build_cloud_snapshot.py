@@ -416,6 +416,7 @@ def add_missing_figure_pages(src_db_path: Path, out_db_path: Path, packs_dir: Pa
     """
     Adds the book pages that stored answers take pictures from but the last build does not hold, as one more pack.
     Starts from the last built .gz, which is what the live site runs on. The packs already built are not touched.
+    All packs are returned, so an upload that broke off is finished next time; those already online are skipped.
     """
     gz_path = Path(f"{out_db_path}.gz")
     work = out_db_path.with_name(f".{out_db_path.name}.adding")
@@ -432,8 +433,8 @@ def add_missing_figure_pages(src_db_path: Path, out_db_path: Path, packs_dir: Pa
                 need.add((int(f.get("book_id") or 0), int(f.get("pdf_page") or 0)))
         missing = sorted(k for k in need - have if all(k))
         if not missing:
-            print("The live site already has every page the answers need.")
-            return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": []}
+            print("The last build already has every page the answers need.")
+            return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": sorted(packs_dir.glob("pages_*.pack"))}
 
         visuals, index, files = _build_visuals_and_packs(
             src_db_path, [(b, p, 1) for b, p in missing], tmp_packs, dpi, quality, pack_mb=1024
@@ -459,7 +460,7 @@ def add_missing_figure_pages(src_db_path: Path, out_db_path: Path, packs_dir: Pa
         os.replace(work, out_db_path)
         os.replace(tmp_gz, gz_path)
         print(f"Added {len(index)} book pages as {pack.name} ({pack.stat().st_size / 1e6:.1f} MB)")
-        return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": [pack]}
+        return {"db_path": out_db_path, "gz_path": gz_path, "pack_files": sorted(packs_dir.glob("pages_*.pack"))}
     finally:
         dst.close()
         src.close()
