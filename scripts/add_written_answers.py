@@ -58,6 +58,8 @@ CUSTOM = {
     ("T", 1780, "FIGURE 261-9"): ("FIGURE 261-9", "Tension pneumothorax", [0.526, 0.048, 0.955, 0.532]),
     ("T", 753, "FIGURE 112-3"): ("FIGURE 112-3", "Posterior cervical line of Swischuk", [0.487, 0.048, 0.916, 0.458]),
     ("T", 1719, "FIGURE 254-3"): ("FIGURE 254-3", "Positive FAST: blood in Morison's pouch", [0.046, 0.048, 0.475, 0.338]),
+    ("T", 578, "FIGURE 84-1"): ("FIGURE 84-1", "Groin hernia", [0.086, 0.044, 0.83, 0.38]),
+    ("T", 638, "FIGURE 93-5"): ("FIGURE 93-5", "Phimosis and paraphimosis", [0.526, 0.048, 0.955, 0.48]),
     ("T", 1798, "FIGURE 263-1"): ("FIGURE 263-1", "Haemoperitoneum on CT and ultrasound", [0.526, 0.048, 0.955, 0.702]),
     ("T", 839, "FIGURE 126-3"): ("FIGURE 126-3", "Epiglottitis at laryngoscopy", [0.046, 0.05, 0.474, 0.338]),
     ("T", 1645, "FIGURE 247-1"): ("FIGURE 247-1", "Components of a tracheostomy tube set", [0.488, 0.698, 0.914, 0.952]),
