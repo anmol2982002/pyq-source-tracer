@@ -58,6 +58,8 @@ CUSTOM = {
     ("T", 1780, "FIGURE 261-9"): ("FIGURE 261-9", "Tension pneumothorax", [0.526, 0.048, 0.955, 0.532]),
     ("T", 753, "FIGURE 112-3"): ("FIGURE 112-3", "Posterior cervical line of Swischuk", [0.487, 0.048, 0.916, 0.458]),
     ("T", 1719, "FIGURE 254-3"): ("FIGURE 254-3", "Positive FAST: blood in Morison's pouch", [0.046, 0.048, 0.475, 0.338]),
+    ("R", 1502, "Fig. 92.2"): ("Fig. 92.2", "Spinal cord: main motor and sensory tracts", [0.078, 0.385, 0.494, 0.676]),
+    ("R", 1530, "Fig. 94.1"): ("Fig. 94.1", "Anatomic elements of the peripheral nervous system", [0.069, 0.288, 0.484, 0.677]),
     ("T", 578, "FIGURE 84-1"): ("FIGURE 84-1", "Groin hernia", [0.086, 0.044, 0.83, 0.38]),
     ("T", 638, "FIGURE 93-5"): ("FIGURE 93-5", "Phimosis and paraphimosis", [0.526, 0.048, 0.955, 0.48]),
     ("T", 1798, "FIGURE 263-1"): ("FIGURE 263-1", "Haemoperitoneum on CT and ultrasound", [0.526, 0.048, 0.955, 0.702]),
