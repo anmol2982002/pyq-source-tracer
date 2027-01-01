@@ -54,6 +54,10 @@ ROSEN_OFFSETS = [
 ]
 # Drawings the detector cuts short, or whose caption it does not see: (label, title, box on the page)
 CUSTOM = {
+    ("T", 839, "FIGURE 126-3"): ("FIGURE 126-3", "Epiglottitis at laryngoscopy", [0.046, 0.05, 0.474, 0.338]),
+    ("T", 1645, "FIGURE 247-1"): ("FIGURE 247-1", "Components of a tracheostomy tube set", [0.488, 0.698, 0.914, 0.952]),
+    ("T", 229, "FIGURE 29A-10"): ("FIGURE 29A-10", "End-tidal carbon dioxide detectors", [0.046, 0.05, 0.474, 0.63]),
+    ("T", 850, "FIGURE 127-4"): ("FIGURE 127-4", "Paediatric asthma care pathway", [0.084, 0.045, 0.956, 0.928]),
     ("T", 767, "FIGURE 114-4"): ("FIGURE 114-4", "Umbilical vein access", [0.0492, 0.0455, 0.8171, 0.4867]),
     ("T", 166, "FIGURE 18-28"): ("FIGURE 18-28", "Brugada ECG pattern", [0.5294, 0.798, 0.96, 0.955]),
     ("T", 109, "FIGURE 13-3"): ("FIGURE 13-3", "Oxygen delivery and consumption", [0.4852, 0.058, 0.9141, 0.3926]),
