@@ -77,6 +77,8 @@ CUSTOM = {
     ("T", 358, "FIGURE 45-8"): ("FIGURE 45-8", "Ultrasound of cloth (C), glass (D), needle (E, F), toothpick (G, H) and cactus spine (I, J)", [0.08, 0.045, 0.96, 0.94]),
     ("T", 1497, "FIGURE 229-1"): ("FIGURE 229-1", "Clinical features of thyroid storm.", [0.049, 0.69, 0.475, 0.955]),
     ("T", 380, "FIGURE 49-1"): ("FIGURE 49-1", "Schematic diagram of the coronary arteries", [0.088, 0.53, 0.951, 0.95]),
+    ("T", 158, "FIGURE 18-17"): ("FIGURE 18-17", "Three examples of second-degree, type II atrioventricular block", [0.085, 0.046, 0.512, 0.449]),
+    ("T", 259, "FIGURE 32-4"): ("FIGURE 32-4", "Central venous pressure waveform and its relationship to the ECG", [0.49, 0.053, 0.914, 0.306]),
     ("T", 378, "FIGURE 48-1"): ("FIGURE 48-1", "Typical pattern of cardiac troponin elevation after acute myocardial infarction", [0.52, 0.046, 0.953, 0.308]),
     ("T", 1768, "FIGURE 260-3"): ("FIGURE 260-3", "Fascial layers of the neck", [0.088, 0.045, 0.815, 0.362]),
     ("T", 1780, "FIGURE 261-9"): ("FIGURE 261-9", "Tension pneumothorax", [0.526, 0.048, 0.955, 0.532]),
