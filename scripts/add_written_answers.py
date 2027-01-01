@@ -61,6 +61,7 @@ CUSTOM = {
     ("R", 1502, "Fig. 92.2"): ("Fig. 92.2", "Spinal cord: main motor and sensory tracts", [0.078, 0.385, 0.494, 0.676]),
     ("R", 1530, "Fig. 94.1"): ("Fig. 94.1", "Anatomic elements of the peripheral nervous system", [0.069, 0.288, 0.484, 0.677]),
     ("T", 209, "FIGURE 2"): ("FIGURE 2", "Aortic arch and its branches (shown with a perfusion catheter in the aorta)", [0.049, 0.178, 0.912, 0.685]),
+    ("T", 1606, "FIGURE 242-2"): ("FIGURE 242-2", "Right tympanic membrane as seen through the otoscope", [0.088, 0.052, 0.515, 0.262]),
     ("T", 578, "FIGURE 84-1"): ("FIGURE 84-1", "Groin hernia", [0.086, 0.044, 0.83, 0.38]),
     ("T", 638, "FIGURE 93-5"): ("FIGURE 93-5", "Phimosis and paraphimosis", [0.526, 0.048, 0.955, 0.48]),
     ("T", 1798, "FIGURE 263-1"): ("FIGURE 263-1", "Haemoperitoneum on CT and ultrasound", [0.526, 0.048, 0.955, 0.702]),
