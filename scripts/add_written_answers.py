@@ -75,6 +75,7 @@ CUSTOM = {
     ("R", 497, "Fig. 38. 12"): ("Fig. 38.12", "Angiography of splenic laceration: the blush (arrow) is active bleeding", [0.108, 0.095, 0.52, 0.372]),
     ("T", 356, "FIGURE 45-5"): ("FIGURE 45-5", "Glass fragment in the sole of the foot on plain film", [0.08, 0.045, 0.52, 0.518]),
     ("T", 358, "FIGURE 45-8"): ("FIGURE 45-8", "Ultrasound of cloth (C), glass (D), needle (E, F), toothpick (G, H) and cactus spine (I, J)", [0.08, 0.045, 0.96, 0.94]),
+    ("T", 1497, "FIGURE 229-1"): ("FIGURE 229-1", "Clinical features of thyroid storm.", [0.049, 0.69, 0.475, 0.955]),
     ("T", 1768, "FIGURE 260-3"): ("FIGURE 260-3", "Fascial layers of the neck", [0.088, 0.045, 0.815, 0.362]),
     ("T", 1780, "FIGURE 261-9"): ("FIGURE 261-9", "Tension pneumothorax", [0.526, 0.048, 0.955, 0.532]),
     ("T", 753, "FIGURE 112-3"): ("FIGURE 112-3", "Posterior cervical line of Swischuk", [0.487, 0.048, 0.916, 0.458]),
