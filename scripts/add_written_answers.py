@@ -79,6 +79,7 @@ CUSTOM = {
     ("T", 380, "FIGURE 49-1"): ("FIGURE 49-1", "Schematic diagram of the coronary arteries", [0.088, 0.53, 0.951, 0.95]),
     ("T", 158, "FIGURE 18-17"): ("FIGURE 18-17", "Three examples of second-degree, type II atrioventricular block", [0.085, 0.046, 0.512, 0.449]),
     ("T", 259, "FIGURE 32-4"): ("FIGURE 32-4", "Central venous pressure waveform and its relationship to the ECG", [0.49, 0.053, 0.914, 0.306]),
+    ("T", 414, "FIGURE 53-1"): ("FIGURE 53-1", "Bedside US use to identify acute heart failure in dyspneic ED patients", [0.085, 0.555, 0.953, 0.948]),
     ("T", 378, "FIGURE 48-1"): ("FIGURE 48-1", "Typical pattern of cardiac troponin elevation after acute myocardial infarction", [0.52, 0.046, 0.953, 0.308]),
     ("T", 1768, "FIGURE 260-3"): ("FIGURE 260-3", "Fascial layers of the neck", [0.088, 0.045, 0.815, 0.362]),
     ("T", 1780, "FIGURE 261-9"): ("FIGURE 261-9", "Tension pneumothorax", [0.526, 0.048, 0.955, 0.532]),
