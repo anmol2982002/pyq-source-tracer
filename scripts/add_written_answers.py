@@ -54,6 +54,8 @@ ROSEN_OFFSETS = [
 ]
 # Drawings the detector cuts short, or whose caption it does not see: (label, title, box on the page)
 CUSTOM = {
+    ("T", 1164, "FIGURE 167-1"): ("FIGURE 167-1", "Middle cerebral artery: lateral aspect of the hemisphere", [0.088, 0.56, 0.953, 0.948]),
+    ("T", 1165, "FIGURE 167-2"): ("FIGURE 167-2", "Anterior and posterior cerebral arteries: medial aspect of the hemisphere", [0.049, 0.045, 0.914, 0.47]),
     ("T", 775, "TABLE 115-5"): ("TABLE 115-5", "Medications for Procedural Sedation", [0.045, 0.085, 0.955, 0.89]),
     ("R", 2340, "Fig. 155.2"): ("Fig. 155.2", "Pediatric Assessment Triangle", [0.069, 0.07, 0.48, 0.268]),
     ("T", 770, "FIGURE 115-3"): ("FIGURE 115-3", "Neonatal Infant Pain Scale (NIPS)", [0.049, 0.048, 0.846, 0.222]),
