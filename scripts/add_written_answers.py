@@ -54,6 +54,11 @@ ROSEN_OFFSETS = [
 ]
 # Drawings the detector cuts short, or whose caption it does not see: (label, title, box on the page)
 CUSTOM = {
+    ("T", 1819, "FIGURE 267-7"): ("FIGURE 267-7", "Salter-Harris fracture types", [0.044, 0.045, 0.476, 0.428]),
+    ("T", 1780, "FIGURE 261-9"): ("FIGURE 261-9", "Tension pneumothorax", [0.526, 0.048, 0.955, 0.532]),
+    ("T", 753, "FIGURE 112-3"): ("FIGURE 112-3", "Posterior cervical line of Swischuk", [0.487, 0.048, 0.916, 0.458]),
+    ("T", 1719, "FIGURE 254-3"): ("FIGURE 254-3", "Positive FAST: blood in Morison's pouch", [0.046, 0.048, 0.475, 0.338]),
+    ("T", 1798, "FIGURE 263-1"): ("FIGURE 263-1", "Haemoperitoneum on CT and ultrasound", [0.526, 0.048, 0.955, 0.702]),
     ("T", 839, "FIGURE 126-3"): ("FIGURE 126-3", "Epiglottitis at laryngoscopy", [0.046, 0.05, 0.474, 0.338]),
     ("T", 1645, "FIGURE 247-1"): ("FIGURE 247-1", "Components of a tracheostomy tube set", [0.488, 0.698, 0.914, 0.952]),
     ("T", 229, "FIGURE 29A-10"): ("FIGURE 29A-10", "End-tidal carbon dioxide detectors", [0.046, 0.05, 0.474, 0.63]),
