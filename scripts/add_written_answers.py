@@ -135,6 +135,7 @@ CUSTOM = {
     ("T", 1897, "FIGURE 274-4"): ("FIGURE 274-4", "Pittsburgh Knee Rules for radiography.", [0.04, 0.665, 0.475, 0.95]),
     ("R", 715, "Fig. 48.5"): ("Fig. 48.5", "Algorithm for the management of knee dislocation.", [0.18, 0.485, 0.83, 0.945]),
     ("T", 1467, "FIGURE 223-2"): ("FIGURE 223-2", "FIGURE 223-2. Representation of basal and prandial insulin dosing.", [0.049, 0.06, 0.78, 0.279]),
+    ("T", 131, "FIGURE 17-3"): ("FIGURE 17-3", "Adaptation of brain volume to hypernatremia and effect of correction.", [0.485, 0.545, 0.945, 0.936]),
     ("T", 414, "FIGURE 53-1"): ("FIGURE 53-1", "Bedside US use to identify acute heart failure in dyspneic ED patients", [0.085, 0.555, 0.953, 0.948]),
     ("T", 378, "FIGURE 48-1"): ("FIGURE 48-1", "Typical pattern of cardiac troponin elevation after acute myocardial infarction", [0.52, 0.046, 0.953, 0.308]),
     ("T", 1768, "FIGURE 260-3"): ("FIGURE 260-3", "Fascial layers of the neck", [0.088, 0.045, 0.815, 0.362]),
