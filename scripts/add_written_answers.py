@@ -312,6 +312,9 @@ class Builder:
         n, want = words(a), max(120, a["marks"] * 70)
         if not 0.93 * want <= n <= 1.5 * want and a["marks"] > 1:
             out.append(f"length {n} for a target of {want}")
+        nums = [m.group(1) for s in a["sections"] if (m := re.match(r"(\w{1,3})\. ", s["heading"]))]
+        if bad := [x for x in nums if not re.fullmatch(r"\d+|[A-Z]", x)]:
+            out.append(f"heading label {','.join(sorted(set(bad)))} is not a number or a letter")
         for code, pdf, title, _ in a["figs"]:
             if not self.figure(code, pdf, title):
                 out.append(f"figure not found: {code}{pdf} {title}")

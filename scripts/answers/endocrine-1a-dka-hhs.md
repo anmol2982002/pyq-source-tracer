@@ -336,7 +336,7 @@ Q: ECG early: silent infarction.
 - **Severity:** pH 7.0 to 7.24 is moderate. [Tintinalli p. 1435]
 - **To confirm:** blood β-hydroxybutyrate and anion gap. DKA has ketones above 3 mmol/L. [Tintinalli p. 1436]
 - **Why not hyperosmolar state:** glucose is below 600 mg/dL and pH is well below 7.3. [Tintinalli p. 1445]
-# PN. Reading the blood gas
+# 2. Reading the blood gas
 - **Primary disorder:** low pH with low bicarbonate is metabolic acidosis.
 - **Expected carbon dioxide** (Winter formula): 1.5 × bicarbonate + 8 ± 2. [Rosen p. 1552]
 - **In this patient:** with bicarbonate 12, the expected value is 24 to 28 mm Hg. The measured value is 14, which is lower.
@@ -345,7 +345,7 @@ Q: ECG early: silent infarction.
 - **Oxygen:** PO2 of 80 on room air, with carbon dioxide of 14, gives an alveolar–arterial gradient of about 50 mm Hg, which is raised. Look for pneumonia, pulmonary embolism or pulmonary oedema.
 - **Why so breathless:** breathing is deep and fast to remove carbon dioxide; if there are crackles, low saturation or chest pain, a lung or heart cause is also present.
 - **Possible triggers in her:** one week of illness suggests infection, missed insulin, infarction or pancreatitis. Ask about fever, cough, urinary symptoms, chest pain, steroid use and SGLT-2 inhibitors.
-# PN. Focused examination
+# 3. Focused examination
 - **Background:** usual medicines, kidney and heart disease, and the last dose of insulin.
 - **General:** hydration, perfusion, temperature, breathing rate and consciousness.
 - **Chest:** crackles or wheeze. **Heart:** signs of failure before large fluid volumes.
@@ -353,30 +353,30 @@ Q: ECG early: silent infarction.
 - **Abdomen:** focal tenderness, guarding and bowel sounds.
 - **Pelvis and back:** loin tenderness of pyelonephritis.
 - **Skin and feet:** ulcer, cellulitis, abscess and injection sites.
-# PN. Investigations
+# 4. Investigations
 - **Now:** ECG, blood ketones, electrolytes with potassium, urea, creatinine and venous gas. [Tintinalli p. 1436]
 - **Calculate** anion gap, osmolality and corrected sodium (add 1.6 mEq for each 100 mg/dL of glucose above 100). [Tintinalli p. 1436]
 - **For infection:** full blood count, chest X-ray, urinalysis, and blood and urine cultures.
 - **For the heart:** serial ECG and troponin. A 60-year-old diabetic may have a silent infarction.
 - **For the abdomen:** lipase, and ultrasound or CT if pain persists. In adults, pain often means real abdominal disease. [Rosen p. 1552]
-# 2. Differential diagnosis
+# 5. Differential diagnosis
 - **Ketotic:** alcoholic and starvation ketoacidosis; glucose is low or normal. [Tintinalli p. 1436]
 - **Hyperosmolar hyperglycaemic state:** glucose above 600 mg/dL with little or no acidosis. [Tintinalli p. 1436]
 - **Other high anion gap acidosis:** lactic acidosis, renal failure, salicylate, methanol and ethylene glycol. [Tintinalli p. 1436]
-# 3. Precipitating causes
+# 6. Precipitating causes
 - **Insulin:** missed or reduced doses, or a blocked or dislodged pump catheter. [Tintinalli p. 1435]
 - **Infection:** especially chest and urine.
 - **Vascular events:** myocardial infarction, stroke and pulmonary embolism. [Tintinalli p. 1435]
 - **Other illness:** pancreatitis, gastrointestinal bleeding, trauma, surgery and pregnancy. [Tintinalli p. 1435]
 - **Drugs:** steroids, thiazides, antipsychotics, sympathomimetics and cocaine. [Tintinalli p. 1435]
 - **No cause** is found in many patients. [Tintinalli p. 1435]
-# 4. Initial steps
+# 7. Initial steps
 - **Resuscitation area:** airway, breathing, circulation, cardiac monitor and two IV lines. Give oxygen if saturation is low.
 - **Order of treatment:** volume first, then potassium, and then insulin. [Tintinalli p. 1436]
 - **Airway:** avoid intubation if possible. A comatose, vomiting patient needs it; then keep the ventilator rate high, or acidosis worsens. [Rosen p. 1553]
 - **Shock** that does not respond to fluid: look for sepsis or myocardial infarction. [Rosen p. 1553]
 - **Flow sheet and urinary catheter** if the patient is very ill.
-# 5. Fluid plan for this patient
+# 8. Fluid plan for this patient
 - **Before fluid:** check for heart failure, renal disease and oxygen need, as she is 60.
 - **First hour:** isotonic crystalloid 15 to 20 mL/kg, [Tintinalli p. 1438] about 1 L. Re-examine chest and blood pressure after each 500 mL.
 - **Then** 250 to 500 mL/hour: normal saline if sodium is low, or 0.45% saline if corrected sodium is normal or high. [Tintinalli p. 1438]
@@ -384,13 +384,13 @@ Q: ECG early: silent infarction.
 - **Dextrose:** change to 5% dextrose in 0.45% saline when glucose is about 250 mg/dL. [Tintinalli p. 1438]
 - **Too much fluid** can cause acute respiratory distress syndrome. [Tintinalli p. 1438]
 - **Current guideline (ADA/EASD 2024):** give isotonic saline or a balanced crystalloid at 500–1000 mL/hour for the first 2–4 hours, if heart and kidneys are normal. This differs from older textbook teaching; follow the current rule. [Guideline]
-# 6. Potassium
+# 9. Potassium
 - **Below 3.3 mEq/L:** hold insulin. Give 20 to 30 mEq/hour with ECG monitoring. [Tintinalli p. 1438]
 - **3.3 to 5.2 mEq/L with urine output:** add 20 to 30 mEq to each litre. [Tintinalli p. 1437]
 - **Above 5.2 mEq/L:** give no potassium; start insulin and repeat in 2 hours. [Tintinalli p. 1437]
 - **Target:** 4 to 5 mEq/L. [Tintinalli p. 1438]
 - **Current guideline (ADA/EASD 2024):** start potassium at 10 mmol/hour and delay insulin if potassium is below 3.5 mmol/L; add potassium to fluids once it is below 5.0 mmol/L. This differs from older textbook teaching; follow the current rule. [Guideline]
-# 7. Insulin
+# 10. Insulin
 - **Start** only after fluid has begun and potassium is above 3.3 mEq/L. [Tintinalli p. 1438]
 - **Dose:** IV regular insulin 0.1 unit/kg/hour. [Rosen p. 1554] A rate of 0.14 unit/kg/hour without a bolus is an alternative. [Tintinalli p. 1438]
 - **Bolus:** optional in adults (0.1 unit/kg), and not given to children. [Tintinalli p. 1437-1438]
@@ -398,28 +398,28 @@ Q: ECG early: silent infarction.
 - **At about 250 mg/dL:** add dextrose and reduce insulin to 0.02 to 0.05 unit/kg/hour. Keep glucose 150 to 200 mg/dL. [Tintinalli p. 1438]
 - **Do not stop insulin** when glucose is normal; continue until acidosis clears.
 - **Current guideline (ADA/EASD 2024):** when glucose is below 250 mg/dL, add 5–10% dextrose and reduce insulin to 0.05 unit/kg/hour. This differs from older textbook teaching; follow the current rule. [Guideline]
-# 8. Bicarbonate, phosphate and magnesium
+# 11. Bicarbonate, phosphate and magnesium
 - **Bicarbonate:** not routine. Only if pH is below 6.9: 100 mEq in 400 mL of water with 20 mEq potassium chloride over 2 hours. [Tintinalli p. 1439]
 - **Harms:** low potassium, paradoxical brain acidosis and delayed clearing of ketones. [Tintinalli p. 1439]
 - **Current guideline (ADA/EASD 2024):** consider bicarbonate if pH is below 7.0, 100 mmol in 400 mL of sterile water every 2 hours, until pH is above 7.0. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Phosphate:** only if below 1.0 mg/dL. [Tintinalli p. 1439]
 - **Magnesium:** 2 g of magnesium sulphate IV over 1 hour if low. [Tintinalli p. 1439]
 F: T1482 | FIGURE 225-2
-# 9. Cause and monitoring
+# 12. Cause and monitoring
 - **Treat the cause:** antibiotics for infection, or reperfusion for myocardial infarction.
 - **Glucose** every hour; electrolytes, anion gap and venous gas every 2 hours. [Tintinalli p. 1437]
 - **Watch** consciousness, vital signs, urine output and ECG.
-# 10. Resolution and changeover
+# 13. Resolution and changeover
 - **Resolved:** glucose below 200 mg/dL, with two of these: bicarbonate above 15 mEq/L, venous pH above 7.3, or normal anion gap. [Tintinalli p. 1438]
 - **Current guideline (ADA/EASD 2024):** resolved when ketones are below 0.6 mmol/L, with pH 7.3 or more or bicarbonate 18 mmol/L or more; glucose should ideally be below 200 mg/dL. Do not use the anion gap. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Changeover:** when the patient can eat, start subcutaneous insulin and overlap it with IV insulin for 2 to 4 hours. [Tintinalli p. 1439]
 - **Current guideline (ADA/EASD 2024):** overlap subcutaneous and IV insulin for 1–2 hours. This differs from older textbook teaching; follow the current rule. [Guideline]
-# 11. Complications
+# 14. Complications
 - **Of the disease:** shock, sepsis, myocardial infarction and loss of airway. [Tintinalli p. 1440]
 - **Of treatment:** hypokalaemia, hypoglycaemia, hypophosphataemia, acute respiratory distress syndrome and cerebral oedema. [Tintinalli p. 1440]
 - **Later:** thrombosis, mucormycosis and normal anion gap acidosis. [Tintinalli p. 1440]
 - **Cerebral oedema:** headache, change in behaviour, slow pulse or seizure. Give mannitol 1 to 2 g/kg, or 3% saline 5 to 10 mL/kg over 30 minutes, before CT. [Tintinalli p. 1440]
-# 12. Disposition
+# 15. Disposition
 - **Intensive care or high-dependency unit** for severe acidosis, coma, shock, anion gap above 25, or serious illness with it.
 - **Ward** with trained nurses if anion gap is below 25, glucose below 600 mg/dL and no other illness. [Tintinalli p. 1440]
 - **Before discharge:** teach sick-day rules, never to stop insulin, and arrange follow-up.
@@ -644,7 +644,7 @@ Q: Insulin 0.1 unit/kg/hour after fluids; dextrose below 300 mg/dL.
 - **Definition:** marked hyperglycaemia, high osmolality, dehydration and reduced mental function, with little or no ketoacidosis. [Rosen p. 1555]
 - **Mechanism:** insulin is too low to control glucose, but enough to block ketone formation. [Rosen p. 1555]
 - **Result:** long osmotic diuresis, with a deficit of about 8 to 12 L. [Tintinalli p. 1444]
-# PN. Precipitating causes
+# 2. Precipitating causes
 - **Infection:** the commonest, especially pneumonia and urinary infection. [Tintinalli p. 1445]
 - **Vascular:** myocardial infarction, stroke, pulmonary embolism and mesenteric ischaemia. [Tintinalli p. 1445]
 - **Other:** pancreatitis, gastrointestinal bleeding, renal failure, burns and trauma. [Tintinalli p. 1445]
@@ -652,7 +652,7 @@ Q: Insulin 0.1 unit/kg/hour after fluids; dextrose below 300 mg/dL.
 - **Poor access to water:** stroke, dementia or living alone.
 - **Effect of volume loss:** kidney perfusion falls, less glucose is excreted, and glucose and osmolality rise further.
 - **Hospital causes:** parenteral or tube feeding, and peritoneal dialysis or haemodialysis. [Tintinalli p. 1445]
-# 2. Clinical features
+# 3. Clinical features
 - **Patient:** elderly, often in care, with type 2 diabetes and other illness. [Tintinalli p. 1444] About 20% have no known diabetes. [Rosen p. 1556]
 - **Onset:** days to weeks of thirst, polyuria, weakness, fatigue and poor appetite. [Tintinalli p. 1444]
 - **Volume loss:** poor skin turgor, dry mouth, sunken eyes, tachycardia and hypotension. [Tintinalli p. 1444]
@@ -665,7 +665,7 @@ Q: Insulin 0.1 unit/kg/hour after fluids; dextrose below 300 mg/dL.
 - **Fever** or a focus of infection, such as pneumonia or urinary infection.
 - **Thrombosis:** arterial or venous. [Rosen p. 1556]
 - **Against DKA:** no Kussmaul breathing and no acetone smell.
-# 3. Diagnosis
+# 4. Diagnosis
 - **Glucose:** usually above 600 mg/dL. [Tintinalli p. 1444]
 - **Calculated osmolality:** above 315 mOsm/kg. [Tintinalli p. 1444]
 - **Bicarbonate** above 15 mEq/L and **pH** above 7.3. [Tintinalli p. 1445]
@@ -674,7 +674,7 @@ Q: Insulin 0.1 unit/kg/hour after fluids; dextrose below 300 mg/dL.
 - **Effective osmolality** = 2 × sodium + glucose ÷ 18. [Tintinalli p. 1445]
 - **Normal osmolality:** 275 to 295 mOsm/kg. [Tintinalli p. 1446]
 F: T1490 | TABLE 227-3
-# 4. Laboratory studies
+# 5. Laboratory studies
 - **Blood:** glucose, electrolytes, urea, creatinine, magnesium, phosphate, osmolality, lactate, β-hydroxybutyrate and full blood count. [Tintinalli p. 1445]
 - **Sodium:** may be low, normal or high. Add 1.6 mEq/L for each 100 mg/dL of glucose above 100, or 2.4 if glucose is above 400 mg/dL. [Tintinalli p. 1445]
 - **Potassium:** total loss 4 to 6 mEq/kg, though the serum level may be normal or high. [Tintinalli p. 1446]
@@ -684,14 +684,14 @@ F: T1490 | TABLE 227-3
 - **Pregnancy test** in a woman of childbearing age, and thyroid tests if the picture suggests them.
 - **For the brain:** CT for focal signs, trauma or coma out of proportion; lumbar puncture if meningitis is possible.
 - **Creatine kinase** for rhabdomyolysis, and coagulation tests. [Tintinalli p. 1445]
-# 5. Differential diagnosis
+# 6. Differential diagnosis
 - **Diabetic ketoacidosis:** younger, faster onset, ketones and acidosis.
 - **Hypoglycaemia:** exclude at once by bedside glucose.
 - **Stroke:** sudden focal deficit; HHS can imitate it, and it can also be the trigger, so CT is often needed.
 - **Meningitis or encephalitis:** fever, neck stiffness and seizure.
 - **Sepsis, uraemia and liver failure:** shown by blood tests.
 - **Drug overdose or low sodium:** medicine history, electrolytes and toxicology.
-# PN. Initial steps
+# 7. Initial steps
 - **Airway, breathing, circulation;** protect the airway in coma.
 - **Cardiac monitor,** two large IV lines and urinary catheter.
 - **Bedside glucose, blood ketones, ECG and venous gas** within minutes.
@@ -699,7 +699,7 @@ F: T1490 | TABLE 227-3
 - **Aims:** restore perfusion, treat the cause, correct electrolytes, and lower glucose and osmolality gradually. [Tintinalli p. 1446]
 - **Fluid first, insulin second:** this order is the main difference from treating simple high glucose.
 - **Too fast** correction is harmful, so plan over 24 to 48 hours.
-# 6. Fluids: the main treatment
+# 8. Fluids: the main treatment
 - **Start before insulin.** Fluid alone lowers glucose by 35 to 70 mg/dL/hour. [Tintinalli p. 1446]
 - **First hour:** normal saline 15 to 20 mL/kg. [Tintinalli p. 1446]
 - **Then** 4 to 14 mL/kg/hour, with less than 50 mL/kg in the first 4 hours. [Tintinalli p. 1446]
@@ -712,13 +712,13 @@ F: T1490 | TABLE 227-3
 - **Oral or nasogastric water** helps to replace free water once the patient is awake and safe to swallow.
 - **Blood pressure still low after fluid:** look for sepsis, infarction or bleeding, and start noradrenaline if needed.
 - **Signs of good response:** stronger pulse, warm skin, better urine output and clearer consciousness.
-# PN. Potassium and other electrolytes
+# 9. Potassium and other electrolytes
 - **Below 3.3 mEq/L:** replace potassium and hold insulin. [Tintinalli p. 1446]
 - **Usual rate:** 10 to 20 mEq/hour; up to 40 mEq/hour through a central line if life-threatening. [Tintinalli p. 1446]
 - **5.0 mEq/L or more:** give none, and repeat in 1 to 2 hours. [Tintinalli p. 1446]
 - **Magnesium:** 1 to 2 g over 1 hour if low. [Tintinalli p. 1446]
 - **Phosphate:** only if below 1.0 mg/dL. [Tintinalli p. 1447]
-# PN. Insulin
+# 10. Insulin
 - **After the first fluids.** Early insulin moves water into cells and can worsen shock. [Tintinalli p. 1447]
 - **Dose:** IV infusion at 0.1 unit/kg/hour. [Tintinalli p. 1447]
 - **Target fall:** 50 to 75 mg/dL/hour; halve the rate if it falls faster. [Tintinalli p. 1447]
@@ -726,7 +726,7 @@ F: T1490 | TABLE 227-3
 - **Keep glucose** 200 to 300 mg/dL until osmolality is below 315 mOsm/kg. [Tintinalli p. 1447]
 - **Current guideline (ADA/EASD 2024):** start at 0.05 unit/kg/hour if there is no significant ketosis or acidosis, and 0.1 unit/kg/hour if β-hydroxybutyrate is 3 mmol/L or more or pH is below 7.3 (mixed state). This differs from older textbook teaching; follow the current rule. [Guideline]
 F: T1491 | FIGURE 227-2
-# PN. Treat the cause and prevent complications
+# 11. Treat the cause and prevent complications
 - **Cause:** early antibiotics for infection, after cultures; treat infarction, stroke, pancreatitis or bleeding.
 - **Stop** drugs that raised the glucose or caused dehydration, such as diuretics and steroids, if it is safe.
 - **Pressure care:** protect heels and sacrum, and examine the feet for ulcers.
@@ -734,12 +734,12 @@ F: T1491 | FIGURE 227-2
 - **Thrombosis:** prophylactic anticoagulation for all patients unless contraindicated. [Tintinalli p. 1447]
 - **Seizures:** benzodiazepine; avoid phenytoin, which often fails and may reduce insulin release. [Rosen p. 1557]
 - **Falling consciousness during treatment:** urgent CT for cerebral oedema or stroke. Too rapid change can also cause osmotic demyelination. [Tintinalli p. 1447]
-# 7. Complications
+# 12. Complications
 - **Of the disease:** shock, acute kidney injury, infarction, stroke, venous thrombosis and rhabdomyolysis.
 - **Of treatment:** low potassium, low glucose, fluid overload, cerebral oedema and osmotic demyelination.
 - **Cerebral oedema** is uncommon in adults but is a major cause of death in children. [Tintinalli p. 1447]
 - **If it is suspected:** slow the fluid, raise the head, give mannitol or 3% saline, and call neurosurgery.
-# PN. Monitoring, resolution and disposition
+# 13. Monitoring, resolution and disposition
 - **Hourly** glucose, electrolytes and osmolality in a critically ill patient. [Tintinalli p. 1446]
 - **Also** consciousness, urine output, ECG and chest signs.
 - **Current guideline (ADA/EASD 2024):** resolved when osmolality is below 300 mOsm/kg, glucose is below 250 mg/dL, urine output is above 0.5 mL/kg/hour and the mental state has improved. This differs from older textbook teaching; follow the current rule. [Guideline]
@@ -770,20 +770,20 @@ Q: Fluid 15 to 20 mL/kg in the first hour, then potassium and insulin.
 - **Seizure:** lorazepam or midazolam IV.
 - **Suspected meningitis or sepsis:** give antibiotics early; do not wait for scans.
 - **Possible head injury:** protect the cervical spine until cleared.
-# PN. Causes to consider
+# 2. Causes to consider
 - **Hyperglycaemic crisis:** HHS, DKA, or both together.
 - **Brain:** stroke, intracranial bleed, head injury, seizure and meningitis.
 - **Body:** sepsis, myocardial infarction, uraemia, liver failure and low or high sodium.
 - **Poisoning:** alcohol, sedatives, salicylate, methanol and ethylene glycol.
 - **More than one cause** is common, for example pneumonia with HHS, or a fall with subdural haematoma.
 - **High glucose may be a result** of stress from stroke, infarction or sepsis, not the cause of coma.
-# PN. Focused history and examination
+# 3. Focused history and examination
 - **History** from family: type of diabetes, missed insulin, new medicines (steroid, diuretic, SGLT-2 inhibitor), fever, chest pain, fall, and speed of onset.
 - **For DKA:** hours to a day, vomiting, abdominal pain, Kussmaul breathing and acetone smell. [Tintinalli p. 1435]
 - **For stroke:** sudden onset, facial droop, limb weakness or speech loss, with time last seen well.
 - **For poisoning:** empty strips, alcohol smell, pupils and breathing pattern.
 - **For HHS:** elderly, days to weeks, extreme dehydration, focal signs or seizures. [Tintinalli p. 1444]
-# PN. Investigations
+# 4. Investigations
 - **Immediate:** blood ketones, venous gas, electrolytes with potassium, and ECG. [Tintinalli p. 1436]
 - **Blood:** urea, creatinine, full blood count, lactate, magnesium, phosphate, lipase and troponin.
 - **Infection screen:** chest X-ray, urinalysis and cultures; lumbar puncture if meningitis is possible.
@@ -792,7 +792,7 @@ Q: Fluid 15 to 20 mL/kg in the first hour, then potassium and insulin.
 - **Worked example:** sodium 140 with glucose 600 gives an effective osmolality of about 313 mOsm/kg.
 - **Corrected sodium:** add 1.6 mEq/L for each 100 mg/dL of glucose above 100, or 2.4 if glucose is above 400 mg/dL. [Tintinalli p. 1445]
 - **Osmolality below 320** rarely explains coma: look for another cause. [Tintinalli p. 1446]
-# PN. Is it DKA or HHS?
+# 5. Is it DKA or HHS?
 - **Feature |** DKA | HHS
 - **Glucose |** above 250 mg/dL | above 600 mg/dL
 - **pH |** below 7.30 | above 7.30
@@ -802,7 +802,7 @@ Q: Fluid 15 to 20 mL/kg in the first hour, then potassium and insulin.
 - **Anion gap |** above 12 mEq/L | below 12 mEq/L [Tintinalli p. 1445]
 - **Current guideline (ADA/EASD 2024):** glucose 200 mg/dL or more, or known diabetes at any glucose; blood β-hydroxybutyrate 3 mmol/L or more; and pH below 7.3 or bicarbonate below 18 mmol/L. All three are needed; anion gap is no longer a main criterion. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Current guideline (ADA/EASD 2024):** HHS is glucose 600 mg/dL or more and effective osmolality above 300 mOsm/kg, without significant ketosis or acidosis. This differs from older textbook teaching; follow the current rule. [Guideline]
-# 2. Fluids
+# 6. Fluids
 - **Start before insulin.** Fluid alone lowers glucose by 35 to 70 mg/dL/hour. [Tintinalli p. 1446]
 - **First hour:** normal saline 15 to 20 mL/kg. [Tintinalli p. 1446]
 - **Then** 4 to 14 mL/kg/hour, with less than 50 mL/kg in the first 4 hours. [Tintinalli p. 1446]
@@ -815,13 +815,13 @@ Q: Fluid 15 to 20 mL/kg in the first hour, then potassium and insulin.
 - **Oral or nasogastric water** helps to replace free water once the patient is awake and safe to swallow.
 - **Blood pressure still low after fluid:** look for sepsis, infarction or bleeding, and start noradrenaline if needed.
 - **Signs of good response:** stronger pulse, warm skin, better urine output and clearer consciousness.
-# PN. Potassium and other electrolytes
+# 7. Potassium and other electrolytes
 - **Below 3.3 mEq/L:** replace potassium and hold insulin. [Tintinalli p. 1446]
 - **Usual rate:** 10 to 20 mEq/hour; up to 40 mEq/hour through a central line if life-threatening. [Tintinalli p. 1446]
 - **5.0 mEq/L or more:** give none, and repeat in 1 to 2 hours. [Tintinalli p. 1446]
 - **Magnesium:** 1 to 2 g over 1 hour if low. [Tintinalli p. 1446]
 - **Phosphate:** only if below 1.0 mg/dL. [Tintinalli p. 1447]
-# PN. Insulin
+# 8. Insulin
 - **After the first fluids.** Early insulin moves water into cells and can worsen shock. [Tintinalli p. 1447]
 - **Dose:** IV infusion at 0.1 unit/kg/hour. [Tintinalli p. 1447]
 - **Target fall:** 50 to 75 mg/dL/hour; halve the rate if it falls faster. [Tintinalli p. 1447]
@@ -829,7 +829,7 @@ Q: Fluid 15 to 20 mL/kg in the first hour, then potassium and insulin.
 - **Keep glucose** 200 to 300 mg/dL until osmolality is below 315 mOsm/kg. [Tintinalli p. 1447]
 - **Current guideline (ADA/EASD 2024):** start at 0.05 unit/kg/hour if there is no significant ketosis or acidosis, and 0.1 unit/kg/hour if β-hydroxybutyrate is 3 mmol/L or more or pH is below 7.3 (mixed state). This differs from older textbook teaching; follow the current rule. [Guideline]
 F: T1491 | FIGURE 227-2
-# PN. Treat the cause and prevent complications
+# 9. Treat the cause and prevent complications
 - **Cause:** early antibiotics for infection, after cultures; treat infarction, stroke, pancreatitis or bleeding.
 - **Stop** drugs that raised the glucose or caused dehydration, such as diuretics and steroids, if it is safe.
 - **Pressure care:** protect heels and sacrum, and examine the feet for ulcers.
@@ -837,18 +837,18 @@ F: T1491 | FIGURE 227-2
 - **Thrombosis:** prophylactic anticoagulation for all patients unless contraindicated. [Tintinalli p. 1447]
 - **Seizures:** benzodiazepine; avoid phenytoin, which often fails and may reduce insulin release. [Rosen p. 1557]
 - **Falling consciousness during treatment:** urgent CT for cerebral oedema or stroke. Too rapid change can also cause osmotic demyelination. [Tintinalli p. 1447]
-# 3. If it is DKA: what differs
+# 10. If it is DKA: what differs
 - **Fluid volume:** usually less than in HHS, and glucose falls sooner than acidosis clears.
 - **Insulin:** 0.1 unit/kg/hour once potassium is above 3.3 mEq/L. [Rosen p. 1554]
 - **Dextrose:** add when glucose is about 250 mg/dL, and continue insulin until acidosis clears. [Tintinalli p. 1438]
 - **Bicarbonate:** not if pH is 6.9 or above. [Tintinalli p. 1439]
 - **Current guideline (ADA/EASD 2024):** consider bicarbonate if pH is below 7.0, 100 mmol in 400 mL of sterile water every 2 hours, until pH is above 7.0. This differs from older textbook teaching; follow the current rule. [Guideline]
-# 4. Complications
+# 11. Complications
 - **Of the disease:** shock, acute kidney injury, infarction, stroke, venous thrombosis and rhabdomyolysis.
 - **Of treatment:** low potassium, low glucose, fluid overload, cerebral oedema and osmotic demyelination.
 - **Cerebral oedema** is uncommon in adults but is a major cause of death in children. [Tintinalli p. 1447]
 - **If it is suspected:** slow the fluid, raise the head, give mannitol or 3% saline, and call neurosurgery.
-# PN. Monitoring, resolution and disposition
+# 12. Monitoring, resolution and disposition
 - **Hourly** glucose, electrolytes and osmolality in a critically ill patient. [Tintinalli p. 1446]
 - **Also** consciousness, urine output, ECG and chest signs.
 - **Current guideline (ADA/EASD 2024):** resolved when osmolality is below 300 mOsm/kg, glucose is below 250 mg/dL, urine output is above 0.5 mL/kg/hour and the mental state has improved. This differs from older textbook teaching; follow the current rule. [Guideline]
