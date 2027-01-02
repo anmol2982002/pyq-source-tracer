@@ -32,6 +32,7 @@ F: T378 | TABLE 48-5
 - **Not specific for coronary disease:** raised in myocarditis, heart failure, pulmonary embolism, sepsis and kidney failure. [Rosen p. 872]
 - **Oversensitivity** can lead to unneeded tests and admission. [Tintinalli p. 333]
 - **Cut-offs differ** between assays, so use the hospital's own values. [Rosen p. 872]
+- **Men and women differ:** use sex-specific 99th percentile values, as one common value misses infarction in women. [Guideline]
 
 @@ 369,383 | 5
 S: Cardiac biomarkers are proteins released by injured or stressed heart muscle. Troponin is the marker of choice; it confirms infarction, guides risk and helps to choose treatment. [Tintinalli p. 333]
@@ -94,6 +95,7 @@ F: T376 | TABLE 48-4
 # ECG
 - **The single best early test** for acute infarction. [Tintinalli p. 336]
 - **ST elevation:** 1 mm or more in two contiguous leads needs rapid reperfusion. [Tintinalli p. 332]
+- **In V2 and V3 the limit is higher:** 1.5 mm in women, 2 mm in men over 40 years and 2.5 mm in younger men. [Rosen p. 855]
 - **New ST depression or T inversion:** ischaemia or non-ST elevation infarction. [Tintinalli p. 332]
 - **Diffuse ST elevation with PR depression:** pericarditis. [Tintinalli p. 332]
 - **Sinus tachycardia, right heart strain:** pulmonary embolism.
@@ -329,6 +331,7 @@ Q: Ask about cocaine and other stimulants.
 # Immediate steps
 - **Monitored bed,** IV access, pulse oximeter and repeat vital signs.
 - **Oxygen only if saturation is below 94%.** [Tintinalli p. 329]
+- **Current guideline (ACC/AHA 2025):** in acute coronary syndrome give oxygen only when saturation is below 90%. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **This patient** is at 95%, so he does not need oxygen now, but the value is borderline for his age.
 - **BP in both arms** and all pulses.
 # History
@@ -443,6 +446,7 @@ Q: No nitrates in right ventricular infarction.
 # Immediate care
 - **Monitor and defibrillator,** two IV lines, ECG within 10 minutes including V4R.
 - **Oxygen** only if saturation is less than 94%. [Rosen p. 880]
+- **Current guideline (ACC/AHA 2025):** give oxygen only when saturation is below 90%. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Call the catheter laboratory at once.**
 # Drugs
 F: T389 | TABLE 49-8

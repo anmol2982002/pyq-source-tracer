@@ -34,7 +34,7 @@ F: T153 | TABLE 18-9
 S: This is shock with fast atrial fibrillation (AF) in a patient with rheumatic heart disease, probably mitral stenosis. The fast rate may be a response to fluid loss, or may itself be the cause of the shock. Both must be assessed and treated together. [Rosen p. 896]
 Q: Diarrhoea + AF: find and replace fluid loss first.
 Q: Small guided fluid boluses; the stenosed valve floods the lungs easily.
-Q: Still unstable: synchronised shock 150–200 J with enoxaparin cover.
+Q: Still unstable: synchronised shock (200 J by the current rule) with enoxaparin cover.
 # Immediate assessment
 - **Airway and breathing:** respiratory rate, oxygen saturation, crepitations.
 - **Circulation:** pulse, blood pressure, capillary refill, urine output, mental state.
@@ -67,6 +67,7 @@ F: T145 | TABLE 18-1
 - **3. Correct potassium and magnesium** early.
 - **4. Treat the cause:** give antibiotics if sepsis or dysentery is likely. Treatment of the underlying illness comes before rate control. [Tintinalli p. 108]
 - **5. Synchronised cardioversion** at 150–200 J with light sedation, if the rate is judged to be the cause or shock persists after fluid. [Tintinalli p. 108-109]
+- **Current guideline (AHA 2025):** start at 200 J or more (biphasic) for atrial fibrillation. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Limits:** success is unlikely if AF is long-standing; then resuscitate and control the rate. [Tintinalli p. 108]
 - **6. Anticoagulate at cardioversion:** enoxaparin 1 mg/kg SC in rheumatic mitral stenosis. [Tintinalli p. 109]
 F: T154 | TABLE 18-11

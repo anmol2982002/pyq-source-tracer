@@ -26,6 +26,7 @@ F: T449 | TABLE 57-4
 - **Pre-eclampsia, eclampsia |** Systolic <140 in first hour | Labetalol, hydralazine, oral nifedipine | Nicardipine | ACE inhibitor, nitroprusside
 - **Cocaine, amphetamine |** Systolic <140 in first hour | Benzodiazepine | Nitroglycerin, phentolamine | β-blocker alone
 - **Phaeochromocytoma |** Systolic <140 in first hour | Phentolamine | Nicardipine, clevidipine | β-blocker before α-blocker
+- **Current guideline (ACOG), pregnancy:** if the pressure is ≥160/110 mm Hg and lasts 15 minutes, start treatment as soon as possible, within 30 to 60 minutes. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Usual IV doses
 - **Labetalol:** 20–80 mg every 10 minutes, or 1–2 mg/min. [Rosen p. 984]
 - **Esmolol:** 0.5–1 mg/kg, then 50–300 μg/kg/min. [Rosen p. 984]
@@ -79,6 +80,7 @@ Q: ≤25% in 1 hour; 160/100 by 6 hours; normal over 24 to 48 hours.
 Q: Sudden over-correction causes stroke, infarction and renal failure.
 # Recognition
 - **Blood pressure:** usually ≥180/110 mm Hg. [Rosen p. 981] Organ damage matters more than the number.
+- **Current guideline (AHA/ACC 2025):** the level is above 180/120 mm Hg with new organ damage. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Mechanism:** pressure exceeds autoregulation, with endothelial injury, fibrinoid necrosis and microangiopathic haemolytic anaemia. [Rosen p. 981]
 - **Eye:** blurred vision, flame haemorrhages, cotton-wool spots, papilloedema. [Tintinalli p. 400]
 - **Brain:** headache, vomiting, confusion, seizure, coma. [Rosen p. 981]
@@ -122,11 +124,13 @@ F: T445 | TABLE 57-1
 - **Stage 1:** 130–139 systolic or 80–89 diastolic. [Tintinalli p. 400]
 - **Stage 2:** ≥140 systolic or ≥90 diastolic. [Tintinalli p. 400]
 - **Older definition:** ≥140/90 mm Hg. [Rosen p. 978]
+- **European guideline (ESC 2024):** still uses ≥140/90 mm Hg. [Guideline]
 # Hypertensive emergency
 - **Usual level:** ≥180/110 mm Hg; [Rosen p. 981] lower in pregnancy and in previously normal people.
 - **Brain:** encephalopathy, ischaemic stroke, intracranial haemorrhage. [Rosen p. 981]
 - **Heart and aorta:** heart failure, acute coronary syndrome, dissection. [Rosen p. 981]
 - **Others:** kidney injury, retinopathy, eclampsia. [Rosen p. 981]
+- **Current guideline (AHA/ACC 2025):** above 180/120 mm Hg with new organ damage. Without damage it is now called severe hypertension, not urgency. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Hypertensive urgency
 - **Severe pressure without new organ damage.** Use oral drugs and follow-up, lowering over days. [Tintinalli p. 400]
 # In this patient (230/128 mm Hg)
@@ -160,6 +164,7 @@ Q: Avoid nitroprusside, nitroglycerin and hydralazine.
 Q: Subarachnoid: systolic <160, plus nimodipine.
 # Targets
 - **Systolic 150–220 mm Hg:** lower to 140 mm Hg. [Tintinalli p. 404]
+- **Current guideline (AHA/ASA 2022):** aim for 140 mm Hg and hold it at 130 to 150; below 130 may be harmful. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Systolic >220 mm Hg:** continuous IV infusion with close monitoring. [Tintinalli p. 404]
 - **Subarachnoid haemorrhage:** systolic <160 mm Hg until the aneurysm is secured. [Tintinalli p. 403]
 - **Keep cerebral perfusion pressure** at about 60–70 mm Hg if intracranial pressure is raised.

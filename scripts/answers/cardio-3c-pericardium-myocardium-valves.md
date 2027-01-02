@@ -7,6 +7,7 @@ Q: NSAID + colchicine; look for effusion.
 Q: Admit: fever, large effusion, tamponade, raised troponin.
 # Diagnostic criteria
 - **Any two of four:** typical pain, friction rub, ECG changes, new or increasing effusion.
+- **Current guideline (ACC 2025):** typical pain plus at least one of: rub, ECG changes, effusion, raised inflammatory markers, or inflammation on cardiac MRI or CT. One such finding makes it possible; two or more make it definite. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Symptoms
 - **Pain:** sharp, retrosternal, pleuritic; may radiate to the trapezius. [Rosen p. 963]
 - **Worse** lying flat, on deep breathing and on swallowing; **better** sitting forward. [Rosen p. 963]
@@ -262,7 +263,6 @@ Q: Two major: culture and echocardiography.
 Q: Five minor: predisposition, fever, vascular, immunological, microbiological.
 Q: Definite: 2 major, 1 + 3, or 5 minor.
 F: R1128 | BOX 69.2
-F: T1091 | TABLE 156-3
 # Major criteria
 # 1. Positive blood culture
 - **Typical organism** in two separate cultures: viridans streptococci, *Streptococcus bovis,* HACEK group, *Staphylococcus aureus,* enterococci. [Tintinalli p. 1046]
@@ -286,7 +286,7 @@ F: T1091 | TABLE 156-4
 # Use in the emergency department
 - **Limit:** culture results take time, so a patient with fever and a risk factor is treated and admitted on suspicion. [Rosen p. 971]
 - **Sensitivity is lower** in prosthetic valve, device and culture-negative infection.
-- **New version (2023 Duke-ISCVID):** adds cardiac CT and PET-CT as imaging criteria and accepts more typical organisms.
+- **Current guideline (Duke-ISCVID 2023):** adds PET-CT, cardiac CT and findings at surgery as major criteria, and accepts more typical organisms. This differs from older textbook teaching; follow the current rule. [Guideline]
 N: "intracranial haemorrhage" in vascular minor criterion, lower sensitivity line and 2023 update: standard teaching, not found in the two books
 
 @@ 463 | 3

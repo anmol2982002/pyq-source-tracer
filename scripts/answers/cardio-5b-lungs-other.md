@@ -271,6 +271,7 @@ Q: Antidote: calcium gluconate 1 g IV slowly.
 # Dose
 - **Loading:** 4 to 6 g IV over 15 to 20 minutes. [Rosen p. 2250]
 - **Maintenance:** 2 g/h IV for at least 24 hours. [Tintinalli p. 633]
+- **WHO regimen, also accepted:** 4 g IV, then 1 g/h IV. [Guideline]
 - **IM regimen (Pritchard):** 4 g IV plus 10 g IM (5 g in each buttock), then 5 g IM every 4 hours. It suits hospitals without infusion pumps.
 - **Renal impairment:** 2 g IV, then check the level before giving more. [Tintinalli p. 633]
 - **Duration:** until 24 hours after delivery or the last seizure, whichever is later.
@@ -294,6 +295,7 @@ F: R2628 | BOX 173.4
 - **Magnesium prevents recurrence** better than other anticonvulsants. [Rosen p. 2250]
 - **If seizures persist:** lorazepam 2–4 mg IV, and CT of the head to exclude haemorrhage. [Rosen p. 2251]
 - **Blood pressure:** labetalol or hydralazine if diastolic stays above 105 mm Hg. [Rosen p. 2250]
+- **Current guideline (ACOG):** if the pressure is ≥160/110 mm Hg and lasts 15 minutes, start treatment as soon as possible, within 30 to 60 minutes. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Delivery** is the definitive treatment.
 N: receptor-level mechanism, pharmacokinetic times, Pritchard IM regimen, therapeutic level, repeat dose, contraindications and neonatal effects are standard pharmacology
 

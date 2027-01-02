@@ -38,6 +38,7 @@ F: T413 | TABLE 53-1
 - **Reduced:** less than 40%. [Rosen p. 935]
 - **Mid-range:** 40–50%. [Rosen p. 935]
 - **Preserved:** more than 50%. [Rosen p. 935]
+- **Current guideline (ESC 2026):** only two types: reduced, below 50%; preserved, 50% or more. The middle group is removed, and "acute" heart failure is now called "decompensated". This differs from older textbook teaching; follow the current rule. [Guideline]
 # By perfusion and congestion
 - **Warm and wet:** congested, well perfused; the commonest.
 - **Cold and wet:** congested and poorly perfused.
@@ -93,7 +94,7 @@ Q: Nitroglycerin sublingual, then IV; lower systolic pressure by 25%.
 Q: Furosemide after nitrate, if fluid overloaded.
 Q: No morphine.
 # Diagnosis
-- **Onset:** dyspnoea and orthopnoea within <48 hours. [Tintinalli p. 368]
+- **Onset:** dyspnoea and orthopnoea for less than 48 hours. [Tintinalli p. 368]
 - **Signs:** high blood pressure, sweating, crackles, S3, low saturation. Leg oedema may be absent.
 - **Bedside ultrasound:** bilateral B-lines; the best single test. [Rosen p. 947-948]
 - **Chest radiograph:** venous congestion, interstitial oedema, cardiomegaly; may be normal. [Tintinalli p. 369]
@@ -143,6 +144,7 @@ Q: S3 is the most specific sign.
 - **Reduced:** less than 40%. [Rosen p. 935]
 - **Mid-range:** 40–50%. [Rosen p. 935]
 - **Preserved:** more than 50%. [Rosen p. 935]
+- **Current guideline (ESC 2026):** only two types: reduced, below 50%; preserved, 50% or more. The middle group is removed. This differs from older textbook teaching; follow the current rule. [Guideline]
 # By side
 - **Left sided:** lung congestion; usually from ischaemia, hypertension, or aortic and mitral valve disease.
 - **Right sided:** systemic venous congestion with little lung congestion; from lung disease or tricuspid regurgitation. [Tintinalli p. 368]

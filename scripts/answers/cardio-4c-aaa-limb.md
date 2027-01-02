@@ -75,6 +75,7 @@ F: T463 | TABLE 60-1
 - **Severe hypertension with an expanding aneurysm:** esmolol to a systolic pressure of 120 mm Hg. [Tintinalli p. 418]
 - **No surgeon on site:** resuscitate and transfer at once with blood available. [Tintinalli p. 418]
 - **Symptomless:** ≥5 cm, vascular review within days; 3 to 5 cm, regular follow-up. [Tintinalli p. 418]
+- **Elective repair:** considered at 5.5 cm in men and 5.0 cm in women, or if growth is fast. [Guideline]
 N: nasogastric tube, oxygen and endovascular line for mesenteric ischaemia are general
 
 @@ 1273 | 15

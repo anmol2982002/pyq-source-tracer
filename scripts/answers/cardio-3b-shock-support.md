@@ -71,7 +71,6 @@ F: T398 | TABLE 50-3
 - **Obstructive:** massive pulmonary embolism, [Tintinalli p. 353] tamponade, tension pneumothorax.
 - **Toxic:** cyanide and other poisons. [Tintinalli p. 353]
 # Diagnosis
-F: T399 | FIGURE 50-1
 - **Principle:** resuscitate, examine and investigate at the same time.
 # ECG
 - **Within 10 minutes:** look for STEMI, ischaemia and arrhythmia.
@@ -137,6 +136,7 @@ F: T401 | TABLE 50-4
 - **Diuretic** for congestion after the pressure improves.
 # Step 6. Definitive: revascularisation
 - **Emergency PCI or coronary bypass** is the treatment of choice in ischaemic shock. [Tintinalli p. 356]
+- **Treat only the blocked (culprit) artery** in the emergency PCI; routine stenting of other arteries at that time is not advised. [Guideline]
 - **Best benefit:** within 6 hours of symptom onset, but there is no age limit. [Tintinalli p. 356]
 - **Fibrinolysis** is less effective in shock. Use it only if PCI is not available or transfer will be very long; do not let it delay PCI. [Tintinalli p. 356]
 # Step 7. Treat other causes
@@ -151,6 +151,7 @@ F: R1078 | Fig. 66.8
 - **Intra-aortic balloon pump:** inflates in diastole to raise coronary perfusion and deflates in systole to lower afterload. It adds about 0.5–1 L/min. [Rosen p. 929-930] Contraindicated in aortic regurgitation and dissection.
 - **Percutaneous ventricular assist devices:** Impella gives 2.5–5.5 L/min. [Rosen p. 930] TandemHeart also bypasses the left ventricle.
 - **Venoarterial ECMO:** supports both ventricles and oxygenation. [Rosen p. 929]
+- **Current guideline (ACC/AHA 2025):** in infarction with shock, do not use the balloon pump or venoarterial ECMO routinely, as they do not improve survival. A microaxial pump (Impella) is reasonable in selected patients with STEMI and severe shock. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Purpose:** bridge to recovery, surgery, durable device or transplant. [Tintinalli p. 356-357]
 # Disposition
 - **Admit** to cardiac intensive care or transfer to a cardiac centre, with a trained escort, monitor, defibrillator and running infusions.
@@ -166,7 +167,6 @@ Q: ABC, ECG and echocardiography together.
 Q: Small fluid bolus only if the lungs are clear.
 Q: Noradrenaline, then dobutamine.
 Q: PCI; mechanical support if refractory.
-F: T399 | FIGURE 50-1
 # Recognition
 - **Hypoperfusion:** cold clammy skin, confusion, low urine output, with systolic pressure usually <90 mm Hg. [Tintinalli p. 353]
 - **Cardiac signs:** crackles, raised neck veins, S3.
@@ -203,6 +203,7 @@ F: R1101 | Fig. 67.13
 - **Tamponade:** drainage. **Massive pulmonary embolism:** thrombolysis.
 # Step 7. Refractory shock
 - **Options:** intra-aortic balloon pump, percutaneous ventricular assist device, venoarterial ECMO. [Tintinalli p. 356]
+- **Current guideline (ACC/AHA 2025):** in infarction with shock, the balloon pump and ECMO are not for routine use; a microaxial pump (Impella) is reasonable in selected patients with STEMI. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Disposition
 - **Cardiac intensive care,** or early transfer to a centre with PCI and surgery, with infusions running. [Rosen p. 949]
 N: perfusion goals, tamponade and embolism line, monitoring steps: standard teaching
@@ -220,6 +221,7 @@ F: R1079 | Fig. 66.9
 - **Controller and batteries:** outside the body, worn by the patient. [Rosen p. 930]
 # Types
 - **Durable (implanted):** HeartMate II, HeartMate III, HeartWare. [Rosen p. 930]
+- **HeartWare** is not used for new implants now; its sale stopped in June 2021.
 - **Temporary (percutaneous):** Impella, TandemHeart. [Rosen p. 930]
 - **Flow:** older devices were pulsatile; present ones give continuous flow. [Rosen p. 930]
 # Role
@@ -229,6 +231,7 @@ F: R1079 | Fig. 66.9
 # In the emergency department
 - **Hum** of the pump on auscultation; pulse may be absent. [Rosen p. 930]
 - **Call the LVAD coordinator** early. [Tintinalli p. 382]
+N: HeartWare withdrawal: FDA and manufacturer notice, June 2021
 
 @@ 426 | 2
 S: An LVAD is indicated in severe left ventricular failure that does not respond to medical treatment, as a bridge to transplant, a bridge to recovery, or as permanent (destination) therapy. [Rosen p. 930] [Tintinalli p. 382]

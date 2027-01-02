@@ -213,6 +213,7 @@ F: T459 | FIGURE 59-2
 - **Early calls:** cardiothoracic and vascular surgery, anaesthesia, intensive care.
 - **Pain:** fentanyl 0.5–1 mcg/kg IV or morphine 0.1 mg/kg IV. [Rosen p. 997]
 - **Targets:** heart rate ≤60/min and systolic pressure 100 to 120 mm Hg, within the first hour. [Tintinalli p. 402]
+- **ACC/AHA 2022 target:** heart rate 60 to 80/min and systolic pressure below 120 mm Hg, or the lowest that keeps the organs perfused. [Guideline]
 - **Esmolol:** 0.5 mg/kg IV over 1 minute, then 50 μg/kg/min, up to 300 μg/kg/min. [Rosen p. 997]
 - **Labetalol instead:** 10–20 mg IV every 10 minutes, or 0.5-2 mg/min. [Rosen p. 997]
 - **If β-blockers are contraindicated:** diltiazem or verapamil. [Rosen p. 996]
@@ -310,6 +311,7 @@ Q: Never nitroprusside alone.
 # Initial care
 - **Monitor** in a resuscitation or intensive care area with an arterial line in an unaffected limb. [Rosen p. 996]
 - **Treat the arm with the higher pressure.** [Tintinalli p. 403]
+- **ACC/AHA 2022 target:** heart rate 60 to 80/min and systolic pressure below 120 mm Hg, or the lowest that keeps the organs perfused. [Guideline]
 - **Analgesia:** fentanyl 0.5–1 mcg/kg or morphine 0.1 mg/kg IV. It also reduces sympathetic drive. [Rosen p. 997]
 - **Call surgeons early** for every type.
 # Drugs
@@ -336,6 +338,7 @@ Q: Opioid for pain.
 # Goals in this patient (230/128 mm Hg)
 - **Heart rate:** ≤60/min. [Tintinalli p. 402]
 - **Systolic pressure:** 100 to 120 mm Hg, if brain and kidney perfusion allow. [Tintinalli p. 402]
+- **ACC/AHA 2022 target:** heart rate 60 to 80/min and systolic pressure below 120 mm Hg, or the lowest that keeps the organs perfused. [Guideline]
 - **Use the arm with the higher reading;** place an arterial line.
 # Drugs
 - **Opioid:** fentanyl or morphine IV. [Rosen p. 996-997]

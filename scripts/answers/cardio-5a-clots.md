@@ -102,6 +102,7 @@ F: T443 | TABLE 56-11
 # Use in practice
 - **Scores support clinical judgement** and are for stable patients only.
 - **Haemodynamic instability** is high-risk embolism whatever the score. Treat at once.
+- **Current guideline (AHA/ACC 2026):** five categories, A to E, combine symptoms, severity score, right ventricular tests and blood pressure. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Add troponin and echocardiography:** right ventricular strain places a normotensive patient in the intermediate-risk group. [Rosen p. 1036]
 N: seven items counted from the table; "stable patients only" is standard teaching
 
@@ -148,7 +149,7 @@ S: The newer oral anticoagulants act directly on one clotting factor. Apixaban a
 Q: Factor Xa: apixaban, rivaroxaban, edoxaban. Thrombin: dabigatran.
 Q: Apixaban 10 mg BD for 7 days, then 5 mg BD.
 Q: Rivaroxaban 15 mg BD for 21 days, then 20 mg daily.
-Q: Reversal: andexanet alfa or PCC; idarucizumab for dabigatran.
+Q: Reversal: prothrombin complex concentrate for factor Xa inhibitors; idarucizumab for dabigatran.
 # Drugs and doses
 - **Apixaban (factor Xa inhibitor):** 10 mg twice daily for 7 days, then 5 mg twice daily. [Tintinalli p. 397]
 - **Rivaroxaban (factor Xa inhibitor):** 15 mg twice daily for 21 days, then 20 mg once daily with food. [Tintinalli p. 397]
@@ -167,6 +168,7 @@ F: T1551 | TABLE 239-4
 - **Stop the drug;** give activated charcoal if taken within 2 hours. [Tintinalli p. 1506]
 - **Dabigatran:** idarucizumab 5 g IV. Haemodialysis is the alternative. [Tintinalli p. 1505]
 - **Rivaroxaban or apixaban:** andexanet alfa, or four-factor prothrombin complex concentrate 50 units/kg if it is not available. [Tintinalli p. 1505]
+- **Safety update (FDA 2025):** andexanet alfa was withdrawn in the USA because of clotting events, so use prothrombin complex concentrate. [Guideline]
 # Duration
 - **At least 3 months,** longer if the clot was unprovoked or the risk continues.
 N: edoxaban lead-in with heparin, cost, and duration wording are standard guideline content
@@ -186,11 +188,13 @@ Q: Low risk: apixaban or rivaroxaban, and early discharge.
 - **Intermediate risk (submassive):** stable, with right ventricular dysfunction or raised troponin. [Rosen p. 1036]
 - **Low risk:** stable with neither. [Rosen p. 1036]
 F: R1207 | TABLE 74.7
+- **Current guideline (AHA/ACC 2026):** five categories: A no symptoms, B low score, C raised score, D early circulatory failure, E persistent hypotension or arrest. Advanced treatment is reasonable in E1 and may be considered in D. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Anticoagulation
 - **Start at once,** before imaging if suspicion is high and bleeding risk is low. [Rosen p. 1037]
 - **Apixaban or rivaroxaban:** first line for most stable patients. [Rosen p. 1037]
 - **Enoxaparin** 1 mg/kg subcutaneously every 12 hours: preferred in pregnancy. [Tintinalli p. 397]
 - **Unfractionated heparin** 80 units/kg, then 18 units/kg/h: for severe renal failure or when reperfusion is planned. [Tintinalli p. 397]
+- **Current guideline (AHA/ACC 2026):** if an injection is needed, low-molecular-weight heparin is preferred to unfractionated heparin. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Reperfusion
 - **Systemic thrombolysis for high-risk embolism:** alteplase 100 mg IV over 2 hours. [Tintinalli p. 399]
 - **In cardiac arrest from embolism:** alteplase 50 mg bolus, and continue CPR for at least 60 minutes. [Rosen p. 1040]
@@ -247,6 +251,7 @@ F: T442 | TABLE 56-10
 # Complications and reversal
 - **Warfarin:** vitamin K with prothrombin complex concentrate or fresh frozen plasma. [Rosen p. 1029]
 - **Dabigatran:** idarucizumab. **Rivaroxaban and apixaban:** andexanet alfa. [Rosen p. 1029]
+- **Safety update (FDA 2025):** andexanet alfa was withdrawn in the USA because of clotting events, so use four-factor prothrombin complex concentrate. [Guideline]
 # Disposition
 - **Most patients go home** after the first dose, with advice on bleeding, on missed doses and on walking early. [Tintinalli p. 397]
 N: edoxaban dose, main place of warfarin, contraindication list, and duration are standard guideline content
@@ -298,6 +303,7 @@ F: R1196 | Fig. 74.3
 - **Also look for** clot in the right heart and for residual leg vein clot.
 - **High risk:** systolic pressure below 90 mm Hg for 15 minutes or need for vasopressors. [Rosen p. 1036]
 - **Intermediate risk:** normal pressure with right ventricular dysfunction or raised troponin. [Rosen p. 1036]
+- **Current guideline (AHA/ACC 2026):** categories A to E replace these groups; E means persistent hypotension or arrest, and D means early circulatory failure. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Anticoagulation
 - **Unfractionated heparin** 80 units/kg IV, then 18 units/kg/h. It is preferred if a procedure may be needed, as its effect wears off quickly. [Tintinalli p. 397]
 - **Change** to low-molecular-weight heparin or an oral anticoagulant once no intervention is planned. [Rosen p. 1039]

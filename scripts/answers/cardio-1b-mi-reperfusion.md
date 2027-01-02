@@ -47,18 +47,20 @@ S: Drugs in acute ST elevation infarction reduce platelet and clot formation, re
 Q: Everyone: aspirin, a P2Y12 inhibitor and an anticoagulant.
 Q: Fibrinolytic only if PCI cannot be done in time.
 Q: β-blocker, ACE inhibitor and statin: first 24 hours, by mouth.
-Q: Oxygen only below 94%.
+Q: Oxygen only if saturation is low (below 90% by the current rule).
 # Doses at a glance
 F: T389 | TABLE 49-8
 # 1. Antiplatelet drugs
 - **Aspirin:** 162–325 mg chewed at once, to all patients. [Tintinalli p. 344] It blocks thromboxane A2 for the life of the platelet and alone lowers mortality by 23%. [Tintinalli p. 346]
 - **Clopidogrel:** 600 mg, then 75 mg daily; no loading dose above 75 years with fibrinolysis. [Tintinalli p. 344]
+- **With fibrinolysis:** the clopidogrel loading dose is 300 mg up to 75 years of age.
 - **Ticagrelor:** 180 mg, then 90 mg twice a day. [Tintinalli p. 344]
 - **Prasugrel:** 60 mg at the time of PCI. [Tintinalli p. 344] Not after a stroke or TIA. [Tintinalli p. 346]
 - **Glycoprotein IIb/IIIa inhibitors** (eptifibatide, tirofiban): in the catheter laboratory, not routinely in the emergency department. [Tintinalli p. 347]
 # 2. Anticoagulants
 - **Unfractionated heparin:** 60 units/kg bolus (maximum 4000 units), then 12 units/kg/h (maximum 1000 units/h). Preferred for PCI. [Tintinalli p. 344]
 - **Enoxaparin:** 30 mg IV, then 1 mg/kg SC every 12 hours. [Tintinalli p. 344] Preferred with fibrinolysis. [Tintinalli p. 347]
+- **Enoxaparin above 75 years:** no IV bolus; 0.75 mg/kg SC every 12 hours.
 - **Fondaparinux:** 2.5 mg SC; not alone for PCI. [Tintinalli p. 344]
 - **Bivalirudin:** for patients with heparin-induced thrombocytopenia. [Rosen p. 884]
 - **Duration after fibrinolysis:** at least 48 hours. [Tintinalli p. 346] After successful PCI the anticoagulant is usually stopped.
@@ -75,6 +77,7 @@ F: T389 | TABLE 49-8
 - **Avoid nitrates** in hypotension, right ventricular infarction [Rosen p. 881] and after recent sildenafil or tadalafil. [Tintinalli p. 348]
 - **Morphine:** 2–5 mg IV, repeated for pain. [Tintinalli p. 344]
 - **Oxygen:** only if saturation is less than 94% or there is respiratory distress. [Rosen p. 880]
+- **Current guideline (ACC/AHA 2025):** give oxygen only when saturation is below 90%. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Avoid** NSAIDs, and calcium channel blockers except to control rate in atrial fibrillation. [Rosen p. 882]
 # 5. Drugs that improve survival
 - **β-blocker (metoprolol):** by mouth in the first 24 hours. Early IV use is discouraged, as it raises the risk of shock. [Rosen p. 881]
@@ -140,6 +143,7 @@ F: R1022 | Fig. 64.32
 - **Onset 2 to 3 hours:** fibrinolysis, or PCI if transfer takes no more than 60 to 120 minutes. [Rosen p. 887]
 - **Onset 3 to 12 hours:** PCI preferred if transfer takes no more than 120 minutes. [Rosen p. 887]
 - **This patient (1 hour):** fibrinolysis if PCI cannot be reached within 60 minutes.
+- **Current guideline (ACC/AHA 2025):** one limit for all patients within 12 hours of onset. Transfer for PCI if the expected time from first contact to PCI is 120 minutes or less; give fibrinolysis if it is more than 120 minutes. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Where PCI is preferred to fibrinolysis
 - **Cardiogenic shock:** fibrinolysis is not effective. [Rosen p. 887]
 - **Any contraindication to fibrinolysis.** [Rosen p. 887]
@@ -168,6 +172,7 @@ F: T391 | TABLE 49-10
 - **Intracranial or spinal surgery** within 2 months. [Rosen p. 886]
 # Relative contraindications
 - **Blood pressure:** above 180/100 mm Hg on arrival, or chronic severe poorly controlled hypertension. [Tintinalli p. 346]
+- **Current guideline (ACC/AHA 2025):** the limit is 180/110 mm Hg. It is a relative contraindication on arrival and an absolute one if it does not respond to treatment. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Brain:** ischaemic stroke more than 3 months ago, or other intracranial disease. [Tintinalli p. 346]
 - **Clotting:** anticoagulant use with INR above 2 to 3, or known bleeding tendency. [Tintinalli p. 346]
 - **Injury:** recent trauma in the past 2 weeks. [Tintinalli p. 346]
@@ -202,6 +207,7 @@ F: T389 | TABLE 49-8
 - **Aspirin:** 162–325 mg chewed. [Tintinalli p. 344]
 - **Clopidogrel:** 300 mg up to 75 years; 75 mg with no loading dose above 75 years.
 - **Enoxaparin:** 30 mg IV, then 1 mg/kg SC every 12 hours; [Tintinalli p. 344] or unfractionated heparin, for at least 48 hours. [Tintinalli p. 346]
+- **Above 75 years:** no IV bolus of enoxaparin; 0.75 mg/kg SC every 12 hours.
 # Monitoring during treatment
 - **Every 15 minutes:** pulse, BP, pain, conscious level and bleeding sites.
 - **Avoid** unnecessary needles, arterial puncture, central lines, nasogastric tube and nasal intubation. [Tintinalli p. 1512]
@@ -219,7 +225,7 @@ F: T389 | TABLE 49-8
 - **Rescue PCI:** for continued pain or ST elevation, shock, severe heart failure or unstable ventricular arrhythmia. [Tintinalli p. 346]
 - **Do not repeat** fibrinolysis. [Rosen p. 886]
 - **Successful lysis:** transfer for angiography within 24 hours. [Rosen p. 887]
-- **High-risk patients:** PCI within 6 hours of thrombolysis reduced death and reinfarction compared with standard care. [Tintinalli p. 346]
+- **High-risk patients:** PCI within 6 hours of thrombolysis reduced the combined outcome of death, reinfarction, recurrent ischaemia, heart failure and shock. [Tintinalli p. 346]
 - **Transfer early:** arrange it when the drug is given; do not wait to see whether it has worked.
 # Complications
 - **Intracranial haemorrhage:** 0.5% to 1.0%; usually causes death or severe disability. [Tintinalli p. 346]
@@ -228,7 +234,7 @@ F: T389 | TABLE 49-8
 - **Reocclusion:** new pain and ST elevation after early success; needs urgent angiography.
 - **Severe bleeding:** stop the drug, antiplatelets and heparin; give protamine, blood, fibrinogen or plasma, and tranexamic acid. [Tintinalli p. 1512]
 # Conclusion
-- **This patient:** if the ECG shows ST elevation and no contraindication is found, and PCI is more than 60 minutes away, give tenecteplase at once and arrange transfer.
+- **This patient:** if the ECG shows ST elevation and no contraindication is found, and PCI cannot be done in time (older limit 60 minutes, current limit 120 minutes), give tenecteplase at once and arrange transfer.
 N: assessment list, success criteria, clopidogrel 300 mg with lysis, 15-minute observations and weighing of risks are general teaching/guideline
 
 @@ 364 | 20
@@ -244,6 +250,7 @@ F: T388 | FIGURE 49-12
 - **ABC,** vital signs, two IV lines.
 - **12-lead ECG** read within 10 minutes of arrival. [Tintinalli p. 336]
 - **Oxygen** only if saturation is less than 94%. [Rosen p. 880]
+- **Current guideline (ACC/AHA 2025):** give oxygen only when saturation is below 90%. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Aspirin** 324 mg chewed at once, unless dissection, bleeding or true allergy. [Rosen p. 882]
 - **Call for help** and give early notice to the PCI centre.
 - **One nurse** draws blood and prepares drugs while the doctor takes the history, so that steps run together.
@@ -273,6 +280,7 @@ F: T376 | TABLE 48-4
 - **Onset 3 to 12 hours:** PCI if transfer is no more than 120 minutes. [Rosen p. 887]
 - **Transfer without fibrinolysis, whatever the distance:** cardiogenic shock, contraindication to fibrinolysis, or doubtful diagnosis. [Rosen p. 887]
 - **Do not** transfer a patient fit for fibrinolysis if PCI will be delayed beyond 120 minutes. [Rosen p. 879-880]
+- **Current guideline (ACC/AHA 2025):** one limit for all patients within 12 hours of onset. Transfer if the expected time from first contact to PCI is 120 minutes or less; give fibrinolysis if it is more than 120 minutes. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Why time matters:** each further 30 minutes of delay to PCI raises the 12-month risk of death by 7.5%. [Rosen p. 879]
 - **Real transfer time** includes finding an ambulance, traffic and opening the laboratory. If in doubt, give fibrinolysis.
 - **Facilitated PCI** (fibrinolysis followed at once by planned PCI) is not recommended. [Rosen p. 887]
@@ -280,6 +288,7 @@ F: T376 | TABLE 48-4
 F: T391 | TABLE 49-10
 - **Absolute:** earlier brain haemorrhage, brain tumour or vascular malformation, ischaemic stroke within 3 months, active internal bleeding, suspected dissection or pericarditis. [Tintinalli p. 346]
 - **Relative:** BP above 180/100 mm Hg, older stroke, anticoagulants, recent surgery or trauma, prolonged CPR, pregnancy, peptic ulcer. [Tintinalli p. 346]
+- **Current guideline (ACC/AHA 2025):** the BP limit is 180/110 mm Hg, and it is absolute if it does not respond to treatment. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Lower a high BP first** with nitrate and pain relief.
 - **Consent:** explain benefit and the risk of brain haemorrhage.
 # Step 7. Give fibrinolysis within 30 minutes of arrival
@@ -293,7 +302,7 @@ F: T389 | TABLE 49-8
 - **Keep the drug and checklist** in the emergency department. [Rosen p. 879]
 # Step 8. Drugs with reperfusion
 - **Clopidogrel:** 300 mg with fibrinolysis; 75 mg only if above 75 years. Use ticagrelor or 600 mg clopidogrel if going for primary PCI.
-- **Enoxaparin:** 30 mg IV, then 1 mg/kg SC every 12 hours. [Tintinalli p. 344] No IV bolus above 75 years.
+- **Enoxaparin:** 30 mg IV, then 1 mg/kg SC every 12 hours. [Tintinalli p. 344] Above 75 years: no IV bolus and 0.75 mg/kg SC every 12 hours.
 - **Or unfractionated heparin:** 60 units/kg (maximum 4000 units), then 12 units/kg/h (maximum 1000 units/h). [Tintinalli p. 344]
 - **Duration:** anticoagulate for at least 48 hours. [Tintinalli p. 346]
 # Step 9. Relief of pain and ischaemia
@@ -340,7 +349,7 @@ F: T395 | TABLE 49-12
 - **Training and audit** of door-to-needle time.
 # Plan for this patient
 - **Tell the patient and family** the diagnosis, the reason for the clot-dissolving drug and the plan for transfer.
-- **One hour from onset, ST elevation, no contraindication, PCI more than 60 minutes away:** tenecteplase within 30 minutes of arrival, aspirin, clopidogrel and enoxaparin, then transfer to a PCI centre at once.
+- **One hour from onset, ST elevation, no contraindication, PCI not possible in time (older limit 60 minutes, current limit 120 minutes):** tenecteplase within 30 minutes of arrival, aspirin, clopidogrel and enoxaparin, then transfer to a PCI centre at once.
 N: assessment, clopidogrel 300 mg and enoxaparin age rule with lysis, success criteria, transfer and arrhythmia details are general teaching/guideline
 
 @@ 376 | 7
@@ -355,6 +364,7 @@ Q: Tests: ECG, troponin, echo, angiography.
 - **Type 2:** imbalance of oxygen supply and demand, as in spasm, anaemia or hypotension. [Rosen p. 851]
 - **Type 3:** sudden cardiac death before markers are measured. [Rosen p. 851]
 - **Type 4:** related to PCI or stent thrombosis. **Type 5:** related to bypass surgery. [Rosen p. 851]
+- **Current guideline (ESC/ACC/AHA/WHF 2026):** the fifth universal definition replaces the five numbered types with three. Primary: acute coronary disease such as plaque rupture, dissection, spasm or embolism. Secondary: supply-demand imbalance from another acute illness. Procedure-related: within 30 days of a cardiac procedure. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **By ECG:** STEMI or NSTEMI. [Rosen p. 851]
 # Anatomical distribution
 F: T380 | FIGURE 49-1
