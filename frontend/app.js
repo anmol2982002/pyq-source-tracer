@@ -346,6 +346,8 @@ function renderTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   const el = $('#themeIcon');
   if (el) el.innerHTML = icon(state.theme === 'day' ? 'moon' : 'sun');
+  const bar = $('#themeColor');
+  if (bar) bar.content = state.theme === 'day' ? '#F5F3EE' : '#0D1312';
 }
 function toggleTheme() {
   document.documentElement.classList.add('theme-switching');
@@ -4007,15 +4009,15 @@ function renderAuthGate() {
   if (!locked) return;
   modal.innerHTML = `
     <div class="auth-card">
-      <div class="auth-badge">${icon('lock')}</div>
+      <img class="auth-logo" src="/static/logo.svg?v=1" width="64" height="64" alt="">
       <h2>Golden Hour</h2>
-      <p>Enter the shared study passcode to browse textbooks, visual flowcharts, and curated exam notes.</p>
+      <p>Past questions, model answers, viva and chapter notes for emergency medicine exams.</p>
       <form id="authUnlockForm" class="auth-form">
-        <input id="passcodeInput" class="edit-input" type="password" autocomplete="current-password" placeholder="Enter workspace passcode…" ${state.auth.busy ? 'disabled' : ''} required>
+        <input id="passcodeInput" class="edit-input" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" ${state.auth.busy ? 'disabled' : ''} required>
         ${state.auth.error ? `<div class="auth-error">${icon('alert')}<span>${esc(state.auth.error)}</span></div>` : ''}
-        <button class="btn btn-primary" type="submit" ${state.auth.busy ? 'disabled' : ''}>${state.auth.busy ? 'Checking…' : 'Unlock Workspace'}</button>
+        <button class="btn btn-primary" type="submit" ${state.auth.busy ? 'disabled' : ''}>${state.auth.busy ? 'Checking…' : 'Start studying'}</button>
       </form>
-      <div class="auth-note">Editors can study, view textbook highlights, and curate AI answers &amp; sources permanently.</div>
+      <div class="auth-note">Use the study passcode shared with you.</div>
     </div>
   `;
   setTimeout(() => {
