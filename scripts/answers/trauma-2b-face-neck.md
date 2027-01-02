@@ -133,7 +133,7 @@ F: T1765 | FIGURE 259-13
 - **Palpation:** step at the orbital rim, crepitus, and tenderness of the arch felt inside the mouth beside the upper molars. [Tintinalli p. 1715]
 # Investigations
 - **CT face** is needed to define the injury. [Tintinalli p. 1720]
-- **Waters' view** if suspicion is low or CT is not available. [Tintinalli p. 1717]
+- **Waters' view** is the single most useful plain film if CT is not available. [Tintinalli p. 1717] It is not needed if suspicion is low and the patient is having a CT head.
 - **Eye examination:** acuity, pupils, movement and pressure, after globe rupture is excluded.
 - **CT head and cervical spine** in high-energy injury. [Tintinalli p. 1717]
 # Treatment
@@ -254,7 +254,7 @@ Q: Unstable or hard signs = theatre.
 Q: Soft signs = CT angiography.
 Q: Do not probe, clamp blindly or remove an object.
 # Immediate care of this patient
-- **Airway:** suction, oxygen and early intubation by the most experienced person. [Tintinalli p. 1722]
+- **Airway:** intubate early, before swelling distorts the neck. [Tintinalli p. 1722] Give oxygen and suction, and use the most experienced person.
 - **Backup:** cricothyrotomy set open. If the larynx is open, pass the tube through the wound. [Tintinalli p. 1723]
 - **Breathing:** look for haemothorax or pneumothorax, present in up to 20%. [Tintinalli p. 1723]
 - **Bleeding:** direct pressure. If it fails, pass a Foley catheter into the track and inflate the balloon. [Tintinalli p. 1723-1724]
@@ -265,7 +265,7 @@ Q: Do not probe, clamp blindly or remove an object.
 # The protocol
 F: T1771 | FIGURE 260-4
 # Step 1: Is the platysma breached?
-- **No:** clean, close and observe. **Yes:** possible deep injury. [Tintinalli p. 1722]
+- **No:** clean, close and observe. **Yes:** possible deep injury. [Tintinalli p. 1726]
 # Step 2: Is the patient unstable or are there hard signs?
 - **Vascular:** uncontrolled bleeding, shock, expanding or pulsatile haematoma, pulse deficit, bruit or thrill, stroke. [Rosen p. 370]
 - **Airway and digestive:** stridor, airway distress, air bubbling through the wound. [Rosen p. 370]

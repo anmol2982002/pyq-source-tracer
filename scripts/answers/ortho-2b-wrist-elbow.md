@@ -35,7 +35,7 @@ F: T1815 | TABLE 267-2
 # Assessment and initial care
 - **Examine** the joint above and below, and the pulse, nerves and skin.
 - **Radiographs:** two views at right angles of the tender area; scaphoid views if the snuffbox is tender.
-- **Normal radiograph but tender scaphoid:** thumb spica splint and repeat review.
+- **Normal radiograph but tender scaphoid:** thumb spica splint, and early MRI or repeat review.
 - **Treat:** analgesia, splint, elevation, early reduction if circulation or nerve is threatened, and referral.
 N: region table, clinical signs and care lines: standard teaching with Tintinalli ch. 267, 269-271
 
@@ -177,7 +177,7 @@ F: T1858 | FIGURE 270-6
 - **Splint** before radiographs, elevate, remove rings, and keep fasting if reduction is likely.
 - **Buckle fracture:** removable wrist splint for about 3 weeks.
 - **Displaced wrist or forearm fracture:** closed reduction under procedural sedation, then splint.
-- **Supracondylar type I:** posterior long-arm splint at 90°, with review in 2–7 days. [Tintinalli p. 910]
+- **Supracondylar type I:** posterior long-arm splint at 90°, [Tintinalli p. 910] with review in 1–2 days. [Rosen p. 532]
 - **Supracondylar type II and III:** urgent orthopaedic reduction and pinning. [Tintinalli p. 910]
 - **Cold, pulseless hand or open fracture:** immediate orthopaedic call; IV antibiotic and tetanus cover for an open wound.
 - **Recheck** pulse and nerves after every splint.

@@ -340,7 +340,7 @@ N: subscapular nerves, anterior restraint, massive tear: standard anatomy
 S: Randomisation means that each patient is put into a study group by chance. It balances known and unknown factors between the groups, and so prevents selection bias.
 Q: Simple, block, stratified, cluster, adaptive.
 Q: Conceal the allocation until the patient is enrolled.
-Q: Coin, odd-even date and bed number are weak or wrong methods.
+Q: Alternate patients, odd-even date and bed number are not random.
 # Purpose
 - **Similar groups:** any difference in outcome is then due to the treatment.
 - **No choice** by the patient or the investigator.

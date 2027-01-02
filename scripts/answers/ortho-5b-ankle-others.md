@@ -178,7 +178,7 @@ F: T1943 | FIGURE 281-8
 # Management
 - **Non-septic:** rest, avoid the cause, ice, compression and NSAID. Treat gout or arthritis. [Rosen p. 1394]
 - **Steroid with local anaesthetic** for deep bursae such as trochanteric and anserine, once infection is excluded. [Rosen p. 1395]
-- **Septic:** drain by needle and give antibiotic against staphylococci and streptococci, orally for up to 14 days. [Rosen p. 1394]
+- **Septic:** drain by needle and give an oral antibiotic for up to 14 days: dicloxacillin 500 mg four times daily, or clindamycin 300 mg four times daily if allergic to penicillin. Trimethoprim-sulfamethoxazole, one or two double-strength tablets twice daily, covers resistant staphylococci. [Rosen p. 1394]
 - **Admit for IV antibiotic** if systemically ill, immunocompromised or diabetic. [Rosen p. 1395]
 - **Incision or bursectomy** for severe, recurrent or resistant cases. [Rosen p. 1394]
 
@@ -216,6 +216,7 @@ Q: Sudden onset = basilar occlusion until excluded.
 # Immediate decisions
 - **Call** the stroke team, neurosurgery and intensive care.
 - **Ischaemic stroke in time:** alteplase 0.9 mg/kg, maximum 90 mg, [Rosen p. 120] with blood pressure at or below 185/110 mm Hg. [Tintinalli p. 1128]
+- **Current guideline (AHA/ASA 2026):** tenecteplase 0.25 mg/kg IV as a single dose, maximum 25 mg, is equally accepted within 4.5 hours. Thrombectomy is recommended within 24 hours for basilar occlusion with an NIHSS score of 10 or more. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Basilar occlusion:** urgent discussion for thrombectomy.
 - **Haemorrhage:** reverse anticoagulant and control blood pressure.
 - **Communicate:** explain everything to the patient and family, and treat pain and fear.

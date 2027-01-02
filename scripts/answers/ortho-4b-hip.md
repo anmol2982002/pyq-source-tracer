@@ -176,7 +176,7 @@ F: T1890 | FIGURE 273-5
 F: T1888 | TABLE 273-2
 - **Early:** blood loss, venous thrombosis, pulmonary embolism, pneumonia, delirium and pressure sores.
 - **Late:** avascular necrosis, non-union, implant failure and loss of independence.
-- **Death:** one in five dies in the first year, mostly from complications of immobility. [Rosen p. 581]
+- **Death:** one in five [Rosen p. 581] to one in four [Tintinalli p. 1842] die in the first year, mostly from complications of immobility.
 # Prevention
 - **Bisphosphonate,** [Rosen p. 591] vitamin D, and a falls assessment.
 N: cause of fall work-up, pre-op tests, pressure care, general complications: standard teaching
@@ -214,10 +214,10 @@ F: T1889 | FIGURE 273-4
 # Surgery
 - **Timing:** within 24–48 hours, after resuscitation. [Rosen p. 591]
 - **Femoral neck:** screws in the young; arthroplasty for displaced fracture in the elderly. [Tintinalli p. 1844]
-- **Intertrochanteric:** sliding screw. **Subtrochanteric:** nail or plate. [Tintinalli p. 1845]
+- **Intertrochanteric:** sliding screw. **Subtrochanteric:** nail. [Tintinalli p. 1845]
 - **Non-operative care** only in a non-walking or dying patient with good pain control. [Tintinalli p. 1845]
 # Outcome and complications
-- **One-year mortality:** nearly 25%. Four in ten do not regain their walking ability by 6 months. [Tintinalli p. 1842]
+- **One-year mortality:** one in five [Rosen p. 581] to one in four. Four in ten do not regain their walking ability by 6 months. [Tintinalli p. 1842]
 - **Avascular necrosis, non-union, infection, pulmonary embolism, pneumonia and pressure sores.**
 - **Prevention:** early walking, physiotherapy, bisphosphonate, vitamin D and a home safety review.
 # Disposition
@@ -371,7 +371,7 @@ Q: Venous thromboembolism and infection in all.
 # After surgery
 - **Infection, implant failure and dislocation** of the prosthesis. [Rosen p. 591]
 # Outcome
-- **Death:** nearly 25% within 12 months. **Independence:** four in ten do not regain previous walking by 6 months. [Tintinalli p. 1842]
+- **Death:** one in five [Rosen p. 581] to one in four within 12 months. **Independence:** four in ten do not regain previous walking by 6 months. [Tintinalli p. 1842]
 # Prevention
 - **Early surgery, early walking, anticoagulant and antibiotic cover.** [Rosen p. 590]
 N: immobility list: standard teaching
@@ -409,10 +409,10 @@ F: T1891 | FIGURE 273-7
 - **Acetabular fracture:** admit; orthopaedic fixation if unstable or displaced. [Tintinalli p. 1840]
 - **Femoral shaft fracture:** traction splint if there is no hip, knee or nerve injury; then nailing. [Tintinalli p. 1846]
 - **Patellar fracture:** knee immobiliser if not displaced; surgery if displaced or open.
-- **Posterior cruciate injury:** knee immobiliser, ice, crutches and orthopaedic review.
+- **Posterior cruciate injury:** hinged knee brace, ice, crutches and orthopaedic review. [Rosen p. 614]
 - **Knee dislocation:** reduce at once, and image the popliteal artery.
 - **Thromboprophylaxis and physiotherapy** once stable.
-- **Open wound:** antibiotic, tetanus cover and washout.
+- **Open wound:** antibiotic, tetanus cover, and washout in theatre.
 # Complications of a missed injury
 - **Avascular necrosis, sciatic palsy, arthritis, unstable knee and limb loss.**
 # Disposition

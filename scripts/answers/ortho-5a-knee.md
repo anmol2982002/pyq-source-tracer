@@ -112,6 +112,7 @@ F: R715 | Fig. 48.5
 - **Normal pulse** does not exclude injury; an intimal tear may clot later. [Rosen p. 608]
 - **Ankle–brachial index** is measured in all. Below 0.9, do CT angiography. If 0.9 or more with normal pulses, observe for 24 hours. [Tintinalli p. 1857]
 - **Time limit:** restore flow within 8 hours to avoid amputation. [Tintinalli p. 1851]
+- **Current guideline (BOA 2026):** there is no safe ischaemic time; start revascularisation within 1 hour of arrival in hospital. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Nerve injury
 - **Common peroneal nerve:** injured in posterolateral dislocation [Rosen p. 608] and fibular head fracture. Foot drop, and numb first web space. [Tintinalli p. 1851]
 - **Tibial nerve:** less common. Loss of sole sensation and plantar flexion. [Rosen p. 608]

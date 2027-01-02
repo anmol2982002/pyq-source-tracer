@@ -36,6 +36,10 @@ F: R360 | Fig. 32.5
 - **Pregnancy** beyond 20 weeks. [Rosen p. 291]
 - **Judgement** of the ambulance crew. [Rosen p. 291]
 - **Any one present:** contact medical control and consider a trauma centre.
+# Current revision
+- **Current guideline (National Field Triage Guideline 2021):** the four steps are replaced by two groups. This differs from older textbook teaching; follow the current rule. [Guideline]
+- **Red (high risk):** injury pattern, motor GCS below 6, oxygen saturation below 90%, systolic below 90 mmHg (below 110 from 65 years), or pulse higher than systolic pressure. Go to the highest-level trauma centre.
+- **Yellow (moderate risk):** mechanism and crew judgement, such as a fall of more than 10 feet at any age. Go to a trauma centre.
 # On the way
 - **Short scene time:** airway, bleeding control, splints and early warning to the hospital.
 - **Transport:** by air if the road journey is long. If the airway cannot be held, stop at the nearest hospital first.
@@ -104,14 +108,14 @@ F: T765 | FIGURE 114-3
 N: No marks in the paper; written as 5. Clinical list, humerus/sternum line, hand safety and 24 hours standard, uncited.
 
 @@ 1860 | 2
-S: Intraosseous access is indicated when a vein is needed urgently and other routes are difficult, high risk or too slow. It applies to children and adults. [Tintinalli p. 719] [Rosen p. 40]
+S: Intraosseous access is indicated when a vein is needed urgently and other routes are difficult, high risk or too slow. It applies to children and adults. [Tintinalli p. 719] [Rosen p. 39]
 Q: Emergency plus no quick vein.
 Q: First choice in a child in arrest.
 # General rule
 - **Time limit:** use it if a peripheral vein is not obtained within about 60 to 90 seconds, or after two attempts.
 # Specific indications
 - **Cardiac arrest,** or near arrest, mainly in children. [Rosen p. 2035]
-- **Shock of any cause** with collapsed veins: bleeding, sepsis or anaphylaxis. [Rosen p. 40]
+- **Shock of any cause** with collapsed veins: bleeding, sepsis or anaphylaxis. [Rosen p. 39]
 - **Severe dehydration** in a child. [Rosen p. 2167]
 - **Major trauma or burns** with no usable vein.
 - **Status epilepticus** when IV drugs are needed.

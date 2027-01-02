@@ -188,7 +188,7 @@ F: T357 | FIGURE 45-7
 - **Use:** wood, plastic, spines and thorns, with fewer false positives than ultrasound. It shows nearby tendons and nerves well. [Tintinalli p. 312]
 - **Contraindicated** with metal or gravel. [Tintinalli p. 312]
 # Fluoroscopy
-- **Use:** finds radiopaque objects as small as 3 mm and guides removal in real time. It works best in the limbs. [Tintinalli p. 312]
+- **Use:** finds radiopaque objects as small as 3 mm and guides removal in real time. It works best in the limbs. [Tintinalli p. 312-314]
 
 @@ 1929 | 3
 S: The age of a lacerated wound is estimated from its stage of healing: fresh bleeding, then swelling and scab, then granulation tissue, then scar. The result is a range and not an exact time.

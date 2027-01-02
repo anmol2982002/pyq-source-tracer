@@ -150,7 +150,7 @@ F: R465 | Fig. 37.7
 # Clinical features
 - **Visible wound** with a sucking sound or bubbling.
 - **Respiratory distress,** tachypnoea and cyanosis.
-- **Reduced breath sounds** and poor chest movement on that side. [Tintinalli p. 1735]
+- **Reduced breath sounds** and poor chest movement on that side.
 - **Surgical emphysema** around the wound.
 - **Diagnosis is clinical,** in the primary survey. Ultrasound and a film come after treatment.
 # Management
@@ -377,6 +377,7 @@ F: R466 | BOX 37.2
 - **Consent** if possible, with explanation.
 - **Equipment:** sterile pack, scalpel, large curved clamp, tube, underwater seal, strong suture and dressing.
 - **Tube size:** large, 36F to 40F, if blood is likely; 16F to 32F in children. [Rosen p. 382] Studies show no clear difference in drainage between small and large tubes. [Tintinalli p. 1741]
+- **Current guideline (EAST 2021):** a pigtail catheter of 14F or less may be used for haemothorax in a stable patient. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Antibiotic:** cefazolin 1 to 2 g IV before, or within 1 hour of, insertion in multisystem trauma or haemothorax. [Rosen p. 383]
 - **Position:** supine or semi-sitting, with the arm above the head.
 - **Analgesia:** IV opioid or ketamine, and lidocaine to skin, muscle, rib periosteum and pleura.

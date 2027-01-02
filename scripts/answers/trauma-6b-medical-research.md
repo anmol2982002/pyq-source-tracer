@@ -95,6 +95,8 @@ Q: Airflow stage (FEV1) grades the chronic disease, not the attack.
 - **Mild:** symptoms are worse, but only short-acting bronchodilators are needed.
 - **Moderate:** needs antibiotics or oral steroids. [Rosen p. 810]
 - **Severe:** needs an emergency visit or admission. [Rosen p. 810]
+- **Current guideline (GOLD, 2023 onwards):** grade by findings, not by treatment. This differs from older textbook teaching; follow the current rule. [Guideline]
+- **Moderate:** three or more of breathlessness 5/10 or more, breathing rate 24 or more, heart rate 95 or more, saturation below 92%, C-reactive protein 10 mg/L or more. **Mild:** fewer. **Severe:** PaCO2 above 45 mm Hg with pH below 7.35.
 # By respiratory failure (most useful in the ED)
 F: R944 | BOX 60.1
 - **Feature |** No respiratory failure | Acute respiratory failure | Severe respiratory failure
@@ -113,7 +115,7 @@ F: R944 | BOX 60.1
 - **No failure:** bronchodilator and steroid, and often home.
 - **Acute failure:** controlled oxygen to 88% to 92%. [Tintinalli p. 469] Non-invasive ventilation if pH is 7.35 or less. [Rosen p. 812]
 - **Severe failure:** intensive care, and intubation if non-invasive ventilation fails. [Rosen p. 812]
-N: Anthonisen types, danger signs, and the bronchodilator wording for mild attacks are standard teaching. The question follows an earlier part on how a patient with a COPD exacerbation presents.
+N: GOLD severity limits (Rome proposal), Anthonisen types, danger signs, and the bronchodilator wording for mild attacks are standard teaching. The question follows an earlier part on how a patient with a COPD exacerbation presents.
 
 @@ 528 | 20
 S: Hypoxaemia is an abnormally low oxygen tension in arterial blood, defined as PaO2 below 60 mm Hg. Hypoxia is too little oxygen in the tissues. Hypoxaemia has five mechanisms, and treatment is oxygen plus correction of the cause. [Tintinalli p. 426]
@@ -141,7 +143,7 @@ F: R136 | Fig. 10.1
 - **Quick form at sea level:** 145 – PaCO2 – PaO2. [Tintinalli p. 426]
 - **Normal:** <10 mm Hg in the young, and it increases with age. [Tintinalli p. 426]
 - **Use:** a normal gradient means healthy lungs with too little air or oxygen reaching them. A raised gradient means lung, vessel or heart disease.
-- **Worked example:** PaCO2 40 and PaO2 60 mm Hg on room air. Gradient = 145 – 40 – 60 = 45 mm Hg, which is raised.
+- **Worked example:** PaCO2 40 and PaO2 60 mm Hg on room air. Gradient = 145 – 40 – 60 = 45 mm Hg by the quick form, or about 40 mm Hg by the full equation. Both are raised.
 # Pathophysiology: the five mechanisms
 - **Mechanism |** PaCO2 | A–a gradient | Effect of oxygen
 - **Hypoventilation |** High | Normal | Improves

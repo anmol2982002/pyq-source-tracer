@@ -1,6 +1,6 @@
 <!-- Trauma chapter: trauma in pregnancy -->
 @@ 89,1365 | 5
-S: Placental abruption is separation of the placenta from the uterine wall, and it is the leading cause of fetal death after blunt trauma. [Rosen p. 2311] Rupture of the amniotic membranes shows as a watery vaginal leak. Both can follow a minor injury. [Tintinalli p. 1681]
+S: Placental abruption is separation of the placenta from the uterine wall, and it is the leading cause of fetal death after blunt trauma. [Rosen p. 2311] Rupture of the amniotic membranes shows as a watery vaginal leak. Both can follow a minor injury. [Tintinalli p. 1681-1682]
 Q: Abruption: pain, tender uterus, vaginal bleeding, contractions, fetal distress.
 Q: Bleeding may be absent.
 Q: Ultrasound misses most abruptions; cardiotocography is the key test.

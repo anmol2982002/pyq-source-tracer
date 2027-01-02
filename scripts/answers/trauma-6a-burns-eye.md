@@ -194,6 +194,7 @@ F: T1430 | FIGURE 217-2
 # Uses
 - **Fluid need:** resuscitate when the burn exceeds 20% in an adult. The Parkland formula uses 4 mL/kg for each percent burned. [Rosen p. 714]
 - **Example:** a 70 kg adult with both arms and the front of the trunk burned has a 36% burn. Parkland volume = 4 × 70 × 36 = 10,080 mL in 24 hours, half of it in the first 8 hours from the burn.
+- **Current guideline (American Burn Association 2023):** start at 2 mL/kg for each percent burned in an adult, and adjust to a urine output of 0.5 mL/kg/h. The same patient then starts on 5,040 mL in 24 hours. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Referral:** partial thickness burns above 10% need a burn centre. [Rosen p. 717]
 - **Outcome:** mortality rises with size. [Rosen p. 709]
 # Rules for counting

@@ -165,8 +165,8 @@ Q: Vaccinate after splenectomy.
 - **Grade I:** subcapsular haematoma under 10% of the surface, or a tear less than 1 cm deep.
 - **Grade II:** subcapsular haematoma 10 to 50%, haematoma in the pulp under 5 cm, or a tear 1 to 3 cm deep.
 - **Grade III:** subcapsular haematoma over 50% or ruptured, pulp haematoma of 5 cm or more, or a tear over 3 cm deep.
-- **Grade IV:** tear of segmental or hilar vessels with more than 25% of the spleen losing its blood supply, or bleeding held within the capsule.
-- **Grade V:** shattered spleen, or hilar injury that removes the whole blood supply.
+- **Grade IV:** tear of segmental or hilar vessels with more than 25% of the spleen losing its blood supply, a false aneurysm or fistula, or active bleeding held within the capsule.
+- **Grade V:** shattered spleen, hilar injury that removes the whole blood supply, or active bleeding beyond the capsule into the peritoneum.
 F: R490 | Fig. 38.3
 # Investigations
 - **FAST** finds free fluid but is a poor test for the organ injury itself. [Rosen p. 401]
@@ -271,6 +271,7 @@ Q: It only buys time.
 - **Traumatic arrest** from presumed bleeding below the diaphragm, in place of thoracotomy. [Tintinalli p. 1672] [Rosen p. 410]
 - **Non-trauma:** postpartum haemorrhage, upper gastrointestinal bleeding, pelvic surgery and ruptured aneurysm. [Tintinalli p. 1672]
 - **Avoid** if aortic injury or major bleeding in the chest is suspected. Do a chest film first. [Tintinalli p. 1672]
+- **Caution:** in a UK randomised trial (2023), deaths at 90 days were 54% with REBOA and 42% with standard care alone. Use it only in an expert centre with immediate surgery.
 # Zones of the aorta
 F: T1717 | FIGURE 1
 - **Zone I:** descending thoracic aorta, for abdominal bleeding.
@@ -294,7 +295,7 @@ F: T1717 | FIGURE 2
 - **Balloon:** wrong position, rupture of the balloon or aorta.
 - **On deflation:** sudden hypotension, acidosis and high potassium from reperfusion.
 - **Above the balloon:** high pressure may worsen bleeding in the brain or chest.
-N: Time limits, end-point of inflation, deflation and the last three complication lines are not in the books; standard REBOA guidance, uncited.
+N: Time limits, end-point of inflation, deflation and the last three complication lines are not in the books; standard REBOA guidance, uncited. Trial line: UK-REBOA, JAMA 2023, PMC10570916.
 
 @@ 1021 | 5
 S: REBOA (resuscitative endovascular balloon occlusion of the aorta) places an inflated balloon in the aorta through the common femoral artery. It controls bleeding below the diaphragm for a short time until surgery or embolisation. [Tintinalli p. 1672]
@@ -311,6 +312,7 @@ Q: Go straight to theatre after inflation.
 - **Traumatic cardiac arrest** from presumed bleeding below the diaphragm. [Tintinalli p. 1672]
 - **Other causes:** postpartum haemorrhage, upper gastrointestinal bleeding, pelvic surgery and ruptured aortic aneurysm. [Tintinalli p. 1672]
 - **Not suitable:** suspected aortic injury or bleeding above the diaphragm.
+- **Evidence:** in a UK randomised trial (2023), deaths at 90 days were 54% with REBOA and 42% with standard care alone. It is not routine care.
 # Choosing the zone
 F: T1717 | FIGURE 1
 - **Zone 1,** above the coeliac artery, for bleeding between the diaphragm and the renal arteries. [Tintinalli p. 1672]
@@ -331,4 +333,4 @@ F: T1717 | FIGURE 2
 - **Trained team only,** within a hospital protocol. [Rosen p. 410]
 - **Shortest possible time:** usually under 30 minutes in zone 1 and 60 minutes in zone 3.
 - **Watch for** kidney injury, bowel ischaemia and leg ischaemia. [Rosen p. 410]
-N: Inflation end-point, time limits, deflation care and arm arterial line are standard, uncited.
+N: Trial line: UK-REBOA, JAMA 2023, PMC10570916. Inflation end-point, time limits, deflation care and arm arterial line are standard, uncited.

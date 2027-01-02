@@ -61,7 +61,7 @@ F: R811 | Fig. 53.4
 # Investigations
 F: T1405 | TABLE 212-3
 - **20-minute whole blood clotting test:** put 2 mL of venous blood in a new, clean, dry glass tube. Leave it undisturbed for 20 minutes, then tip once. Liquid blood means a clotting disorder, as in viper bite.
-- **Repeat the test:** every 30 minutes for 3 hours and then hourly if normal; every 6 hours after antivenom.
+- **Repeat the test:** if normal, every hour for 3 hours and then every 6 hours up to 24 hours; also 6 hours after antivenom.
 - **Blood:** blood count with platelets, prothrombin time, fibrinogen, creatinine, electrolytes, creatine kinase and blood group. [Rosen p. 695]
 - **Repeat** clotting tests at 4 to 6 hours. [Rosen p. 695]
 - **Urine:** blood, protein, myoglobin and hourly volume.
@@ -91,17 +91,17 @@ F: T1405 | TABLE 212-3
 - **First dose:** 10 vials IV, in the same dose for a child, an adult and a pregnant woman.
 - **Same dose in children:** a child receives more venom for body weight. [Rosen p. 697]
 - **No skin test:** it is not recommended. [Tintinalli p. 1362]
-- **Dilute and infuse:** dilute in saline or dextrose and give over one hour. Start slowly and stay at the bedside for the first 15 minutes.
+- **Dilute and infuse:** dilute in saline or dextrose and give over 30 to 60 minutes. Start slowly and stay at the bedside for the first 15 minutes.
 - **Never** inject it around the bite or into muscle. [Rosen p. 697] [Tintinalli p. 1362]
 - **Ready at the bedside:** adrenaline, oxygen, airway equipment and antihistamine. [Rosen p. 697]
-- **Repeat, viper bite:** if blood still fails to clot at 6 hours, give 5 to 10 vials. The usual limit is 30 vials.
-- **Repeat, paralysis:** if it worsens after 1 to 2 hours, give 10 more vials. The usual limit is 20 vials.
+- **Repeat, viper bite:** if blood still fails to clot at 6 hours, give 6 vials, and again every 6 hours until it clots. A low-dose schedule of 2 vials every 6 hours is also accepted. The usual limit is 30 vials.
+- **Repeat, paralysis:** if there is no improvement after 1 hour, give 10 more vials. The usual limit is 20 vials.
 # Reactions to antivenom
 - **Anaphylaxis:** stop the infusion. Give adrenaline 0.5 mg IM, fluid, oxygen and antihistamine. Restart slowly when stable.
 - **Fever reaction:** slow the infusion and give paracetamol.
 - **Serum sickness:** fever, joint pain, rash and swollen nodes at 5 to 14 days. Treat with antihistamine and steroid. [Rosen p. 698]
 # Specific care
-- **Paralysis:** atropine 0.6 mg IV, then neostigmine 1.5 mg IM. Continue only if the eyelids or strength improve within an hour. It helps in cobra bite and seldom in krait bite.
+- **Paralysis:** atropine 0.6 mg IV, then neostigmine 1.5 mg IV. Repeat neostigmine 0.5 mg with atropine every 30 minutes, and stop if there is no response after three doses. It helps in cobra bite and is not given in a confirmed krait bite.
 - **Ventilation:** paralysis is reversible, and support may be needed for days to months. [Tintinalli p. 1362]
 - **Bleeding:** antivenom first. Give plasma or platelets for active bleeding after antivenom. [Tintinalli p. 1360]
 - **Kidney:** restore volume, avoid toxic drugs, and dialyse early for raised potassium, acidosis or fluid overload.
@@ -171,9 +171,9 @@ F: T1405 | TABLE 212-3
 - **Tetanus** prophylaxis if due. [Rosen p. 695]
 # Management: antivenom
 - **Indications:** paralysis, clotting disorder, muscle breakdown, kidney failure, collapse, or serious local injury. [Tintinalli p. 1362]
-- **Dose:** Indian polyvalent serum, 10 vials IV over one hour, for adult and child alike.
+- **Dose:** Indian polyvalent serum, 10 vials IV over 30 to 60 minutes, for adult and child alike.
 - **No skin test,** and adrenaline at the bedside. [Tintinalli p. 1362]
-- **Repeat:** after 6 hours if blood still fails to clot, or after 1 to 2 hours if paralysis worsens.
+- **Repeat:** after 6 hours if blood still fails to clot, or after 1 hour if paralysis does not improve.
 - **Response:** bleeding often stops within half an hour, and clotting returns in about 6 hours.
 - **Reaction:** stop, give adrenaline 0.5 mg IM, treat, then restart slowly.
 - **Pregnancy** is not a contraindication. [Rosen p. 697]
@@ -212,7 +212,7 @@ Q: Adrenaline ready.
 - **Serious local injury.** [Tintinalli p. 1362]
 - **Not for** a dry bite. Watch and repeat the tests.
 # Dose
-- **First dose:** 8 to 10 vials for both paralysis and bleeding.
+- **First dose:** 10 vials for both paralysis and bleeding.
 - **Child:** the same dose as an adult, in a smaller volume of fluid. [Rosen p. 697]
 - **Pregnancy:** not a contraindication. [Rosen p. 697]
 - **Late arrival:** still give it while signs of active venom remain.
@@ -220,11 +220,11 @@ Q: Adrenaline ready.
 - **Two IV lines:** one for antivenom and one for resuscitation. [Rosen p. 697]
 - **No skin test.** It does not predict a reaction. [Tintinalli p. 1362]
 - **Dilute** in saline. Start slowly, watch for rash, wheeze or low blood pressure, then increase the rate. [Tintinalli p. 1362]
-- **Time:** complete the infusion in about one hour.
+- **Time:** complete the infusion in 30 to 60 minutes.
 - **Do not** give it IM or around the bite. [Tintinalli p. 1362]
 # Repeat doses
-- **Viper bite:** test clotting every 6 hours. Repeat 5 to 10 vials while blood does not clot, up to about 30 vials.
-- **Cobra or krait bite:** repeat once after 1 to 2 hours if weakness worsens, up to 20 vials in all.
+- **Viper bite:** test clotting every 6 hours. Repeat 6 vials while blood does not clot, up to about 30 vials in all.
+- **Cobra or krait bite:** repeat 10 vials once if weakness has not improved after 1 hour, up to 20 vials in all.
 # Adverse reactions
 - **Early anaphylaxis:** itching, wheeze, swelling, low blood pressure. Stop the infusion and give adrenaline, steroid and antihistamine. [Rosen p. 697]
 - **Adrenaline dose:** 0.5 mg IM for an adult, repeated after 5 minutes if needed. Restart the antivenom slowly when the patient is stable.
@@ -266,9 +266,9 @@ F: R813 | TABLE 53.2
 - **No pressure bandage,** because it can worsen local damage. [Tintinalli p. 1359]
 # Hospital treatment
 - **Resuscitate:** oxygen, two IV lines, crystalloid, then a vasopressor if low pressure persists. [Tintinalli p. 1360]
-- **Antivenom:** 10 vials of polyvalent serum IV over one hour, with adrenaline ready.
+- **Antivenom:** 10 vials of polyvalent serum IV over 30 to 60 minutes, with adrenaline ready.
 - **Allergic reaction:** stop the infusion and give adrenaline 0.5 mg IM. Restart slowly once stable.
-- **Repeat** 5 to 10 vials every 6 hours while blood fails to clot, up to about 30 vials.
+- **Repeat** 6 vials every 6 hours while blood fails to clot, up to about 30 vials in all.
 - **Blood products:** only for active bleeding, after antivenom. [Tintinalli p. 1360]
 - **Kidney:** correct volume, chart urine hourly, and dialyse early.
 - **Pain:** opioid or paracetamol. Avoid aspirin and IM injections.
@@ -311,7 +311,7 @@ Q: No signs: watch for 24 hours.
 - **Other:** conscious level, blood pressure, heart rhythm, tender muscles.
 # Tests
 F: T1405 | TABLE 212-3
-- **20-minute whole blood clotting test** on arrival. If normal, repeat every 30 minutes for 3 hours, then hourly.
+- **20-minute whole blood clotting test** on arrival. If normal, repeat every hour for 3 hours, then every 6 hours up to 24 hours.
 - **Blood:** count and platelets, prothrombin time, fibrinogen, creatinine, electrolytes, creatine kinase. [Rosen p. 695]
 - **Urine** for blood and myoglobin, and ECG.
 - **Blood gas** if breathing is affected, and blood group if bleeding. [Tintinalli p. 1360]
@@ -324,16 +324,16 @@ F: T1405 | TABLE 212-3
 - **Rapid swelling beyond half the leg |** Viper or cobra | Antivenom
 # Antivenom
 - **Indications** are neurotoxicity, clotting disorder, muscle breakdown, kidney failure, collapse and serious local injury. [Tintinalli p. 1362]
-- **Dose:** 10 vials of Indian polyvalent serum IV, in saline, over one hour.
+- **Dose:** 10 vials of Indian polyvalent serum IV, in saline, over 30 to 60 minutes.
 - **Safety:** no skin test, slow start, and equipment for anaphylaxis at the bedside. [Tintinalli p. 1362]
 - **If a reaction occurs:** clamp that line and resuscitate through the other. [Rosen p. 697]
 - **Adrenaline** 0.5 mg IM for an adult.
-- **Further doses:** every 6 hours while blood does not clot, or once more after 1 to 2 hours if paralysis worsens.
+- **Further doses:** every 6 hours while blood does not clot, or once more after 1 hour if paralysis does not improve.
 - **Children and pregnant women** receive the same dose. [Rosen p. 697]
 - **Antivenom does not reverse** established krait-type paralysis or kidney failure, so organ support continues. [Tintinalli p. 1362]
 # Supportive care
 - **Pain:** paracetamol or opioid. No aspirin or other anti-inflammatory drug.
-- **Paralysis:** trial of atropine 0.6 mg with neostigmine 1.5 mg. Ventilate if breathing fails.
+- **Paralysis:** trial of atropine 0.6 mg with neostigmine 1.5 mg IV. Ventilate if breathing fails.
 - **Kidney:** hourly urine output, fluids, early dialysis.
 - **Bleeding:** plasma or platelets for active bleeding, after antivenom. [Tintinalli p. 1360]
 - **Left leg:** clean the wound. Keep the leg neutral at first, then raise it once antivenom is running.
@@ -419,16 +419,16 @@ Q: Repeat by clotting test or by worsening weakness.
 # Antivenom
 - **Give for:** paralysis, clotting disorder, collapse, kidney failure, muscle breakdown or serious local injury. [Tintinalli p. 1362]
 - **Do not give for** fang marks alone.
-- **Dose:** 10 vials of polyvalent serum IV, diluted, over one hour. Child and adult doses are the same.
+- **Dose:** 10 vials of polyvalent serum IV, diluted, over 30 to 60 minutes. Child and adult doses are the same.
 - **No skin test.** Keep adrenaline at the bedside. [Tintinalli p. 1362]
 - **Never** IM or around the bite. [Rosen p. 697] [Tintinalli p. 1362]
-- **Repeat, bleeding:** 5 to 10 vials if blood fails to clot at 6 hours.
-- **Repeat, paralysis:** 10 vials after 1 to 2 hours if worse.
+- **Repeat, bleeding:** 6 vials every 6 hours while blood fails to clot, up to about 30 vials in all.
+- **Repeat, paralysis:** 10 more vials if there is no improvement after 1 hour. The limit is 20 vials.
 - **Pregnancy** is not a contraindication. [Rosen p. 697]
 # Reaction to antivenom
 - **Stop the infusion.** Give adrenaline 0.5 mg IM, fluid, oxygen and antihistamine. Restart slowly when stable.
 # Treat complications
-- **Paralysis:** atropine 0.6 mg and neostigmine 1.5 mg as a trial, mainly for cobra. Ventilate until recovery.
+- **Paralysis:** atropine 0.6 mg and neostigmine 1.5 mg IV as a trial for cobra bite. Ventilate until recovery.
 - **Bleeding:** plasma or platelets only for active bleeding, after antivenom. [Tintinalli p. 1360]
 - **Kidney failure:** correct volume, then dialysis.
 - **Shock:** fluid first, then a vasopressor. [Tintinalli p. 1360]

@@ -206,6 +206,7 @@ Q: Check pulse, sensation and movement before and after every step.
 Q: Open fracture: early antibiotic, tetanus cover, saline dressing, splint.
 # Prehospital care
 - **Scene safety and ABCDE.** Life threats come before the limb.
+- **Current guideline (ATLS 2025):** use xABCDE, in which severe external bleeding is controlled before the airway. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Stop bleeding:** direct pressure and a sterile pressure dressing; tourniquet if it does not stop.
 - **Check** pulse, sensation, movement and wounds.
 - **Straighten** a badly angulated long bone, or a limb with no pulse, by gentle traction, then splint. Local rules differ. [Rosen p. 450]
@@ -229,6 +230,7 @@ F: T1826 | TABLE 267-5
 - **Reduce early** with steady traction under sedation, most urgently if there is no pulse. [Tintinalli p. 1774]
 - **Splint,** elevate and repeat the radiograph and the nerve and pulse check.
 - **Open fracture:** remove gross dirt, irrigate, cover, splint, give cefazolin 2 g IV, and add gentamicin 5 mg/kg in types II and III. Give tetanus cover. [Rosen p. 445]
+- **Current guideline (NICE NG37 2016, BOAST 2017):** do not irrigate an open fracture in the emergency department; remove only gross dirt, and cover with a saline dressing and occlusive film. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Definitive care
 - **Orthopaedic referral** for most long-bone fractures. [Rosen p. 438]
 - **Unstable polytrauma:** early external fixation, and definitive fixation when stable (damage control). [Rosen p. 449]
@@ -299,6 +301,7 @@ F: R542 | BOX 41.5
 - **Nerve injury:** record function before reduction. Most are traction injuries and recover. A cut nerve needs repair. [Tintinalli p. 1781]
 - **Common pairs:** shoulder and axillary nerve; elbow and median or ulnar nerve; hip and sciatic nerve; knee and peroneal nerve.
 - **Open injury:** remove gross dirt, irrigate, cover with a saline dressing, splint, IV cefazolin with or without gentamicin, tetanus cover and urgent surgery. [Rosen p. 445]
+- **Current guideline (NICE NG37 2016, BOAST 2017):** do not irrigate an open fracture in the emergency department; remove only gross dirt, and cover with a saline dressing and occlusive film. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Skin tenting or blisters:** reduce and splint early. Leave blisters intact under a dressing. [Rosen p. 448]
 - **Compartment syndrome:** remove tight casts, keep the limb at heart level, measure the pressure and arrange fasciotomy. [Tintinalli p. 1879]
 - **Cannot be reduced:** soft tissue or bone is trapped in the joint. Stop repeated attempts and call the orthopaedic surgeon. [Tintinalli p. 1774]
@@ -325,7 +328,7 @@ N: thromboembolism prophylaxis is general practice
 S: The two common femoral traction splints are the Hare and the Sager. Both pull on an ankle hitch against the pelvis to straighten a broken femoral shaft. [Tintinalli p. 8-9]
 Q: Hare rests on the ischial tuberosity; Sager on the pubic symphysis.
 Q: Indication: closed femoral shaft fracture.
-Q: Not in pelvic, hip or knee injury, or open fracture with exposed bone.
+Q: Not in pelvic, hip or knee injury, or open fracture.
 # Two femoral traction splints
 - **Hare splint:** two side bars with a half ring. The padded ring sits in the buttock crease against the ischial tuberosity, and a ratchet pulls on the ankle strap. [Tintinalli p. 9]
 - **Sager splint:** a single bar on the inner side of the leg, resting against the groin and pubic symphysis. It is shorter, and one splint can treat both legs. [Tintinalli p. 9]
@@ -350,7 +353,7 @@ F: T54 | FIGURE 2-6
 - **Hip fracture (femoral neck or trochanter):** traction may reduce blood flow to the femoral head. [Rosen p. 589]
 - **Knee injury,** such as patellar fracture, ligament injury or fracture near the knee: traction may harm the vessels behind the knee. [Tintinalli p. 9]
 - **Fracture of the tibia, fibula, ankle or foot** on the same side, as the ankle hitch pulls through it. [Rosen p. 589]
-- **Open fracture with exposed bone:** traction pulls dirty bone back into the wound. [Rosen p. 589]
+- **Open fracture,** [Tintinalli p. 1846] above all with exposed bone: traction pulls dirty bone back into the wound. [Rosen p. 589]
 - **Suspected nerve or vessel injury:** splint without traction. [Tintinalli p. 1846]
 - **Partial amputation** of the limb.
 - **Severe soft tissue injury at the ankle or groin,** where the splint would press.
@@ -400,11 +403,13 @@ F: T1905 | TABLE 275-2
 - **Check** pulses, nerves and compartments. Open fractures can still develop compartment syndrome. [Rosen p. 447]
 - **Antibiotic as early as possible:** cefazolin 2 g IV every 8 hours for all. [Rosen p. 445]
 - **Types II and III:** add gentamicin 5 mg/kg once daily. [Rosen p. 445]
+- **Current guideline (AAOS 2022):** extra Gram-negative cover is for type III, and possibly type II. Piperacillin-tazobactam is preferred to added gentamicin. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Farm or faecal dirt:** add penicillin or ampicillin. [Rosen p. 445]
 - **Tetanus cover.** [Rosen p. 445]
 - **Wound:** remove gross dirt, irrigate with saline and cover with a moist dressing. [Rosen p. 445]
 - **Splint** with a radiolucent splint, then take films of the leg with knee and ankle. Reduce first only if there is no pulse. [Tintinalli p. 1859]
 - **Surgery:** debridement, usually within 24 hours, with nailing or external fixation. [Rosen p. 445]
+- **Current guideline (NICE NG37 2016, BOAST 2017):** give the antibiotic within 1 hour of injury. Do not irrigate in the emergency department; remove only gross dirt, then apply a saline dressing and occlusive film. Debride at once if highly contaminated or ischaemic, within 12 hours if high energy, and within 24 hours for the rest. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Nil by mouth,** IV fluids and urgent orthopaedic consultation for every open tibial fracture. [Tintinalli p. 1860]
 - **Photograph** the wound once, and do not keep removing the dressing.
 - **IIIC:** urgent vascular surgeon.
@@ -467,7 +472,7 @@ Q: Oxygen, ventilation, early fixation, intensive care.
 - **Petechiae** are the most typical sign but are seen in only some patients, and fade quickly.
 # Investigations
 - **Pulse oximetry and blood gas:** hypoxia.
-- **Blood count and clotting:** low platelets and falling haemoglobin. [Rosen p. 448]
+- **Blood count and clotting:** low platelets, [Rosen p. 448] and falling haemoglobin.
 - **Chest film:** may be normal at first, then patchy shadows in both lungs.
 - **CT pulmonary angiogram:** ground glass opacities; it rules out a clot.
 - **CT head:** rules out a bleed in a confused trauma patient. MRI is more sensitive for fat emboli.
@@ -479,7 +484,7 @@ Q: Oxygen, ventilation, early fixation, intensive care.
 # Management
 - **ABCDE** and repeat the trauma survey.
 - **Oxygen;** then CPAP or intubation for worsening hypoxia or low consciousness.
-- **Ventilate as for ARDS:** tidal volume 6 mL/kg with PEEP.
+- **Ventilate as for ARDS:** tidal volume 6 mL/kg of ideal body weight, with PEEP.
 - **Circulation:** fluids or blood to normal volume, then vasopressors. Avoid fluid overload.
 - **Fracture:** splint, limit movement, and arrange early stabilisation.
 - **Brain:** repeat neurological checks; head up if drowsy.
@@ -490,7 +495,7 @@ Q: Oxygen, ventilation, early fixation, intensive care.
 - **Early splinting and early fixation** of long-bone fractures, with good oxygenation and fluid resuscitation.
 # Outcome
 - **Mortality:** 10% to 20%, mainly from ARDS. [Rosen p. 448]
-N: Gurd's criteria, imaging detail, ventilation settings and prevention are standard knowledge
+N: falling haemoglobin, Gurd's criteria, imaging detail, ventilation settings and prevention are standard knowledge
 
 @@ 1335 | 5
 S: Severe soft tissue injuries include crush, degloving and large contaminated wounds. Priorities are life, then bleeding, limb circulation, infection and early surgery.
@@ -519,6 +524,7 @@ F: T1808 | TABLE 266-2
 - **Debride** dead tissue, usually in theatre. Leave dirty or crushed wounds open for delayed closure.
 - **Antibiotic:** cefazolin for severe crush or gross contamination. [Rosen p. 662]
 - **Open fracture:** the same, with gentamicin for severe contamination. [Rosen p. 662]
+- **Current guideline (NICE NG37 2016, BOAST 2017):** do not irrigate an open fracture in the emergency department; remove only gross dirt, and cover with a saline dressing and occlusive film. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Tetanus** vaccine, with immunoglobulin for dirty wounds in those not fully immunised.
 - **Splint** and keep the limb at heart level.
 # Special injuries
@@ -530,7 +536,7 @@ F: T1808 | TABLE 266-2
 - **Amputated part:** wrap in moist gauze, put it in a sealed bag and place the bag on ice.
 # Disposition
 - **Urgent call** to trauma, orthopaedic, plastic and vascular surgeons.
-- **Arterial injury:** restore flow within about 6 hours.
+- **Arterial injury:** no ischaemic time is safe. Start revascularisation within 1 hour of arrival in hospital. [Guideline]
 - **Amputation** is considered when the limb is crushed beyond repair or threatens life. Decide with senior surgeons.
 - **Admit** all severe injuries.
-N: resuscitation, wound photograph, degloving, amputated part, potassium treatment and limb time are standard trauma practice
+N: resuscitation, wound photograph, degloving, amputated part, potassium treatment are standard trauma practice; arterial time from BOA 2026 standard

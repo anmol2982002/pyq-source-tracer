@@ -359,7 +359,7 @@ Q: Elderly: fall, groin pain, cannot walk.
 N: symptom lines: standard teaching
 
 @@ 1098 | 5
-S: An unstable pelvic fracture with shock has a mortality of about 50%. Management is team based and simultaneous: give blood, close the pelvis, exclude abdominal bleeding, and stop pelvic bleeding quickly. [Rosen p. 562]
+S: An unstable pelvic fracture with shock has a mortality of 30% [Tintinalli p. 1836] to 50%. Management is team based and simultaneous: give blood, close the pelvis, exclude abdominal bleeding, and stop pelvic bleeding quickly. [Rosen p. 562]
 Q: Activate trauma team and massive transfusion early.
 Q: Binder at the greater trochanters.
 Q: FAST decides between laparotomy and angiography or packing.

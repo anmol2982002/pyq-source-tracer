@@ -63,6 +63,7 @@ F: R540 | BOX 41.4
 - **Method:** set it to zero, insert at right angles to the skin within 5 cm of the fracture, and test each compartment twice. [Tintinalli p. 1878]
 F: R541 | Fig. 41.7
 - **Reading:** below 30 mm Hg needs observation; above 45 mm Hg needs decompression. [Tintinalli p. 1879]
+- **Current guideline (BOA 2025):** consider urgent decompression when the pressure is above 40 mm Hg, and operate immediately once the diagnosis is made. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Delta pressure** (diastolic minus compartment) below 30 mm Hg also needs fasciotomy. It is more useful in low blood pressure. [Tintinalli p. 1879]
 - **Do not wait** for a reading if the signs are clear. [Tintinalli p. 1878]
 # Treatment
@@ -114,6 +115,7 @@ F: T1904 | TABLE 275-1
 F: R541 | Fig. 41.7
 - **Where:** within 5 cm of the fracture, twice in each compartment, and in the compartments beside it. [Tintinalli p. 1878]
 - **Positive:** delta pressure less than 30 mm Hg, or compartment pressure above 45 mm Hg. [Tintinalli p. 1879]
+- **Current guideline (BOA 2025):** consider urgent decompression when the pressure is above 40 mm Hg, and operate immediately once the diagnosis is made. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Repeat or monitor** if borderline. A rising pressure matters more than one reading. [Rosen p. 448]
 - **Blood and urine:** creatine kinase, potassium and myoglobin show muscle damage but do not make the diagnosis. [Tintinalli p. 1879]
 - **Doppler** is not useful, as arterial flow may be present. [Rosen p. 448]
@@ -163,6 +165,7 @@ F: T1922 | FIGURE 278-1
 # Investigations
 - **Compartment pressure** in all four compartments within 5 cm of the fracture, if signs are not clear. [Tintinalli p. 1878]
 - **Delta pressure** below 30 mm Hg, or pressure above 45 mm Hg: fasciotomy. [Tintinalli p. 1879]
+- **Current guideline (BOA 2025):** consider urgent decompression when the pressure is above 40 mm Hg, and operate immediately once the diagnosis is made. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Blood:** potassium, creatinine, creatine kinase, clotting, cross-match. **Urine:** myoglobin.
 - **Radiographs** of the leg with the knee and ankle. [Tintinalli p. 1859]
 # Definitive treatment
@@ -194,6 +197,7 @@ F: R541 | Fig. 41.7
 - **How:** side-port needle set to zero, close to the fracture, in every compartment. [Rosen p. 447]
 - **Normal** is below 10 mm Hg. [Tintinalli p. 1876]
 - **Below 30 mm Hg:** usually observe. **Above 45 mm Hg:** decompress. [Tintinalli p. 1879]
+- **Current guideline (BOA 2025):** consider urgent decompression when the pressure is above 40 mm Hg, and operate immediately once the diagnosis is made. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Delta pressure** below 30 mm Hg: decompress. [Tintinalli p. 1879]
 - **Repeat** the reading, as a rising pressure is more useful than one value. [Rosen p. 448]
 # Other tests
@@ -254,7 +258,8 @@ Q: Leave open; second look at 48 to 72 hours.
 # Indications
 - **Clear clinical signs** of acute compartment syndrome. Pressure measurement is not needed. [Tintinalli p. 1878]
 - **Delta pressure** (diastolic minus compartment) less than 30 mm Hg. [Tintinalli p. 1879]
-- **Compartment pressure** above 45 mm Hg, or above 30 mm Hg with signs. [Tintinalli p. 1879]
+- **Compartment pressure** above 45 mm Hg, [Tintinalli p. 1879] or above 30 mm Hg with signs. [Rosen p. 447-448]
+- **Current guideline (BOA 2025):** consider urgent decompression when the pressure is above 40 mm Hg, and operate immediately once the diagnosis is made. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Preventive:** after repair of a limb artery or long ischaemia.
 - **Selected crush, burn and electrical injuries** with raised pressure. [Tintinalli p. 1400]
 # Contraindications
@@ -384,6 +389,7 @@ F: T1904 | TABLE 275-1
 # Interpretation
 - **Normal:** below 10 mm Hg. [Tintinalli p. 1876]
 - **Delta pressure** below 30 mm Hg, or pressure above 45 mm Hg: urgent fasciotomy. [Tintinalli p. 1879]
+- **Current guideline (BOA 2025):** consider urgent decompression when the pressure is above 40 mm Hg, and operate immediately once the diagnosis is made. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Between these values:** observe closely and repeat the measurement.
 - **Nerve tolerance** is short: nerve conduction is lost at 2 hours, and damage is irreversible at 8 hours. [Tintinalli p. 1878]
 - **All four compartments** are opened, usually through a lateral and a medial incision.

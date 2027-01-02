@@ -114,7 +114,7 @@ F: T1729 | TABLE 257-2
 - **Children** may show only irritability, poor feeding and vomiting.
 - **Seizure, numbness and focal weakness.** [Tintinalli p. 1689]
 - **Sixth nerve palsy** with double vision is a false localising sign.
-- **Reduced consciousness** progresses from restlessness and confusion to lethargy and coma, as the reticular activating system is compressed. [Rosen p. 297]
+- **Reduced consciousness** progresses from restlessness and confusion to lethargy and coma, [Rosen p. 300] as the reticular activating system is compressed. [Rosen p. 297]
 - **Papilloedema** confirms raised pressure but may be absent early. [Tintinalli p. 1687]
 - **Infants:** bulging fontanelle, separated sutures, a large head and "sunset" eyes.
 - **Cushing reflex:** progressive hypertension, bradycardia and diminished respiratory effort. It is a late, life-threatening sign; only one-third show the full triad. [Rosen p. 297]
@@ -138,7 +138,7 @@ F: R373 | TABLE 33.2
 - **Children:** a modified verbal scale is used below 4 years, with "coos, babbles" as the best infant response. [Tintinalli p. 1685]
 - **Total 3 to 15.** An intubated patient scores 1 for verbal, and the total is marked "T". [Tintinalli p. 1685]
 # Clinical significance
-- **1. Severity:** severe 3 to 8, moderate 9 to 13 and mild 14 or 15 in Tintinalli. [Tintinalli p. 1685] Rosen takes moderate as 9 to 12 and mild as 13 to 15. [Rosen p. 297]
+- **1. Severity:** severe 3 to 8, moderate 9 to 12 and mild 13 to 15. [Rosen p. 297] Some authors place a score of 13 in the moderate group. [Tintinalli p. 1685]
 - **2. Airway:** a score of ≤8 requires intubation. [Tintinalli p. 1687]
 - **3. Monitoring:** serial scores matter more than one score. A change of >2 points should prompt further workup. [Tintinalli p. 1688]
 - **4. Prognosis:** the motor component is the strongest predictor of outcome. [Rosen p. 294]
@@ -234,6 +234,7 @@ F: T1733 | TABLE 257-7
 - **Adverse effects:** mannitol may cause renal failure and hypotension; hypertonic saline may cause central pontine myelinolysis and rebound pressure. [Rosen p. 309]
 # Step 4: Rescue measures
 - **Brief hyperventilation** only for active herniation, as a bridge to surgery. [Rosen p. 310]
+- **Current guideline (NICE 2023):** in head injury with GCS ≤12 and no active extracranial bleeding, consider tranexamic acid 2 g IV bolus within 2 hours of injury. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Limit of hyperventilation:** keep it short, because blood flow falls along with pressure and the brain may become ischaemic. Stop it once osmotic treatment or surgery takes effect.
 - **Cerebrospinal fluid drainage** through an external ventricular drain, which also measures pressure. [Rosen p. 312]
 - **High-dose barbiturate** for pressure that resists all other treatment. [Rosen p. 312]
@@ -259,6 +260,7 @@ F: T1733 | TABLE 257-7
 - **Open or penetrating injury** with contamination, dural tear or cerebrospinal fluid leak beyond 7 days. [Rosen p. 313]
 - **Posterior fossa haematoma** with brainstem compression or obstructed ventricles, and acute hydrocephalus.
 - **Decompressive craniectomy** for resistant pressure. It reduces death but survivors have worse neurological outcome. [Rosen p. 311]
+- **Current guideline (Brain Trauma Foundation 2020):** decompressive craniectomy is recommended for late refractory intracranial pressure, to improve survival and favourable outcome, but not for early refractory pressure. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Non-traumatic causes:** cerebellar haemorrhage with brainstem compression, large middle cerebral infarct with swelling, tumour, abscess, and hydrocephalus that needs a shunt or drain.
 - **Surgery is unlikely to help** in deep coma with flaccidity and no brainstem activity. Discuss supportive care with the family and the neurosurgeon. [Rosen p. 313]
 N: Monro-Kellie name, causes list, posterior fossa indication and venous drainage are standard, uncited.
@@ -278,13 +280,13 @@ F: T1734 | TABLE 257-9
 - **Intubate** at GCS ≤8. [Tintinalli p. 1687]
 - **Use capnography** to hold ventilation steady, especially in the first 24 hours, when brain blood flow is lowest. [Rosen p. 310]
 # Circulation
-- **Systolic pressure:** ≥110 mm Hg at 15 to 49 years and above 70 years; ≥100 mm Hg at 50 to 69 years. [Tintinalli p. 1688]
+- **Systolic pressure:** ≥110 mm Hg at 15 to 49 years and above 70 years; ≥100 mm Hg at 50 to 69 years. [Tintinalli p. 1688] These age-based values replace the older target of 90 mm Hg shown in the table.
 - **Mean arterial pressure** ≥80 mm Hg. [Tintinalli p. 1689]
 - **Why it matters:** a single episode of hypotension and hypoxia is associated with a 150% increase in mortality. [Tintinalli p. 1687]
 - **Fluid:** isotonic saline, then blood and vasopressor if needed. Do not use permissive hypotension. [Tintinalli p. 1688]
 - **Haemoglobin** ≥8 g/dL. [Tintinalli p. 1689]
 # Intracranial targets
-- **Intracranial pressure** <20 mm Hg in Tintinalli; [Tintinalli p. 1689] Rosen advises treatment above 22 mm Hg. [Rosen p. 297]
+- **Intracranial pressure:** keep it <20 mm Hg; [Tintinalli p. 1689] treatment is needed above 22 mm Hg. [Rosen p. 297]
 - **Cerebral perfusion pressure** 60 to 70 mm Hg. [Tintinalli p. 1689]
 - **Brain tissue oxygen** ≥15 mm Hg, where it is measured. [Tintinalli p. 1689]
 - **Insert an ICP monitor** if GCS is ≤8. [Tintinalli p. 1689]
@@ -305,6 +307,7 @@ F: T1734 | TABLE 257-9
 - **CT without delay** and early neurosurgical evacuation of a mass lesion. [Tintinalli p. 1685]
 - **Serial GCS and pupils:** a change of >2 points prompts a further workup. [Tintinalli p. 1688]
 - **No steroids.** [Rosen p. 312]
+- **Current guideline (NICE 2023):** consider tranexamic acid 2 g IV bolus within 2 hours of injury, before imaging, if GCS is ≤12 and no active extracranial bleeding is suspected. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Neurosurgical or trauma centre care,** with one joint protocol shared by the emergency, neurosurgical and intensive care teams. [Tintinalli p. 1687]
 
 @@ 1042 | 5
@@ -462,6 +465,7 @@ Q: Spinal reflexes may persist.
 - **Disconnect** the ventilator and give oxygen at 6 L/min through a catheter in the trachea.
 - **Observe** the chest and abdomen for breathing for 8 to 10 minutes, then take a blood gas.
 - **Positive:** no breathing with PaCO₂ ≥60 mm Hg, or a rise of 20 mm Hg above baseline.
+- **Current guideline (AAN 2023):** the test is positive only if there is no breathing with pH <7.30, PaCO₂ ≥60 mm Hg and a rise of ≥20 mm Hg above baseline. Mean arterial pressure must be ≥75 mm Hg. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Stop** if there is hypotension, desaturation or arrhythmia.
 # Confirmatory tests
 - **When clinical tests cannot be completed:** cerebral angiography, radionuclide perfusion scan, transcranial Doppler or electroencephalogram.

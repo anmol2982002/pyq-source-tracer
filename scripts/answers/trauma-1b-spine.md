@@ -4,7 +4,7 @@ S: Neurogenic shock is a circulatory problem: low blood pressure from loss of sy
 Q: Neurogenic = vessels and heart: hypotension, bradycardia, warm skin.
 Q: Spinal = reflexes: flaccid, areflexic, returns with bulbocavernosus reflex.
 Q: Exclude haemorrhage first.
-Q: Target MAP 85 to 90 mm Hg with fluid, then norepinephrine.
+Q: Support MAP with fluid, then norepinephrine: 85 to 90 mm Hg in the books, 75 to 95 mm Hg in the 2024 guideline.
 # Comparison
 - **Point | Neurogenic shock | Spinal shock**
 - **Nature |** distributive shock | loss of spinal reflex activity. [Tintinalli p. 1710]
@@ -26,6 +26,7 @@ Q: Target MAP 85 to 90 mm Hg with fluid, then norepinephrine.
 - **Crystalloid** in a careful amount, as excess causes pulmonary oedema. [Tintinalli p. 1714]
 - **Norepinephrine** from 0.05 μg/kg/min, titrated up to 1 μg/kg/min. [Rosen p. 365]
 - **Target:** systolic pressure above 90 mm Hg and MAP 85 to 90 mm Hg. [Tintinalli p. 1714]
+- **Current guideline (AO Spine 2024):** keep MAP at least 75 to 80 mm Hg, and not above 90 to 95 mm Hg, for 3 to 7 days after cord injury. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Atropine** for significant bradycardia; a pacemaker is rarely needed. [Tintinalli p. 1714]
 - **Keep the patient warm.**
 # Spinal shock
@@ -50,13 +51,14 @@ Q: Spinal: reflexes and tone lost, then return.
 - **Duration |** hours to weeks | days to weeks, up to 6 months. [Tintinalli p. 1710]
 - **Recovery sign |** pressure holds without support | return of the bulbocavernosus reflex. [Rosen p. 365]
 - **Treatment |** crystalloid, norepinephrine and atropine; MAP 85 to 90 mm Hg. [Tintinalli p. 1714] | supportive care and repeat examination.
+- **Current guideline (AO Spine 2024):** MAP at least 75 to 80 mm Hg, and not above 90 to 95 mm Hg, for 3 to 7 days. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Important points
 - **Haemorrhage** must be excluded before hypotension is called neurogenic. [Tintinalli p. 1710]
 - **Completeness of cord injury** cannot be judged until spinal shock ends. [Tintinalli p. 1710]
 - **Both** may be present in the same patient.
 
 @@ 48,1047 | 5
-S: High-dose methylprednisolone was once given widely in acute blunt spinal cord injury. It gives no proven benefit, causes harm and should not be given routinely. [Tintinalli p. 1713] Rosen advises that it should not be used. [Rosen p. 340]
+S: High-dose methylprednisolone was once given widely in acute blunt spinal cord injury. It gives no proven benefit, causes harm and should not be given routinely. [Tintinalli p. 1713] It is not beneficial and should not be used. [Rosen p. 340]
 Q: NASCIS II: 30 mg/kg bolus, then 5.4 mg/kg/h for 23 h, within 8 h.
 Q: Benefit came only from post hoc subgroups.
 Q: More sepsis, pneumonia, GI bleeding and death.
@@ -93,7 +95,8 @@ F: T1758 | TABLE 258-8
 # What does help
 - **Immobilisation,** early airway support and oxygen.
 - **Blood pressure:** MAP 85 to 90 mm Hg. [Tintinalli p. 1714]
-- **Early imaging and decompression,** with prevention of pressure sores.
+- **Current guideline (AO Spine 2024):** MAP at least 75 to 80 mm Hg, and not above 90 to 95 mm Hg, for 3 to 7 days. This differs from older textbook teaching; follow the current rule. [Guideline]
+- **Early imaging and decompression** within 24 hours, with prevention of pressure sores.
 
 @@ 67,1049 | 5
 S: A patient with cervical spine injury is moved as one unit, with the head, neck and trunk in line. One person controls the head and gives every command. The aim is no movement at the injured level. [Tintinalli p. 1708]
@@ -184,7 +187,7 @@ Q: Anterior: motor, pain and temperature lost; position and vibration kept; poor
 Q: Brown-Séquard: same-side motor and position, opposite pain and temperature.
 Q: Always test for sacral sparing.
 # Anatomy
-- **Corticospinal tract:** motor, same side. **Dorsal columns:** vibration and position, same side. **Spinothalamic tract:** pain and temperature, opposite side. [Tintinalli p. 1706-1707]
+- **Corticospinal tract:** motor, same side. **Dorsal columns:** vibration and position, same side. **Spinothalamic tract:** pain and temperature, opposite side. [Tintinalli p. 1697]
 - **Blood supply:** one anterior spinal artery supplies the front two-thirds of the cord, and two posterior spinal arteries supply the back third.
 # The syndromes
 F: R438 | Fig. 35.28
@@ -204,7 +207,7 @@ F: T1754 | TABLE 258-3
 # Brown-Séquard syndrome
 - **Cause:** hemisection of the cord, usually by a penetrating injury. [Tintinalli p. 1710]
 - **Same side:** loss of motor power, proprioception and vibration. **Opposite side:** loss of pain and temperature. [Tintinalli p. 1710]
-- **Level:** pain and temperature loss begins one or two segments below the lesion. [Tintinalli p. 1706]
+- **Level:** pain and temperature loss begins one or two segments below the lesion. [Tintinalli p. 1697]
 - **Other causes:** disc, haematoma, tumour, infection or multiple sclerosis. [Tintinalli p. 1710]
 - **Prognosis:** good; most regain walking. [Rosen p. 360]
 # Related syndromes
@@ -216,6 +219,7 @@ F: T1754 | TABLE 258-3
 - **Imaging:** CT for bone, then MRI for the cord.
 # Management
 - **Immobilise,** protect the airway and keep MAP 85 to 90 mm Hg. [Tintinalli p. 1714]
+- **Current guideline (AO Spine 2024):** keep MAP at least 75 to 80 mm Hg, and not above 90 to 95 mm Hg, for 3 to 7 days, with surgical decompression within 24 hours when it is feasible. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Early spinal surgical opinion,** and no routine steroid. [Tintinalli p. 1713]
 - **Catheter, nasogastric tube and pressure area care.** [Rosen p. 366]
 
@@ -266,7 +270,7 @@ F: T1756 | TABLE 258-5
 - **Vessel study:** CT angiography for a fracture of C1 to C3 or through the transverse foramen. [Rosen p. 360]
 
 @@ 47,1046 | 5
-S: Spinal cord injury is due to a primary mechanical injury followed by secondary ischaemic and chemical injury. It is classified by mechanism, stability, level and completeness. [Tintinalli p. 1706]
+S: Spinal cord injury is due to a primary mechanical injury followed by secondary ischaemic and chemical injury. It is classified by mechanism, stability, level and completeness. [Tintinalli p. 1697]
 Q: Mechanism: flexion, flexion-rotation, extension, vertical compression.
 Q: Denis: two columns involved = unstable.
 Q: Complete: no motor or sensory function, including sacral.
@@ -283,20 +287,20 @@ Q: ASIA grades A to E.
 - **Cord at special risk:** degenerative narrowing of the canal, rheumatoid arthritis, Down syndrome and ankylosing spondylitis.
 # Mechanism: secondary injury
 F: R435 | Fig. 35.26
-- **Early:** haemorrhage and oedema in the cord, then vasospasm and thrombosis with ischaemia. [Tintinalli p. 1706]
+- **Early:** haemorrhage and oedema in the cord, then vasospasm and thrombosis with ischaemia. [Tintinalli p. 1697]
 - **Later, within hours:** calcium influx, free radicals, lipid peroxidation, inflammation and cell death. [Rosen p. 356]
 - **Made worse by** hypotension, hypoxia and movement.
 - **Result:** the injured area grows over hours. Good blood pressure, oxygen and immobilisation limit it.
 # Classification of column injury
 F: R421 | TABLE 35.1
 - **By mechanism:** flexion, flexion-rotation, extension and vertical compression. [Rosen p. 340]
-- **By stability (Denis):** anterior, middle and posterior columns; unstable if at least two are involved. [Tintinalli p. 1706]
+- **By stability (Denis):** anterior, middle and posterior columns; unstable if at least two are involved. [Tintinalli p. 1697]
 - **Other systems:** Allen-Ferguson, AO Spine, and the thoracolumbar score, which adds neurological status and the posterior ligaments. [Rosen p. 342]
 - **By tissue:** fracture in 85%, ligament injury alone in 10%, and cord injury without radiographic abnormality in 5%. [Rosen p. 340]
 # Classification of cord injury
 - **By level:** tetraplegia (cervical) or paraplegia (thoracic, lumbar or sacral).
-- **Complete:** no motor or sensory function below the level, including the lowest sacral segment. [Tintinalli p. 1706]
-- **Incomplete:** some function remains, even if only sacral. [Tintinalli p. 1706]
+- **Complete:** no motor or sensory function below the level, including the lowest sacral segment. [Tintinalli p. 1697]
+- **Incomplete:** some function remains, even if only sacral. [Tintinalli p. 1697]
 - **Incomplete syndromes:** central, anterior and Brown-Séquard. [Tintinalli p. 1709]
 # ASIA impairment scale
 - **A:** complete. No motor or sensory function in S4–S5.
@@ -306,11 +310,11 @@ F: R421 | TABLE 35.1
 - **E:** normal.
 # Importance
 - **Spinal shock** may make an incomplete injury look complete; classify again after it resolves. [Tintinalli p. 1710]
-- **Complete lesions** have a minimal chance of motor recovery. [Tintinalli p. 1706]
+- **Complete lesions** have a minimal chance of motor recovery. [Tintinalli p. 1697]
 N: ASIA A-E grades are standard, uncited; books name the scale only.
 
 @@ 66,1048 | 5
-S: A cervical injury is unstable when it can no longer limit movement that may damage the cord, as when at least two of the three columns are involved. Treat every spinal fracture as unstable until a spine surgeon advises otherwise. [Tintinalli p. 1706]
+S: A cervical injury is unstable when it can no longer limit movement that may damage the cord, as when at least two of the three columns are involved. Treat every spinal fracture as unstable until a spine surgeon advises otherwise. [Tintinalli p. 1697]
 Q: List: Jefferson, hangman, odontoid II and III, flexion teardrop, bilateral facet, atlanto-occipital and atlantoaxial dislocation, hyperextension dislocation.
 Q: Jefferson: lateral mass offset >7 mm.
 Q: Flexion teardrop: anterior cord syndrome.
@@ -411,6 +415,7 @@ F: R426 | Fig. 35.10
 - **Anterior cord syndrome:** paralysis with loss of pain and temperature below the lesion. Position and vibration are preserved. [Tintinalli p. 1709]
 # Management
 - **Immobilise,** secure the airway and keep MAP 85 to 90 mm Hg. [Tintinalli p. 1714]
+- **Current guideline (AO Spine 2024):** MAP at least 75 to 80 mm Hg, and not above 90 to 95 mm Hg, for 3 to 7 days. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **CT** first, then MRI if there is a deficit or suspected ligament injury. [Tintinalli p. 1711]
 - **Spinal surgeon:** urgent reduction and fixation of unstable injuries.
 

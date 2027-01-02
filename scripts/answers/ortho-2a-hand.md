@@ -145,7 +145,7 @@ F: T340 | FIGURE 43-4
 - **Test the nerves** before giving local anaesthetic.
 - **Irrigate** the wound well, and remove dead tissue. Give tetanus cover.
 - **Radiograph** for fracture or foreign body.
-- **Refer for theatre repair:** gross contamination, crush or large wound, human bite, joint involvement. [Rosen p. 485]
+- **Refer for theatre repair:** gross contamination, crush or large wound, [Rosen p. 485] and human bite or joint involvement.
 # Suture material
 - **Partial cut, less than 50%:** splint [Rosen p. 494], or repair with absorbable synthetic suture. [Tintinalli p. 295]
 - **Cut of more than 50%, or complete:** 4-0 colourless non-absorbable suture (5-0 for smaller tendons). [Tintinalli p. 295]
@@ -164,7 +164,7 @@ F: T340 | FIGURE 43-3
 - **Duration:** about 6 weeks, followed by hand therapy.
 - **Antibiotic:** oral cephalexin for an open injury. [Rosen p. 485]
 - **Hand surgeon** review within one week. [Rosen p. 486]
-N: no marks printed, 6 used. Adhesions, running interlocking comment, handling steps, 6 weeks: standard teaching
+N: no marks printed, 6 used. Bite and joint as reasons for theatre, adhesions, running interlocking comment, handling steps, 6 weeks: standard teaching
 
 @@ 1158 | 6
 S: Tendon injuries of the hand are classified into zones, because the zone decides the treatment and outcome. All flexor tendon injuries need a hand surgeon. Many extensor injuries can be treated with splinting or simple repair.
@@ -188,6 +188,7 @@ F: R560 | Fig. 42.10
 - **Emergency care:** irrigate, close the skin loosely, and give tetanus cover and antibiotic.
 - **Splint:** dorsal; wrist 30°, metacarpophalangeal joint 70° and proximal interphalangeal joint 30–45° of flexion. [Tintinalli p. 1789]
 - **Repair** in theatre by a hand surgeon, best within 24 hours and no later than 3 weeks. [Rosen p. 487]
+- **Current guideline (BSSH):** repair a cut flexor tendon within 4 days. This differs from older textbook teaching; follow the current rule. [Guideline]
 # Extensor tendon injuries
 F: T1835 | FIGURE 268-11
 - **Zone I (mallet finger):** the distal joint cannot be straightened. Splint it in full extension for 6–8 weeks. [Tintinalli p. 1790]
@@ -267,7 +268,7 @@ F: R591 | Fig. 42.53
 # Management of acute paronychia without pus
 - **Warm soaks:** for 15 minutes, 2–4 times daily; 1% acetic acid may be added. [Rosen p. 496]
 - **Elevate** and rest the finger. [Tintinalli p. 1916]
-- **Oral antibiotic** for 7–10 days: cephalexin 500 mg four times daily or dicloxacillin. Trimethoprim-sulfamethoxazole covers resistant staphylococci. [Tintinalli p. 1915]
+- **Oral antibiotic** for 7–10 days: cephalexin 500 mg four times daily or dicloxacillin. Trimethoprim-sulfamethoxazole, 1–2 double-strength tablets twice daily, covers resistant staphylococci. [Tintinalli p. 1915]
 - **Nail-biters:** amoxicillin-clavulanate or clindamycin for anaerobes. [Tintinalli p. 1915]
 # Management of acute paronychia with pus
 - **Digital nerve block** and a clean field. [Tintinalli p. 1916]

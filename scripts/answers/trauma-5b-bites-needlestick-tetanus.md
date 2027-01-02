@@ -30,6 +30,8 @@ F: T366 | TABLE 46-3
 - **Vaccine, intramuscular:** days 0, 3, 7, 14 and 28, in the deltoid, or the outer thigh in an infant. Never in the buttock. [Tintinalli p. 1055]
 - **Vaccine, intradermal:** 0.1 mL at two sites on days 0, 3, 7 and 28. [Tintinalli p. 1055]
 - **Human immunoglobulin:** 20 IU/kg once. Infiltrate as much as possible around the wound and give the rest IM away from the vaccine. [Tintinalli p. 1054]
+- **Current guideline (WHO 2018):** put immunoglobulin into and around the wound only, up to the full dose, and do not give the rest at a distant site. This differs from older textbook teaching; follow the current rule. [Guideline]
+- **Horse immunoglobulin:** 40 IU/kg, if the human product is not available.
 - **Late patient:** immunoglobulin can be given up to 7 days after the first vaccine dose. [Tintinalli p. 1054]
 - **Already vaccinated:** two doses, days 0 and 3, and no immunoglobulin. [Tintinalli p. 1055]
 - **Healthy dog:** watch it for 10 days. Where rabies is common, start treatment at once and stop if the dog stays well. [Tintinalli p. 1054]
@@ -42,7 +44,7 @@ F: T366 | TABLE 46-3
 # Disposition
 - **Admit:** injury to bone, joint, tendon, nerve or vessel; spreading infection; sepsis; failed outpatient treatment. [Rosen p. 685]
 - **Home:** wound check, written vaccine dates, and infection advice. Report the bite as local rules require.
-N: The WHO exposure categories I, II and III and the 15-minute wash are standard WHO and Indian teaching; the books name categories II and III but do not define them, so the table carries no page.
+N: Horse immunoglobulin 40 IU/kg is from the Indian national rabies guideline. The WHO exposure categories I, II and III and the 15-minute wash are standard WHO and Indian teaching; the books name categories II and III but do not define them, so the table carries no page.
 
 @@ 994 | 5
 S: A monkey bite carries four risks: bacterial infection, rabies, tetanus and B virus (a herpes virus of macaques). Immediate washing is the most important step, followed by prophylaxis against each risk.
@@ -121,6 +123,7 @@ F: T1140 | TABLE 163-6
 - **Tetanus:** bring the vaccine up to date.
 # Follow-up
 - **HIV test** at 6 weeks, 12 weeks and 6 months. [Tintinalli p. 1095]
+- **Current guideline (US Public Health Service 2025):** the final HIV antigen-antibody and RNA test is at 12 weeks. A test at 4 to 6 weeks is added only if treatment began after 24 hours or doses were missed. This differs from older textbook teaching; the Indian programme (2021) still tests at 6 weeks, 12 weeks and 6 months. [Guideline]
 - **Hepatitis C antibody** at 4 to 6 months. [Tintinalli p. 1094]
 - **Advice:** condoms, no blood donation, drug side effects, and emotional support.
 - **Report** the injury and record the details.
@@ -168,6 +171,7 @@ F: T1138 | TABLE 163-1
 # Step 8: counsel and follow up
 - **Until cleared:** use condoms, do not donate blood, and avoid pregnancy and, if possible, breastfeeding. [Tintinalli p. 1095]
 - **Review** within 72 hours. HIV test at 6 weeks, 12 weeks and 6 months. [Tintinalli p. 1095]
+- **Current guideline (US Public Health Service 2025):** the final HIV antigen-antibody and RNA test is at 12 weeks. A test at 4 to 6 weeks is added only if treatment began after 24 hours or doses were missed. This differs from older textbook teaching; the Indian programme (2021) still tests at 6 weeks, 12 weeks and 6 months. [Guideline]
 - **Return early** for fever, rash or sore throat, which may be early HIV illness.
 - **Confidentiality** and emotional support.
 # Prevention
@@ -213,6 +217,7 @@ Q: Find out why the needle was there.
 # Follow up
 - **Employee health clinic** within 72 hours. [Tintinalli p. 1093]
 - **HIV test** at 6 weeks, 12 weeks and 6 months. [Tintinalli p. 1095]
+- **Current guideline (US Public Health Service 2025):** the final HIV antigen-antibody and RNA test is at 12 weeks. A test at 4 to 6 weeks is added only if treatment began after 24 hours or doses were missed. This differs from older textbook teaching; the Indian programme (2021) still tests at 6 weeks, 12 weeks and 6 months. [Guideline]
 - **Finish the hepatitis B vaccine course** and check the antibody level.
 # Report and prevent
 - **Incident form** and infection control team on the same day.
@@ -238,6 +243,7 @@ Q: Tenofovir and emtricitabine also act on hepatitis B, so check liver tests whe
 - **Start now,** then stop if the source proves negative. [Tintinalli p. 1095]
 - **Regimen for 28 days:** tenofovir 300 mg and emtricitabine 200 mg once daily, with dolutegravir 50 mg once daily or raltegravir 400 mg twice daily. [Tintinalli p. 1095]
 - **Low or undetectable viral load** in the source does not remove the need for treatment. [Tintinalli p. 1095]
+- **Current guideline (US Public Health Service 2025):** if the source's viral load is undetectable, the decision is shared with the exposed person. This differs from older textbook teaching; follow the current rule. [Guideline]
 - **Expert advice:** source on HIV drugs with resistance, pregnancy, kidney disease, or delay beyond 72 hours. Give the first dose before the advice. [Tintinalli p. 1096]
 # Hepatitis B plan
 F: T1140 | TABLE 163-5
@@ -256,6 +262,7 @@ F: T1140 | TABLE 163-5
 # Follow up
 - **Within 72 hours:** review results, drug side effects and the plan. [Tintinalli p. 1095]
 - **HIV** at 6 weeks, 12 weeks and 6 months. [Tintinalli p. 1095]
+- **Current guideline (US Public Health Service 2025):** the final HIV antigen-antibody and RNA test is at 12 weeks. A test at 4 to 6 weeks is added only if treatment began after 24 hours or doses were missed. This differs from older textbook teaching; the Indian programme (2021) still tests at 6 weeks, 12 weeks and 6 months. [Guideline]
 - **Hepatitis B antigen and liver enzymes** at 6 months. Recheck liver enzymes after the HIV tablets stop, because hepatitis B can flare.
 - **Exposure report** to infection control. Keep it confidential.
 N: The HIV PEP drugs also acting on hepatitis B with a flare on stopping is supported by Tintinalli Table 163-7; the 6-month hepatitis B test and fitness to continue work are general practice and carry no page.
@@ -287,6 +294,7 @@ F: T1140 | TABLE 163-6
 - **Side effects:** nausea, headache, poor sleep. Treat them and stress completion.
 - **Avoid spread:** condoms, no blood donation. [Tintinalli p. 1095]
 - **HIV test** at 6 weeks, 12 weeks and 6 months. [Tintinalli p. 1095]
+- **Current guideline (US Public Health Service 2025):** the final HIV antigen-antibody and RNA test is at 12 weeks. A test at 4 to 6 weeks is added only if treatment began after 24 hours or doses were missed. This differs from older textbook teaching; the Indian programme (2021) still tests at 6 weeks, 12 weeks and 6 months. [Guideline]
 - **Also cover** hepatitis B and tetanus.
 N: The 2-hour target and the single daily tablet are from the Indian national HIV programme and are not in the books, so they carry no page.
 
@@ -332,6 +340,7 @@ Q: Immunoglobulin gives passive cover.
 - **Adult never vaccinated:** three doses. The second is given 1 to 2 months after the first, and the third 6 to 12 months after the second. [Tintinalli p. 326]
 - **Booster:** every 10 years.
 - **Pregnancy:** one dose in each pregnancy, best at 27 to 36 weeks. [Tintinalli p. 1050]
+- **Pregnancy (Indian schedule):** tetanus-diphtheria as early as possible and again 4 weeks later; one booster if two doses were given in the last 3 years.
 - **After tetanus:** at presentation, 6 weeks and 6 months. [Tintinalli p. 1050]
 # After injury
 - **Clean wound:** booster if the last dose was over 10 years ago. [Tintinalli p. 325]
@@ -340,4 +349,4 @@ Q: Immunoglobulin gives passive cover.
 - **Immunoglobulin** 250 to 500 IU IM for a dirty wound with fewer than three doses. [Tintinalli p. 325]
 # Contraindication
 - **Severe allergic reaction** to an earlier dose. [Tintinalli p. 325]
-N: The Indian childhood schedule is from the national immunization programme and carries no page.
+N: The Indian childhood and pregnancy schedules are from the national immunisation programme and carry no page.
